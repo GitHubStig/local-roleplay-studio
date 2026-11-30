@@ -34,4 +34,4 @@ As `/free` only sets flags ComfyUI reads between prompts, asking twice is harmle
 
 ## Not run
 
-**Run 2, a fixed 32 GB page file**: the owner would rather not change Windows' page file settings, so whether a fixed size avoids the crash is untested. The fixes left are the parts' own: TTS Audio Suite releasing its models when ComfyUI frees memory (an issue to post), and Ollama's load on Windows ([ollama#17380](https://github.com/ollama/ollama/issues/17380)).
+**Run 2, a fixed 32 GB page file**: the owner would rather not change Windows' page file settings, so whether a fixed size avoids the crash is untested. The fixes left are the parts' own: TTS Audio Suite releasing its models when ComfyUI frees memory ([#391](https://github.com/diodiogod/TTS-Audio-Suite/issues/391)), and Ollama's load on Windows ([ollama#17380](https://github.com/ollama/ollama/issues/17380)).
