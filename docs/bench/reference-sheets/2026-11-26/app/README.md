@@ -44,8 +44,14 @@ The source (the cut, after its pass), the smile edit, and its face pass:
 
 ![](05-mflux-sheets.jpg)
 
-## Not done here
+## The PC's own run of the app (2026-11-30, the PC)
 
-- The PC's own run of the app: only on the PC.
-- A ComfyUI job after the Mac sleeps: needs the lid closed mid-job.
-- Not kept: the mflux Session, deleted after; the Storyboard, kept for the benches that follow and deleted after them.
+Everything on the Windows PC, nothing sent from the Mac: the app (`deno task dev`), its Text Model (the 12B Heretic GGUF in Ollama 0.40.19) and ComfyUI 0.46.4 (Comfy Desktop) on the one RTX 4070 (12 GB) and 16 GB of RAM, with VS Code, a browser and the rest open. Settings as the PC keeps them: Qwen-Image 2.1 for renders and sheets, its Edit (int8) for the face pass. `deno task replay server/replay/replays/tavern-sheets.yaml`, then `tavern-storyboard-sheets.yaml`, memory watched with `docs/bench/memory.ts`.
+
+- **Both work end to end, and found no bug in the app.** Every sheet was fit at its first seed (Kael's and Elara's, each run), by the check and by eye: three views in order, no writing, no lamp. Every Frame had its face pass, and both pages show it ("Faces from sheets", `deno task shot`).
+- **The Roleplay**: the Cast 188 s (below), the opening 10 s, the Message 113 s (waiting for the sheets, the GPU shared); the sheets 88 s (the first, loading) and 41 s; each two-person Frame 95 s (render 19.5 s, finding the heads 13.3 s, the two face edits 62 s).
+- **The Storyboard** (four Frames): the plan 19 s; the sheets 41 s each; Write Frames 133 s, waiting for them; a one-person Frame 57 s (render 19.6 s, finding 6.5 s, the face 31 s), the two-person one 95 s.
+- **Ollama's model process crashed loading the 12B twice** (`CUDA error: shared object initialization failed`, exit 0xc0000409), at the Cast's first load and again at Write Frames after the sheets had used the GPU; the app's retry after 3 s loaded it both times. Before the first crash the Cast's first attempt hung its full 120 s, so the Cast took 188 s. It had been seen only after a voice was designed ([comfyui.md](../../../../research/comfyui.md#voices-through-comfyui)); here it came with nothing but sheets and renders on the GPU.
+- **Memory**: RAM free fell from 3.7 GB to 0.4 GB while Kael's first sheet ran beside the loaded Text Model; 3.2 GB at its least in the Storyboard, which began with 6.2 GB free. VRAM at most 11.1 GB of 12. Nothing failed for it, but there's little to spare with other programs open.
+- **By eye**: Kael took his sheet's face in each Frame, but his half-lidded look in the Roleplay's Frame 1 came out wider-eyed; Elara's "calculating, determined" in the Storyboard's Frame 4 came out softer and anxious (an expression softened, as before); her face moved towards her sheet only a little in the Roleplay (faces that barely move, as before).
+- Not run here: an edit and its face pass (run on the PC's ComfyUI from the Mac, above). Both Sessions deleted after.
