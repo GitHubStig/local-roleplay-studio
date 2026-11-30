@@ -17,7 +17,7 @@ Then only what the work needs, rather than every doc:
 | The project's story: what was built, how, and what was dropped | [docs/showcase/](docs/showcase/README.md): material for a public page about the app, a line per piece with links to what tells it |
 | A piece of work too big for one session | `docs/<piece>-plans.md`: a plan in stages, updated as it goes, so a new session picks it up from the file. When the work is done, its pieces move into the design doc, ADRs, CONTEXT.md and `docs/research/`, and the plan is deleted |
 | Models: which, how fast, how much memory | [docs/models.md](docs/models.md): the picks now, and why, in short. The evidence and history are in [docs/research/](docs/research/): read those only when you need them |
-| Installing or upgrading a runtime | [docs/setup.md](docs/setup.md), [docs/image-model-setup.md](docs/image-model-setup.md), and the upgrade guides ([mflux](docs/mflux-upgrade.md), [ComfyUI](docs/comfyui-upgrade.md), [mlx-audio](docs/mlx-audio-upgrade.md), [uv](docs/uv-upgrades.md)) |
+| Installing or upgrading a runtime | [docs/setup.md](docs/setup.md), [docs/image-model-setup.md](docs/image-model-setup.md), and the upgrade guides ([mflux](docs/mflux-upgrade.md), [ComfyUI](docs/comfyui-upgrade.md), [mlx-audio](docs/mlx-audio-upgrade.md), [TTS Audio Suite](docs/tts-audio-suite-upgrade.md), [uv](docs/uv-upgrades.md)) |
 
 ## How the owner works
 
