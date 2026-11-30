@@ -71,6 +71,21 @@ describe('useTheme', () => {
     expect(isDark()).toBe(true)
   })
 
+  it("gives the browser tab the theme's icon, and leaves the home-screen icon alone", async () => {
+    document.head.innerHTML = '<link rel="icon" href="/icon-light.svg">' +
+      '<link rel="apple-touch-icon" href="/apple-touch-icon.png">'
+    const href = (rel: string) => document.querySelector(`link[rel="${rel}"]`)?.getAttribute('href')
+    systemDark = true
+    const { preference } = await load()
+    await nextTick()
+    expect(href('icon')).toBe('/icon-dark.svg')
+    preference.value = 'light'
+    await nextTick()
+    expect(href('icon')).toBe('/icon-light.svg')
+    expect(href('apple-touch-icon')).toBe('/apple-touch-icon.png')
+    document.head.innerHTML = ''
+  })
+
   it('keeps working after the component that first used it is gone', async () => {
     const { mount } = await import('@vue/test-utils')
     const { defineComponent, h } = await import('vue')

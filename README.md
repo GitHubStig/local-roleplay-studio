@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="web/public/icon-dark.svg">
+    <img src="web/public/icon-light.svg" width="160" alt="The app's icon: a man and a woman by a campfire on a computer's screen, between stage curtains">
+  </picture>
+</p>
+
 # Local Roleplay Studio
 
 Local Roleplay Studio is a local-first studio for creating and iterating on image prompts, then trying them with image-generation models. It offers three ways to work:
