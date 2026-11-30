@@ -5,7 +5,11 @@ How the app gets shown to people who haven't run it: screenshots in the README, 
 ## Where it stands
 
 - **Stage 0, the icon: done** (2026-11-30, `1a83539`). A man and a woman by a campfire on a computer's screen, between stage curtains; light at dusk, dark at night (`web/public/icon-*.svg`, `apple-touch-icon.png`). Every round and what was decided after each: [retrospectives/app-icon/](retrospectives/app-icon/index.html).
-- **Next: stage 1**, the scenarios.
+- **Next: stage 1**, the scenarios. Nothing past the icon has been started.
+
+## The idea
+
+The owner's, 2026-11-30. Don't overwhelm the viewer with every feature: build up to them, steering their train of thought, from one blinking caret to the whole app. A trailer that's a video of videos, as a Marvel film's opening pans out over montages of its heroes, here the app's features and its many stories (a story is limited only by imagination). It starts in silence: a very close, slightly tilted shot of the caret on Home, everything around it out of focus, someone thinking what to write, then typing a short Brief (with typing sounds) and pressing Enter. Music comes in later and grows grander as more is shown. The app's name only at the end, as a film studio's logo comes at the end of a trailer. The app shown is the real one, but only as much of it as each moment needs, sped up: the screens will change, and the trailer can be made again.
 
 ## What's settled
 
@@ -17,6 +21,7 @@ How the app gets shown to people who haven't run it: screenshots in the README, 
 - **The tavern is the main story**, from a short Brief typed on Home and Expanded; the other Scenarios are for the montage.
 - **Music from the app's own music model**: one long piece that builds (a Roleplay's Cues won't), its prompt made from clips the owner liked before. A licensed track only if that can't build like a trailer needs.
 - **Keep a record as it goes**, for the showcase and a retrospective later: the decisions, what was tried and dropped, and the pictures of it, as the icon's retrospective does.
+- **Within the Limits**, as the app is by default: no Scenario or picture the Limits would refuse, romance included (feelings, nothing explicit).
 - **Left out**: Undo, Restart and Clone (too detailed). 3D figures only as a quick turn, and only if a Frame gives a good one.
 - **The Marvel opening is a feeling**, not something to copy: a montage of heroes from different films, here different stories and features, building to the name at the end.
 
@@ -27,15 +32,27 @@ How the app gets shown to people who haven't run it: screenshots in the README, 
 Example Scenarios in `example-scenarios/`, public, so the trailer's stories can be shown and anyone can play them. Each needs a look different from the others, so the montage shows range (period, fairy tale, sci-fi, afterlife, action, and a Look in another art style: anime, watercolour or noir).
 
 - **Have**: the tavern (the main story), Contact in the Jungle (the Predator squad, on purpose), Knocking on Heaven's Door, the Buffet of Souls (its Character looks like Patrick Swayze; he isn't named).
-- **Move in from `scenarios/`**: The Big Bad Wolf. The Princess and the Dark Lord, if the owner wants it public: it names Leia Organa and Darth Vader, and opens in a detention cell, which the Limits' rule on captivity touches.
-- **New**: a Moon landing that finds aliens. One more in a style the others lack.
+- **Move in from `scenarios/`**: The Big Bad Wolf. Not The Princess and the Dark Lord (2026-11-30): it's built on captivity, which the Limits refuse by default, so a trailer showing it would show the app doing what it says it won't; and it puts Disney's named characters in a dark scene. It stays the owner's own. Its tension could come back in an original pair under another kind of pressure (a negotiation, a duel of words).
+- **New: one of every kind**, for every kind of roleplayer (the owner, 2026-11-30), each in an art style the others don't have. The gaps: romance, horror, comedy, cozy and sci-fi. The owner approved this list (2026-11-30); start with the first five, then the rest:
+  - *Tranquility Base* (sci-fi): 1969, two astronauts find a light on in a crater that shouldn't have one; a grainy 1960s film photo. The owner's Moon landing with aliens.
+  - *The Last Train* (romance, companion; the romance written first, the owner): two strangers snowed in overnight at a rural station, its café about to close; soft watercolour.
+  - *The Masquerade* (period romance): a Regency ball, and a masked stranger who knows your name; candlelit oil painting.
+  - *Second Summer* (second-chance romance): home by the sea for a wedding, and the one you left ten years ago is the best man; warm film photo.
+  - *The Lighthouse Keeper* (horror): relieving a keeper who's been alone too long; the lamp must never go out (a Truth); ink wash.
+  - *Night Market* (cozy): a noodle stall at a lantern-lit market whose regulars bring stories; warm anime.
+  - *The Worst Wizard's Apprentice* (comedy): day one with a self-important wizard and the tower's cat in charge; bright cartoon.
+  - *Rain on Fifth Street* (noir): 1947, a singer walks into a private eye's office with a job she won't explain; black and white but her red dress.
+  - *The Dragon's Toll* (party fantasy): four sent to pay a dragon its yearly tribute, a chest short; painterly oils. Good for a Storyboard.
+  - *High Noon at Dry Creek* (western): the new sheriff, and the man you replaced still in the saloon; dusty sepia.
+  - *The Velvet Job* (heist): a museum gala, the crew inside, the safecracker missing; sleek neon.
+  - *Before Troy* (myth): Achilles' tent, the night before he decides to fight; Greek vase painting.
 - Check each plays through the app before it's committed.
 
 ### 2. Showcase Sessions
 
 Made through the app from those Scenarios, kept out of the repo like any Session. Their pictures and clips go public in the README and the trailer, which is the owner's OK for what's shown, picture by picture as it's picked. **Heavy GPU work: ask before each batch.** Some of it runs on one machine only: voices, mflux and LiTo on the Mac; the Queue across two machines needs both.
 
-The tavern Session needs, in the order the trailer shows them: a Brief Expanded into 2–3 People; the opening Reply pictured with Qwen-Image 2.1 Turbo; a few Messages and a Suggest; a line's Thoughts and voice; Render All with a second Image Model, then Krea 2, for Compare's three columns of 5–6 Frames; Looks and Cast with reference sheets for two people, and a Frame whose faces come from the sheet; an edit with a mask (a tankard or a hand) on Qwen-Image 2.1 Edit; an Upscale; a SHARP scene; each of the four kinds of clip from one Frame; a Score with a few Cues.
+The tavern Session needs, in the order the trailer shows them: a Brief Expanded into 2–3 People; the opening Reply pictured with Qwen-Image 2.1 Turbo; a few Messages and a Suggest; a line's Thoughts and voice; Render All with MOSS-Image, then Krea 2, for Compare's three columns of 5–6 Frames beside Qwen-Image 2.1 Turbo, the opening's (recent and the best of them, the owner, 2026-11-30; MOSS-Image is on ComfyUI only, which gives the Queue across two machines a reason); Looks and Cast with reference sheets for two people, and a Frame whose faces come from the sheet; an edit with a mask (a tankard or a hand) on Qwen-Image 2.1 Edit; an Upscale; a SHARP scene; each of the four kinds of clip from one Frame; a Score with a few Cues.
 
 Others: a Storyboard (its Frames filling a grid), a Chain, a Frame edited by several edit models for Compare's edit view and the Camera menu, the style scores (the Michelangelo Chain or the landscape Session, if still kept), and a Frame or two from each montage Scenario, with a clip each.
 
@@ -69,14 +86,15 @@ Three acts, set by sound. Lengths are a first guess, to be judged by eye.
 | 2, it comes alive | A Message typed and sent; Frames arriving | 5–6 s |
 | | A pause, then Suggest | 3–4 s |
 | | Thoughts, then the voice: the first sound besides typing, and the music comes in under it | 6–8 s |
-| 3, the tools, faster and faster | Another Image Model, Render All, the Queue across two machines, then Krea 2; Compare's columns filling | 8–10 s |
+| 3, the tools, faster and faster | MOSS-Image picked, Render All, the Queue across two machines, then Krea 2; Compare's columns filling | 8–10 s |
+| | Flashes at the middle of the video, under a second each: a Chain, the Camera menu, Compare's edit view panning in step and zooming to the mask, an Image Prompt edited, style scores, the Session manager, Settings, light and dark, phone views side by side | 8–10 s |
+| | A Storyboard: its grid of Frames filling in | 3–4 s |
 | | Looks and Cast's sheets; Faces from sheet flipping the Frame back and forth | 3–4 s |
-| | An edit with a mask, rendering | 4–5 s |
+| | An edit: a mask painted, Qwen-Image 2.1 Edit picked, the edit rendering | 4–5 s |
 | | Upscale | 2 s |
 | | SHARP, tilted to show its depth (a 3D figure turning, if one is good) | 3–4 s |
 | | The four kinds of clip as a 2×2 grid | 4–5 s |
 | | Music: instruments chosen, Cues, a change between them (short) | 3–4 s |
-| | Flashes, under a second each: a Storyboard's grid, a Chain, the Camera menu, Compare's edit view panning in step and zooming to the mask, an Image Prompt edited, style scores, the Session manager, Settings, light and dark, phone views side by side | 8–10 s |
 | | Other stories: Frames and clips from each montage Scenario | 8–10 s |
 | End | "Runs on your Mac. Or your PC. Or both."; the icon animated, and the name | 4–6 s |
 
@@ -94,7 +112,5 @@ Built from [showcase/README.md](showcase/README.md)'s list, in `docs/showcase/` 
 
 ## Open
 
-- Which Image Model is the second column of Compare, between Qwen-Image 2.1 Turbo and Krea 2.
-- The Princess and the Dark Lord: public or not.
 - Where the trailer's assets are backed up.
 - Where the showcase page is hosted.
