@@ -19,6 +19,46 @@ Deno.test('A job ends once ComfyUI has let go of the GPU, so the next one finds 
   }
 })
 
+/** Runs a job, collecting what's warned rather than printing it. */
+async function warnedOf(url: string): Promise<string[]> {
+  const warnings: string[] = []
+  const warn = console.warn
+  console.warn = (message: string) => warnings.push(message)
+  try {
+    await runWorkflow(url, {}, new AbortController().signal, 15_000, undefined, undefined, {
+      releaseWaitMs: 300,
+    })
+  } finally {
+    console.warn = warn
+  }
+  return warnings
+}
+
+Deno.test('A GPU still held after /free is asked to free again, once', async () => {
+  // 10 GB free before; still 2 GB through the first wait, back after the second /free.
+  const comfy = fakeComfyUI({ vramFree: [10 * GB, 2 * GB, 9.8 * GB] })
+  try {
+    const warnings = await warnedOf(comfy.url)
+    assertEquals(comfy.posted.map((p) => p.path), ['(in history)', '/history', '/free', '/free'])
+    assertEquals(warnings.length, 2)
+    assertEquals(warnings[0].includes('still holds 8.0 GB'), true)
+    assertEquals(warnings[1].includes('let go of its GPU after a second /free'), true)
+  } finally {
+    await comfy.close()
+  }
+})
+
+Deno.test('A GPU held through a second /free is left as it is, and said so', async () => {
+  const comfy = fakeComfyUI({ vramFree: [10 * GB, 2 * GB] })
+  try {
+    const warnings = await warnedOf(comfy.url)
+    assertEquals(comfy.posted.map((p) => p.path), ['(in history)', '/history', '/free', '/free'])
+    assertEquals(warnings[1].includes('still holds 8.0 GB of its GPU after a second /free'), true)
+  } finally {
+    await comfy.close()
+  }
+})
+
 Deno.test("A ComfyUI that doesn't say what's free isn't waited on", async () => {
   const comfy = fakeComfyUI()
   try {

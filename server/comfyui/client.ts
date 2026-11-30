@@ -64,6 +64,7 @@ export function fillWorkflow(workflow: Workflow, values: Record<string, unknown>
  * rather than waiting for good.
  * With `onPreview`, the sampler sends a preview of the picture at every step (a JPEG at half size,
  * decoded cheaply from the latent: no slower, measured 2026-10-09), which it passes on.
+ * `releaseWaitMs` is how long to wait for ComfyUI to let go of the GPU after each `/free`.
  */
 export async function runWorkflow(
   base: string,
@@ -72,6 +73,7 @@ export async function runWorkflow(
   checkEveryMs: number,
   onProgress?: (step: number, total: number) => void,
   onPreview?: (jpeg: Uint8Array<ArrayBuffer>) => void,
+  { releaseWaitMs = 30_000 }: { releaseWaitMs?: number } = {},
 ): Promise<WorkflowResult> {
   const clientId = crypto.randomUUID()
   const socket = await openSocket(base, clientId, signal)
@@ -130,7 +132,7 @@ export async function runWorkflow(
   } finally {
     // Awaited, so the next job (the Text Model, say) starts once ComfyUI has let go of the GPU;
     // but not after a Cancel, which returns at once, or once ComfyUI stopped answering.
-    const cleaned = cleanUp(base, socket, messages, promptId, before, !lost)
+    const cleaned = cleanUp(base, socket, messages, promptId, before, !lost, releaseWaitMs)
     if (!signal.aborted && answering) await cleaned
   }
 }
@@ -148,15 +150,18 @@ async function freeVram(base: string): Promise<number | undefined> {
  * `/free` takes a few seconds to act, longer for a model in a process of its own (TTS Audio Suite's
  * Qwen3-TTS). A Text Model loaded meanwhile on a 12 GB card would find too little free and run
  * partly on the CPU (seen once with a render, 2026-10-07: 80 s for an Opening Frame's text).
+ * Returns what's still held, in bytes: 0 once it's let go, or if ComfyUI doesn't say.
  */
-async function released(base: string, before: number, ms: number) {
+async function released(base: string, before: number, ms: number): Promise<number> {
   const until = Date.now() + ms
   const slack = 512 * 1024 ** 2
+  let free: number | undefined
   while (Date.now() < until) {
-    const free = await freeVram(base)
-    if (free === undefined || free >= before - slack) return
+    free = await freeVram(base)
+    if (free === undefined || free >= before - slack) return 0
     await new Promise((r) => setTimeout(r, 500))
   }
+  return free === undefined ? 0 : before - free
 }
 
 /**
@@ -167,6 +172,12 @@ async function released(base: string, before: number, ms: number) {
  * (`heard` false), as nothing will say so over the WebSocket. Deleted any sooner it stayed there,
  * prompt text and all: after a Cancel (seen on Windows) and after a render that succeeded (seen on
  * the Mac, 2026-10-07), whenever the delete beat the write.
+ *
+ * A GPU still held after the wait is asked to `/free` once more: TTS Audio Suite 5.11.5 sometimes
+ * kept Higgs's ~8 GB on the card through `/free` after a voice line (3 lines of 8 on the Windows PC,
+ * 2026-11-30), and the Text Model then failed to load beside it. A second `/free` straight away
+ * released it the one time it was tried; both outcomes are logged, to see whether it keeps doing
+ * so. `/free` only sets flags ComfyUI reads between prompts, so asking twice costs nothing more.
  */
 async function cleanUp(
   base: string,
@@ -175,12 +186,24 @@ async function cleanUp(
   promptId: string | undefined,
   before: number | undefined,
   heard: boolean,
+  waitMs: number,
 ) {
   if (promptId && heard) await stopped(socket, messages, promptId, 10_000)
   socket.close()
   if (promptId) post(base, '/history', { delete: [promptId] })
   await post(base, '/free', { unload_models: true, free_memory: true })
-  if (before !== undefined) await released(base, before, 30_000)
+  if (before === undefined) return
+  const held = await released(base, before, waitMs)
+  if (!held) return
+  const gb = (bytes: number) => (bytes / 1024 ** 3).toFixed(1)
+  console.warn(`ComfyUI at ${base} still holds ${gb(held)} GB of its GPU after /free; asking again`)
+  await post(base, '/free', { unload_models: true, free_memory: true })
+  const still = await released(base, before, waitMs)
+  console.warn(
+    still
+      ? `ComfyUI at ${base} still holds ${gb(still)} GB of its GPU after a second /free`
+      : `ComfyUI at ${base} let go of its GPU after a second /free`,
+  )
 }
 
 /**
