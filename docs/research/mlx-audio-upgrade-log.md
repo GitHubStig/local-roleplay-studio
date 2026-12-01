@@ -2,6 +2,23 @@
 
 Newest first. The procedure is in [mlx-audio-upgrade.md](../mlx-audio-upgrade.md). mlx-audio runs the voice service (`python/voice/serve.py`) on the Apple Silicon Mac only; the Windows PC speaks through ComfyUI.
 
+## 0.6.9 — Mac, 2026-12-01
+
+From 0.6.8. Only mlx-audio moved in the lock: mlx stays 0.32.4, transformers 5.20.2 and torch 2.14.1. Its Python range and required dependencies are unchanged; the new `v2a` extra (PyAV, for video-to-audio with HunyuanVideo-Foley) isn't installed. Read for the voice service:
+
+- **Writing audio** (#1243): `audio_io.write`, which writes the designed reference clip, now scales float16 input like float32 (it was truncated to near-silence), shifts wider integer PCM into int16 rather than wrapping it, and converts MLX bfloat16. `serve.py` hands it a float32 NumPy array, whose path is unchanged.
+- **Qwen3-TTS** (designing, #1234): a load predicate so checkpoints that store their embeddings quantized load. It applies only to a quantized checkpoint; the service's VoiceDesign model is bf16.
+- **Normalizing** (#1244): `normalize_loudness` and `normalize_peak` leave silent or empty audio as it is, rather than making NaNs. It changes nothing for audio with sound in it.
+- **Higgs** (speaking): nothing changed.
+- The rest are speech recognition and speech-to-speech (STS packages load only when used, #1247), and fixes to other models (Kokoro, KittenTTS, Zonos2, Ming Tiny, LingV3, SAM Audio, DeepFilterNet, Moonshine). `serve.py` uses none of them.
+
+The same check as for 0.6.8, run on both versions through the service's own HTTP routes (port 8799, with `serve.py` beside each lock): one voice designed from a fixed description (seed 7) and four lines cloned from 0.6.8's clip (seed 3: plain, slow with a sigh and a pause, fast, and a whispered thought), with tavern-style text and the app's frame cap:
+
+- **Everything is byte for byte the same**, the designed voice and all four cloned lines. A Character's saved voice sounds exactly as before.
+- **The same time**: 2.6–4.9 s a line (2.6–5.6 on 0.6.8, its first line slower), 2.5 s to design (2.6). Memory polled from `/health` peaked at 8.4 GB designing and 10.3 GB speaking (7.8 and 9.8 on 0.6.8). None of the four lines ran on.
+- The same two known warnings (transformers on the `qwen3_tts` type, the leaked semaphore at shutdown), none new.
+- Not run: the app itself (step 6). `serve.py` is unchanged and the service's outputs are identical.
+
 ## 0.6.8 — Mac, 2026-11-24
 
 From 0.6.7. Only mlx-audio moved in the lock: mlx stays 0.32.4, transformers 5.20.2 and torch 2.14.1, and its requirements and Python range are unchanged. Read for the voice service:
