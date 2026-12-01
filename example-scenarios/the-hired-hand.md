@@ -43,7 +43,7 @@ Pastoral and warm: an acoustic guitar, a fiddle and a soft accordion, a little w
 
 ### Clara
 
-- Looks: a young woman of 19, grown and graceful, with long, thick, softly waving honey-gold hair parted in the middle and falling past her shoulders, fair skin, a soft oval face with rosy cheeks, a small upturned nose, full lips and wide grey-blue eyes.
+- Looks: a slender woman of 19 with long, thick, softly waving honey-blonde hair parted in the middle, fair skin, high cheekbones, a straight nose, full lips, clear blue eyes and a calm, serene face.
 - Wears: a simple peasant dress, a laced tan bodice over a full-sleeved white blouse and a long brown skirt.
 - Personality: quick, stubborn and warm-hearted; she says what she thinks, and has never once done as she was told without asking why.
 - Speaks: fast and teasing, with a laugh that gets her into trouble.
