@@ -131,3 +131,18 @@ describe('ImageModelPicker', () => {
     expect(wrapper.find('[data-image-steps]').text()).toBe('4 steps a render')
   })
 })
+
+describe("ImageModelPicker's Render all", () => {
+  it('says how many Frames it has to render, with Render all, and nothing when none', async () => {
+    await mountIt(session())
+    const mountWith = (toRender: number) =>
+      mount(ImageModelPicker<Picked>, { props: { session: session(), toRender } })
+    const some = mountWith(13)
+    expect(some.find('[data-image-model-to-render]').text()).toContain(
+      '13 Frames to render with',
+    )
+    await some.find('[data-image-model-render-all]').trigger('click')
+    expect(some.emitted('renderAll')).toEqual([[]])
+    expect(mountWith(0).find('[data-image-model-to-render]').exists()).toBe(false)
+  })
+})

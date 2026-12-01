@@ -464,6 +464,8 @@ const pickFromAll = (index: number) => pick(index)
     <template v-else-if="session">
       <SessionBar :id="session.id" v-model:title="session.title" kind="Chain" :status="busy ? phaseLabel : undefined">
         <SessionSettings
+          :to-render="toRender.length"
+          @render-all="queueAll('render', toRender.map((f) => f.index))"
           :session="session"
           title="This Chain"
           @switched="onSwitched"
@@ -501,6 +503,8 @@ const pickFromAll = (index: number) => pick(index)
         <SessionStage side="notes" :ratio="imageRatioOf(session)" :pictured="featureOn('images') || !!picture">
           <template #picture>
             <SessionPicture
+              :to-render="toRender.length"
+              @render-all="queueAll('render', toRender.map((f) => f.index))"
               :index="shown?.index"
               :name="shown ? frameName(shown.index) : frameName(pendingIndex)"
               :label="shown ? `${frameName(shown.index)} of ${(busy ? pendingIndex : latest!.index) + 1}${pictureChanged ? ` · changed since render ${byOf(picture!)}` : ''}` : undefined"
@@ -655,7 +659,7 @@ const pickFromAll = (index: number) => pick(index)
                 >
                   <Icon name="undo" /><span v-if="viewingOlder" class="max-sm:hidden">to {{ frameName(shown!.index) }}</span>
                 </button>
-                <PopMenu v-if="session.frames.length" align="end" side="above" panel-class="w-72 p-1 text-sm" data-more-menu>
+                <PopMenu v-if="viewingOlder && shown!.index > 0" align="end" side="above" panel-class="w-72 p-1 text-sm" data-more-menu>
                   <template #button="{ open, toggle }">
                     <button
                       type="button"
@@ -670,20 +674,8 @@ const pickFromAll = (index: number) => pick(index)
                     </button>
                   </template>
                   <template #default="{ close }">
-                    <button
-                      v-if="featureOn('images')"
-                      type="button"
-                      class="menu-row"
-                      :disabled="!toRender.length"
-                      title="Queue a render of every Frame not rendered yet by this Image Model"
-                      data-render-all
-                      @click="queueAll('render', toRender.map((f) => f.index)); close()"
-                    >
-                      Render all<span v-if="toRender.length" class="ml-auto text-muted tabular-nums" data-render-count>{{ toRender.length }}</span>
-                    </button>
                     <!-- Between the Opening and the latest, which has Undo. -->
                     <button
-                      v-if="viewingOlder && shown!.index > 0"
                       type="button"
                       class="menu-row text-danger"
                       :disabled="deleting"

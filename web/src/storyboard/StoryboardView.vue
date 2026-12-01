@@ -712,6 +712,8 @@ const pickFromAll = (index: number) => pick(index)
           </button>
         </template>
         <SessionSettings
+          :to-render="waitForText ? null : toRender.length"
+          @render-all="renderAll"
           :session="session"
           title="This Storyboard"
           @switched="onSwitched"
@@ -912,6 +914,8 @@ const pickFromAll = (index: number) => pick(index)
           <SessionStage side="notes" :ratio="imageRatioOf(session)" :pictured="imagesOn || !!picture">
             <template #picture>
               <SessionPicture
+                :to-render="waitForText ? null : toRender.length"
+                @render-all="renderAll"
                 v-if="current"
                 :index="current.index"
                 :name="frameName(current.index)"

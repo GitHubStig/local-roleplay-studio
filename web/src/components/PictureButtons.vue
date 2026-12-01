@@ -3,6 +3,7 @@ import { type JobKind, type Made3d, MADE3D_FEATURE, type Picture } from '../api'
 import { useFeatures } from '../composables/useFeatures'
 import Frame3dButtons from './Frame3dButtons.vue'
 import Icon from './Icon.vue'
+import PopMenu from './PopMenu.vue'
 
 /**
  * What can be done with a Frame's picture, in every kind of Session: render it (where a Frame
@@ -12,7 +13,8 @@ import Icon from './Icon.vue'
  * `part` draws only the picture's own buttons or only the 3D ones, for a panel that groups them.
  * As a picture's toolbar (`toolbar`), each is an icon and its name (`[data-label]`, which the
  * toolbar can hide when it's narrow), with a spinner in place of the icon while its job runs and a
- * dot while it waits (`working`).
+ * dot while it waits (`working`). Given `toRender`, a toolbar's Re-render is a split button: a
+ * click re-renders this Frame, and its caret opens Render all, with how many Frames it would queue.
  */
 const props = withDefaults(
   defineProps<{
@@ -30,14 +32,18 @@ const props = withDefaults(
     toolbar?: boolean
     /** Whether a job of this kind runs on the Frame, or waits its turn. */
     working?: (kind: JobKind) => 'running' | 'queued' | null
+    /** How many Frames Render all would queue, for a toolbar's Re-render caret; null for none. */
+    toRender?: number | null
   }>(),
-  { canRender: false, buttonClass: 'action', part: 'all', toolbar: false, working: () => null },
+  { canRender: false, buttonClass: 'action', part: 'all', toolbar: false, working: () => null, toRender: null },
 )
 defineEmits<{
   queue: [kind: JobKind]
   view: [kind: Made3d]
   /** Open the picture to paint an edit, or to watch one being made. */
   edit: []
+  /** Render every Frame not rendered yet by the Session's Image Model, or changed since. */
+  renderAll: []
 }>()
 const { on: featureOn } = useFeatures()
 
@@ -70,6 +76,33 @@ const iconOf = (kind: JobKind) => (props.working(kind) === 'running' ? 'spinner'
       </template>
       <template v-else>{{ picture ? 'Re-render' : 'Render' }}</template>
     </button>
+    <PopMenu v-if="canRender && toolbar && toRender !== null" side="above" panel-class="w-72 p-1 text-sm" data-render-more>
+      <template #button="{ open, toggle }">
+        <button
+          type="button"
+          :class="[buttonClass, '-ml-0.5 px-1!', { 'bg-white/20': open }]"
+          :disabled="!!busy"
+          :title="busy || 'Render all'"
+          aria-label="More ways to render"
+          data-render-more-button
+          @click="toggle"
+        >
+          <Icon name="chevron-down" class="opacity-70" />
+        </button>
+      </template>
+      <template #default="{ close }">
+        <button
+          type="button"
+          class="menu-row"
+          :disabled="!toRender"
+          title="Queue a render of every Frame not rendered yet by this Image Model, or changed since"
+          data-render-all
+          @click="$emit('renderAll'); close()"
+        >
+          Render all<span v-if="toRender" class="ml-auto text-muted tabular-nums" data-render-count>{{ toRender }}</span>
+        </button>
+      </template>
+    </PopMenu>
     <button
       v-if="featureOn('upscale') && pictured()"
       type="button"

@@ -53,6 +53,8 @@ const props = withDefaults(
     clipsOpen?: boolean
     /** A clip playing over it. */
     playing?: { src: string; clip: Clip } | null
+    /** How many Frames Render all would queue, on Re-render's caret; null for no caret. */
+    toRender?: number | null
   }>(),
   {
     index: undefined,
@@ -69,6 +71,7 @@ const props = withDefaults(
     clips: null,
     clipsOpen: false,
     playing: null,
+    toRender: null,
   },
 )
 const emit = defineEmits<{
@@ -85,6 +88,7 @@ const emit = defineEmits<{
   stopClip: []
   /** The drawer, at the Frame's clips. */
   clips: []
+  renderAll: []
 }>()
 
 /** The picture on screen: it changes only once the next has loaded, or at once from none. */
@@ -186,6 +190,8 @@ const peekSrc = () => {
         :busy="busy"
         :clips="clips"
         :clips-open="clipsOpen"
+        :to-render="toRender"
+        @render-all="emit('renderAll')"
         @queue="(kind) => emit('queue', kind)"
         @view="(kind) => emit('view', kind)"
         @edit="emit('edit')"

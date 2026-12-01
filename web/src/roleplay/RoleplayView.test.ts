@@ -941,10 +941,10 @@ describe('RoleplayView', () => {
         return Promise.resolve([...queued])
       })
       const { wrapper } = await mountIt()
-      // In the text box's ⋯ menu, with how many it would render.
-      await openMenu(wrapper, '[data-more]')
-      expect(wrapper.find('[data-render-all] [data-render-count]').text()).toBe('3')
-      await wrapper.find('[data-render-all]').trigger('click')
+      // Under the Image Model, with how many it would render.
+      await openMenu(wrapper, '[data-session-settings-button]')
+      expect(wrapper.find('[data-image-model-to-render]').text()).toContain('3 Frames to render')
+      await wrapper.find('[data-image-model-render-all]').trigger('click')
       await flushPromises()
       expect(vi.mocked(api.queueJob).mock.calls.map((c) => `${c[1]} ${c[2]}`)).toEqual([
         'picture 2',
@@ -952,8 +952,7 @@ describe('RoleplayView', () => {
         'render 2',
         'render 4',
       ])
-      await openMenu(wrapper, '[data-more]')
-      expect(wrapper.find('[data-render-all]').attributes('disabled')).toBeDefined()
+      expect(wrapper.find('[data-image-model-to-render]').exists()).toBe(false)
       // Each Frame's tile shows the work waiting on it.
       expect(wrapper.findAll('[data-tile]').map((t) => t.attributes('data-rendering'))).toEqual([
         undefined,
@@ -1242,10 +1241,9 @@ describe('RoleplayView', () => {
     await useFeatures().refreshFeatures()
   })
 
-  it('scores the whole Roleplay with hindsight beside Render all, once confirmed if it has Cues', async () => {
+  it('scores the whole Roleplay with hindsight in the ⋯ menu, once confirmed if it has Cues', async () => {
     const off = await mountIt()
     await openMenu(off.wrapper, '[data-more]')
-    expect(off.wrapper.find('[data-render-all]').exists()).toBe(true)
     expect(off.wrapper.find('[data-score-all]').exists()).toBe(false)
     off.wrapper.unmount()
 

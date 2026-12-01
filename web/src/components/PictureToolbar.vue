@@ -24,10 +24,12 @@ const props = withDefaults(
     clips?: number | null
     /** The drawer is open at the clips. */
     clipsOpen?: boolean
+    /** How many Frames Render all would queue, on Re-render's caret; null for no caret. */
+    toRender?: number | null
   }>(),
-  { canRender: false, working: () => null, clips: null, clipsOpen: false },
+  { canRender: false, working: () => null, clips: null, clipsOpen: false, toRender: null },
 )
-defineEmits<{ queue: [kind: JobKind]; view: [kind: Made3d]; edit: []; expand: []; clips: [] }>()
+defineEmits<{ queue: [kind: JobKind]; view: [kind: Made3d]; edit: []; expand: []; clips: []; renderAll: [] }>()
 const { on: featureOn } = useFeatures()
 
 /** How many 3D are made of the picture, and whether any can be made or viewed at all. */
@@ -60,8 +62,10 @@ const working3d = computed(() =>
         :working="working"
         :can-render="canRender && !!picture"
         :busy="busy"
+        :to-render="toRender"
         @queue="(kind) => $emit('queue', kind)"
         @edit="$emit('edit')"
+        @render-all="$emit('renderAll')"
       />
       <span v-if="clips !== null || has3d" class="mx-1 h-4 w-px shrink-0 bg-white/30" />
       <button

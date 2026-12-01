@@ -895,6 +895,8 @@ const pickFromAll = (index: number) => pickFromStrip(index)
           <span class="max-sm:hidden">Look & Cast</span><Icon name="cast" class="sm:hidden" /><span class="sr-only sm:hidden">Look & Cast</span>
         </button>
         <SessionSettings
+          :to-render="toRender.length"
+          @render-all="renderAll"
           :session="session"
           title="This Roleplay"
           @switched="onSwitched"
@@ -929,6 +931,8 @@ const pickFromAll = (index: number) => pickFromStrip(index)
         <SessionStage :ratio="imageRatioOf(session)" :pictured="!!pictureShown">
           <template #picture>
               <SessionPicture
+                :to-render="toRender.length"
+                @render-all="renderAll"
                 v-if="selectedFrame"
                 :index="selectedFrame.index"
                 :name="frameName(selectedFrame.index)"
@@ -1202,7 +1206,7 @@ const pickFromAll = (index: number) => pickFromStrip(index)
                 >
                   <Icon name="undo" /><span v-if="selectedOlder" class="max-sm:hidden">to {{ frameName(selectedIndex!) }}</span>
                 </button>
-                <PopMenu v-if="begun" align="end" side="above" panel-class="w-72 p-1 text-sm" data-more-menu>
+                <PopMenu v-if="begun && (musicOn || selectedFrame)" align="end" side="above" panel-class="w-72 p-1 text-sm" data-more-menu>
                   <template #button="{ open, toggle }">
                     <button
                       type="button"
@@ -1217,17 +1221,6 @@ const pickFromAll = (index: number) => pickFromStrip(index)
                     </button>
                   </template>
                   <template #default="{ close }">
-                    <button
-                      v-if="featureOn('images')"
-                      type="button"
-                      class="menu-row"
-                      :disabled="!toRender.length"
-                      title="Queue a render of every Frame not rendered yet by this Image Model, or changed since"
-                      data-render-all
-                      @click="renderAll(); close()"
-                    >
-                      Render all<span v-if="toRender.length" class="ml-auto text-muted tabular-nums" data-render-count>{{ toRender.length }}</span>
-                    </button>
                     <button
                       v-if="musicOn"
                       type="button"

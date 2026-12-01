@@ -78,3 +78,21 @@ describe('PictureButtons', () => {
     expect([has(threeD, 'upscale'), has(threeD, 'scene')]).toEqual([false, true])
   })
 })
+
+describe("PictureButtons' Render all", () => {
+  it("splits a toolbar's Re-render: a click renders the Frame, its caret offers Render all", async () => {
+    const wrapper = await mountIt({ picture, canRender: true, toolbar: true, toRender: 13 })
+    await wrapper.find('[data-render-button]').trigger('click')
+    await wrapper.find('[data-render-more-button]').trigger('click')
+    expect(wrapper.find('[data-render-count]').text()).toBe('13')
+    await wrapper.find('[data-render-all]').trigger('click')
+    expect([wrapper.emitted('queue'), wrapper.emitted('renderAll')]).toEqual([[['render']], [[]]])
+  })
+
+  it('has no caret without a count, or outside a toolbar', async () => {
+    expect(has(await mountIt({ picture, canRender: true, toolbar: true }), 'render-more')).toBe(
+      false,
+    )
+    expect(has(await mountIt({ picture, canRender: true, toRender: 3 }), 'render-more')).toBe(false)
+  })
+})

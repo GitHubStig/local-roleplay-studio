@@ -674,7 +674,8 @@ describe('ChainView', () => {
     const offered = []
     for (const i of [0, 1, 2]) {
       await tiles(wrapper)[i].trigger('click')
-      await openMenu(wrapper, '[data-more]')
+      // The menu is there only when there's something in it.
+      if (wrapper.find('[data-more]').exists()) await openMenu(wrapper, '[data-more]')
       offered.push(wrapper.find('[data-delete-frame]').exists())
     }
     // The latest has Undo instead.
@@ -954,18 +955,17 @@ describe('ChainView', () => {
       return Promise.resolve([...queued])
     })
     const { wrapper } = await mountIt()
-    // In the text box's ⋯ menu, with how many it would render.
-    await openMenu(wrapper, '[data-more]')
-    expect(wrapper.find('[data-render-all] [data-render-count]').text()).toBe('2')
-    await wrapper.find('[data-render-all]').trigger('click')
+    // Under the Image Model, with how many it would render.
+    await openMenu(wrapper, '[data-session-settings-button]')
+    expect(wrapper.find('[data-image-model-to-render]').text()).toContain('2 Frames to render')
+    await wrapper.find('[data-image-model-render-all]').trigger('click')
     await flushPromises()
     expect(vi.mocked(api.queueJob).mock.calls.map((c) => [c[1], c[2]])).toEqual([
       ['render', 1],
       ['render', 2],
     ])
     // All queued: nothing left to add.
-    await openMenu(wrapper, '[data-more]')
-    expect(wrapper.find('[data-render-all]').attributes('disabled')).toBeDefined()
+    expect(wrapper.find('[data-image-model-to-render]').exists()).toBe(false)
   })
 
   it('queues an upscale of the shown Frame, then shows the upscaled image', async () => {

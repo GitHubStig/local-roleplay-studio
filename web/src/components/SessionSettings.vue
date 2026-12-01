@@ -10,10 +10,11 @@ import TextModelPicker from './TextModelPicker.vue'
 /**
  * A Session's models and switches, behind one button in its bar that names its Image Model (the
  * one that matters to see; the owner, 2026-11-12): the Text Model, the Image Model and its steps,
- * then the kind's own switches (the default slot).
+ * then the kind's own switches (the default slot). Given `toRender`, the Image Model says how many
+ * Frames it has to render, with Render all beside it.
  */
-defineProps<{ session: S; title: string }>()
-const emit = defineEmits<{ switched: [session: S]; failed: [message: string] }>()
+withDefaults(defineProps<{ session: S; title: string; toRender?: number | null }>(), { toRender: null })
+const emit = defineEmits<{ switched: [session: S]; failed: [message: string]; renderAll: [] }>()
 const { on: featureOn } = useFeatures()
 const { labelOf } = useImageModels()
 </script>
@@ -43,8 +44,10 @@ const { labelOf } = useImageModels()
       <ImageModelPicker
         v-if="featureOn('images')"
         :session="session"
+        :to-render="toRender"
         @switched="(s) => emit('switched', s)"
         @failed="(m) => emit('failed', m)"
+        @render-all="emit('renderAll')"
       />
       <div v-if="$slots.default" class="flex flex-col gap-3 border-t border-line pt-3">
         <slot />

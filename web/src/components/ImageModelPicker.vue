@@ -22,7 +22,14 @@ import { byLabel, imageModelOf, useSettingsOptions } from '../composables/useSet
  * pictures, shown again on switching back; a Frame with none by the new model shows changed since
  * render. Renders already under way finish on the old model.
  */
-const props = defineProps<{ session: S }>()
+const props = withDefaults(
+  defineProps<{
+    session: S
+    /** How many Frames have no up-to-date picture by it, said under it with Render all; null for none. */
+    toRender?: number | null
+  }>(),
+  { toRender: null },
+)
 const { settings } = useFeatures()
 /**
  * Whether its reference sheets are made by its own Image Model (Settings' choice is the Session's),
@@ -33,7 +40,7 @@ const sheetsByIt = computed(() =>
   !sheetsSettled(props.session)
 )
 const sheetFlaw = (id: string) => (sheetsByIt.value ? SHEET_FLAWS[id] : undefined)
-const emit = defineEmits<{ switched: [session: S]; failed: [message: string] }>()
+const emit = defineEmits<{ switched: [session: S]; failed: [message: string]; renderAll: [] }>()
 const options = useSettingsOptions()
 const switching = ref(false)
 const current = computed(() => props.session.settings.imageModel)
@@ -119,6 +126,16 @@ async function pick(v: string) {
     </label>
     <span class="col-start-2 text-xs" title="The steps each render takes with this model" data-image-steps>
       {{ steps }} {{ steps === 1 ? 'step' : 'steps' }} a render
+    </span>
+    <span v-if="toRender" class="col-start-2 text-xs" data-image-model-to-render>
+      {{ toRender }} {{ toRender === 1 ? 'Frame' : 'Frames' }} to render with <span class="whitespace-nowrap">{{ model?.label ?? current }}</span> ·
+      <button
+        type="button"
+        class="text-fg underline underline-offset-2 hover:no-underline"
+        title="Queue a render of every Frame not rendered yet by this Image Model, or changed since"
+        data-image-model-render-all
+        @click="emit('renderAll')"
+      >Render all</button>
     </span>
     <span v-if="sheetFlaw(current)" class="col-start-2 text-xs text-warn" data-image-model-sheets>
       It makes this Session's reference sheets: in a bench it {{ sheetFlaw(current) }}. Each is
