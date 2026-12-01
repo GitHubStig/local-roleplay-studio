@@ -4,8 +4,8 @@ The example Scenarios in `example-scenarios/`: public, played by anyone who inst
 
 ## Where it stands
 
-- **In the examples, committed:** the tavern, Contact in the Jungle, Knocking on Heaven's Door, the Buffet of Souls (before this plan); The Big Bad Wolf and Tranquility Base (2026-12-01, `9ec85ed`).
-- **Drafted, not committed:** Area 51, The Last Train, The Lighthouse Keeper, Night Market, The Worst Wizard's Apprentice, The Hired Hand. Each parses; each is committed once the owner has played it and is happy with it.
+- **In the examples, committed:** the tavern, Contact in the Jungle, Knocking on Heaven's Door, the Buffet of Souls (before this plan); The Big Bad Wolf and Tranquility Base (2026-12-01, `9ec85ed`); The Last Train and the Wolf's fill-in (2026-12-01), as everything rated is kept for now (the owner).
+- **Drafted, not committed:** Area 51, The Lighthouse Keeper, Night Market, The Worst Wizard's Apprentice, The Hired Hand. Each parses; each is committed once the owner has played it and is happy with it.
 - **Next:** the owner plays the drafts one by one and rates each; then the rest of the list.
 
 **The owner's ratings**, kept until every Scenario has been played, then compared to decide which stay in the examples (ideally only the high-quality ones) and which the trailer shows:
@@ -47,10 +47,9 @@ Learned one by one, each from a play-through; add to it as more are found.
 
 Each in an art style the others don't have. The owner approved the first list on 2026-11-30.
 
-- **Committed:** *The Big Bad Wolf* (a dark fairy tale; a hand-coloured woodcut). *Tranquility Base* (1969, a light in a crater on the Moon; a 1960s sci-fi film still).
+- **Committed:** *The Big Bad Wolf* (a dark fairy tale; a hand-coloured woodcut). *Tranquility Base* (1969, a light in a crater on the Moon; a 1960s sci-fi film still). *The Last Train* (strangers snowed in overnight at a station café, parting at dawn; watercolour).
 - **Drafted:**
   - *Area 51* (1997, sneaking into the base through a gate left open; what's inside left open; VHS camcorder footage).
-  - *The Last Train* (strangers snowed in overnight at a station café, parting at dawn; watercolour).
   - *The Lighthouse Keeper* (relieving a keeper alone since his assistant was lost; ink wash).
   - *Night Market* (a noodle stall and its regulars; a nostalgic Japanese animated film).
   - *The Worst Wizard's Apprentice* (day one in a wizard's tower, the cat in charge; a Saturday-morning cartoon).
