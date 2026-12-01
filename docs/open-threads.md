@@ -6,7 +6,7 @@ Ideas deliberately deferred, a few lines each: what it is, where it stands, and 
 
 What the app does or could do: features, models it offers, how it's installed and shown.
 
-- **Showing the app** (the owner, 2026-11-30; planned, stage 1 next). README screenshots, a trailer for YouTube composed in Remotion from captures of the running app, and the showcase page; the icon is done. [showcase-plans.md](showcase-plans.md).
+- **Showing the app** (the owner, 2026-11-30; stage 1, the example Scenarios, under way in [scenarios-plans.md](scenarios-plans.md)). README screenshots, a trailer for YouTube composed in Remotion from captures of the running app, and the showcase page; the icon is done. [showcase-plans.md](showcase-plans.md).
 - **Bring your own ComfyUI workflows** (the owner, 2026-11-08; context for later). A player imports a workflow of their own, names it, and picks it like a built-in Image, Video or Music Model. Open: how the app learns which input is the prompt, the seed and the size, and which node gives the output. [Detail](research/comfyui.md#bring-your-own-comfyui-workflows-open-thread).
 - **Reference sheets** (built 2026-11-26: [ADR 0045](adr/0045-faces-are-repainted-from-a-reference-sheet.md), [design/pictures.md](design/pictures.md)). A sheet of each Subject repaints its faces after every render and edit. What's left of it, each [in detail](research/people-in-pictures.md#still-open):
   - **Without Qwen-Image 2.1.** The face pass needs its edit and its Qwen3-VL; other edit models and finders can come later.

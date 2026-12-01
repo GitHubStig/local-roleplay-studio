@@ -5,23 +5,7 @@ How the app gets shown to people who haven't run it: screenshots in the README, 
 ## Where it stands
 
 - **Stage 0, the icon: done** (2026-11-30, `1a83539`). A man and a woman by a campfire on a computer's screen, between stage curtains; light at dusk, dark at night (`web/public/icon-*.svg`, `apple-touch-icon.png`). Every round and what was decided after each: [retrospectives/app-icon/](retrospectives/app-icon/index.html).
-- **Stage 1, the scenarios: in progress** (2026-12-01, the Mac). In the examples: The Big Bad Wolf (A) and Tranquility Base (B), each played through the app by the owner. Drafted, not yet committed: Area 51, The Last Train, The Lighthouse Keeper, Night Market and The Worst Wizard's Apprentice, the last four to be brought up to the examples' standard (every Person's Looks and Wears, and the others the story may bring in) before they're played. The rest of the list waits until the owner has seen these. Each is rated as it's played (the table below), and only the high-quality ones stay in the examples.
-
-## Record
-
-Decisions, and what was tried and dropped, as they happen, for the retrospective.
-
-**The owner's ratings**, kept until every new or revised Scenario has been played, then compared:
-
-| Scenario | Rating | Why |
-|---|---|---|
-| Tranquility Base | B | Solid enough for the examples; the helmets held in every Qwen-Image 2.1 Turbo picture (MOSS-Image being rendered as this was written). But the Moon limits what can happen, so the owner would rather the sci-fi slot have more room (2026-12-01) |
-| The Big Bad Wolf | A | Its woodcut Style lets the Image Models shine, against the owner's older Session of it with no Style (2026-12-01). In the examples from 2026-12-01 |
-
-- **2026-12-01, The Big Bad Wolf moved to the examples.** Copied rather than moved: the owner's own `scenarios/the-big-bad-wolf.md` stays where it is, as removing it would take it off their Home. Checked against [scenarios.md](scenarios.md): `version: 1` added and `created`/`modified` dropped, as no other example has them; "his preys" made "his prey". It had no Style or Music, so the Text Model would pick a look; proposed for the owner's OK, a hand-coloured woodcut from an old book of tales (a look no other Scenario has) and an oboe-and-celesta lullaby turning sinister.
-- **2026-12-01, the first five drafted.** Each with a Style no other has (grainy 1960s slide film, soft watercolour, ink wash, warm anime, bright cartoon) and a Music part, as every example has one. What the plan asked of each is a Truth where it holds whatever happens: the lamp that must never go out, the light no one from Earth made, the cat that talks only behind the wizard's back, and the cozy one's "nothing bad happens here tonight". The player's person is left nearly blank (a Background line), as Elias is, so the Cast fills them in and anyone can play them; the romance's player is Sam, a name for anyone. The romance keeps to feelings by what it's about (a stranger, an audition, a snowed-in night), with no rule written in for it: the Limits are the engine's.
-- **2026-12-01, Tranquility Base played (the owner, 13 Frames, Qwen-Image 2.1 Turbo on ComfyUI, Gemma 4 26B Heretic).** Helmets came and went between Frames, on all three Image Models the owner tried. The cause was the draft: Hank's Wears said only "its gold visor raised", and the clothing sentence carried forward from Frame to Frame never named a helmet; Walt had no Looks or Wears, so his identity was only "a man in a white NASA spacesuit". Rewritten: both wear "a white spacesuit with its round helmet on, the gold sun visor raised so his face shows", and a Truth says they keep their helmets on (the Truths reach the Look and the Character, not each picture, so the Wears line is the one that holds the pictures). It also felt slow: Hank only reacted, and the player brought in the spacecraft and the alien. At Frame 7 the judge ruled that "I see a crashed spacecraft" broke a Truth and Hank found nothing, a judge reading "the light wasn't made by anyone from Earth" too widely (not chased yet).
-- **2026-12-01, the examples set a standard** (the owner). An example Scenario is also what players copy, so each states more: every Person's Looks and Wears, the player's person included, and the others the story may bring in, a creature or a thing too, so the Look and its sheets have them before the player steers there; removing one in the Scenario page is easy. Tranquility Base gets the Visitor and its craft. The craft is a thing rather than someone, which People are said to be ([scenarios.md](scenarios.md)), so it's an open question whether things want a part of their own.
+- **Stage 1, the scenarios: in progress** (2026-12-01, the Mac), in a plan of its own: [scenarios-plans.md](scenarios-plans.md), with what makes a good example, the list, the owner's ratings and the record. The Big Bad Wolf and Tranquility Base are in the examples; six more are drafted.
 
 ## The idea
 
@@ -37,6 +21,7 @@ The owner's, 2026-11-30. Don't overwhelm the viewer with every feature: build up
 - **The tavern is the main story**, from a short Brief typed on Home and Expanded; the other Scenarios are for the montage.
 - **Music from the app's own music model**: one long piece that builds (a Roleplay's Cues won't), its prompt made from clips the owner liked before. A licensed track only if that can't build like a trailer needs.
 - **Keep a record as it goes**, for the showcase and a retrospective later: the decisions, what was tried and dropped, and the pictures of it, as the icon's retrospective does.
+- **What makes a good example Scenario** (relatable, open-ended, every Person written in full, a Style that showcases one look, and the rest learned as each is played) is in [scenarios-plans.md](scenarios-plans.md).
 - **Within the Limits**, as the app is by default: no Scenario or picture the Limits would refuse, romance included (feelings, nothing explicit).
 - **Left out**: Undo, Restart and Clone (too detailed). 3D figures only as a quick turn, and only if a Frame gives a good one.
 - **The Marvel opening is a feeling**, not something to copy: a montage of heroes from different films, here different stories and features, building to the name at the end.
@@ -45,27 +30,7 @@ The owner's, 2026-11-30. Don't overwhelm the viewer with every feature: build up
 
 ### 1. Scenarios
 
-Example Scenarios in `example-scenarios/`, public, so the trailer's stories can be shown and anyone can play them. Each needs a look different from the others, so the montage shows range (period, fairy tale, sci-fi, afterlife, action, and a Look in another art style: anime, watercolour or noir).
-
-- **Have**: the tavern (the main story), Contact in the Jungle (the Predator squad, on purpose), Knocking on Heaven's Door, the Buffet of Souls (its Character looks like Patrick Swayze; he isn't named).
-- **Move in from `scenarios/`**: The Big Bad Wolf. Not The Princess and the Dark Lord (2026-11-30): it's built on captivity, which the Limits refuse by default, so a trailer showing it would show the app doing what it says it won't; and it puts Disney's named characters in a dark scene. It stays the owner's own. Its tension could come back in an original pair under another kind of pressure (a negotiation, a duel of words).
-- **New: one of every kind**, for every kind of roleplayer (the owner, 2026-11-30), each in an art style the others don't have. The gaps: romance, horror, comedy, cozy and sci-fi. The owner approved this list (2026-11-30); start with the first five, then the rest:
-  - *Tranquility Base* (sci-fi): 1969, two astronauts find a light on in a crater that shouldn't have one; a grainy 1960s film photo. The owner's Moon landing with aliens. Drafted and played (2026-12-01), rated B: the Moon leaves too few directions.
-  - *Area 51* (the owner, 2026-12-01, proposed in Tranquility Base's place as the open-ended one): sneaking into the base, where what's inside is left open: aliens, secret experiments, an abandoned site, a cult, an underground rave. 1997, grainy VHS camcorder footage (the owner's pick). The Text Model plays the friend with the camcorder, who goes everywhere the player goes; a guard and an insider are among the others, so it can be all three (the owner). Drafted 2026-12-01: only People who fit any direction are listed, not an alien or a craft, as listing them would decide what's inside.
-- **2026-12-01, Tranquility Base's Style, a film still rather than a NASA photo** (the Mac; ComfyUI). The owner found the grainy 1960s look barely showed. Frame 9's Image Prompt from their Session, rendered again with only its Style sentence (always the prompt's last) swapped, by Qwen-Image 2.1 Turbo, Krea 2 and MOSS-Image on two seeds, judged by eye at full size against the owner's renders. Old: "A grainy 1960s film photograph, as if from a Hasselblad on slide film: muted colours, blown-out highlights on the white suits, deep black shadows, soft grain and a faint lens flare"; a Hasselblad points at Apollo's own photographs, famously sharp, and the highlights and shadows ask for contrast, as the Art Agent's colour sentence does too. New: "A still from a 1960s science-fiction film shot on 35mm: heavy film grain, faded warm colours, soft focus at the edges, a glow around bright lights, and washed-out blacks." MOSS-Image moved the most, from a glossy, saturated magazine print to a warm, faded 1960s film still; Krea 2, already the most film-like, went warmer and more faded; Qwen-Image 2.1 Turbo barely changed, staying clean, digital and nearly black and white. Grain stayed light in all three. Qwen-Image 2.1 Turbo also merged the Visitor into Walt in all three of its pictures of the Frame (the owner's and both seeds: an alien face in his helmet, scales on his sleeve), where the other two drew them apart.
-- **Which go in the examples, and the trailer** (the owner, 2026-12-01): decided once every Scenario is rated; ideally only the high-quality ones stay in `example-scenarios/`. Until then the lower-rated ones are kept.
-  - *The Last Train* (romance, companion; the romance written first, the owner): two strangers snowed in overnight at a rural station, its café about to close; soft watercolour.
-  - *The Masquerade* (period romance): a Regency ball, and a masked stranger who knows your name; candlelit oil painting.
-  - *Second Summer* (second-chance romance): home by the sea for a wedding, and the one you left ten years ago is the best man; warm film photo.
-  - *The Lighthouse Keeper* (horror): relieving a keeper who's been alone too long; the lamp must never go out (a Truth); ink wash.
-  - *Night Market* (cozy): a noodle stall at a lantern-lit market whose regulars bring stories; warm anime.
-  - *The Worst Wizard's Apprentice* (comedy): day one with a self-important wizard and the tower's cat in charge; bright cartoon.
-  - *Rain on Fifth Street* (noir): 1947, a singer walks into a private eye's office with a job she won't explain; black and white but her red dress.
-  - *The Dragon's Toll* (party fantasy): four sent to pay a dragon its yearly tribute, a chest short; painterly oils. Good for a Storyboard.
-  - *High Noon at Dry Creek* (western): the new sheriff, and the man you replaced still in the saloon; dusty sepia.
-  - *The Velvet Job* (heist): a museum gala, the crew inside, the safecracker missing; sleek neon.
-  - *Before Troy* (myth): Achilles' tent, the night before he decides to fight; Greek vase painting.
-- Check each plays through the app before it's committed.
+Example Scenarios in `example-scenarios/`, public, so the trailer's stories can be shown and anyone can play them, each in an art style the others don't have, so the montage shows range. Its own plan, as it takes days, one by one: [scenarios-plans.md](scenarios-plans.md).
 
 ### 2. Showcase Sessions
 
