@@ -66,11 +66,12 @@ Three acts, set by sound. Lengths are a first guess, to be judged by eye.
 | | Expanding: the spinner and the word | 2–3 s |
 | | The story: Opening and Place, the camera sliding down | 4–5 s |
 | | The People, 2–3: Personality, Goal, Background | 5–6 s |
+| | *Proposed (2026-12-01):* who you play. The Hired Hand's Scenario page, its picker flipping from Clara to Will, then the two opening Replies side by side, one from each point of view: the same story played from either side (the owner's two Sessions, rated A for it) | 2–3 s |
 | | Start Roleplay; the first Reply, its picture forming beside it | 6–8 s |
 | 2, it comes alive | A Message typed and sent; Frames arriving | 5–6 s |
 | | A pause, then Suggest | 3–4 s |
 | | Thoughts, then the voice: the first sound besides typing, and the music comes in under it | 6–8 s |
-| 3, the tools, faster and faster | MOSS-Image picked, Render All, the Queue across two machines, then Krea 2; Compare's columns filling | 8–10 s |
+| 3, the tools, faster and faster | Render all from the picker (the owner, 2026-12-01): with ~5 Frames by Krea 2, the Session's settings open, Qwen-Image 2.1 Turbo picked and "5 Frames to render with … · Render all" clicked under it, then MOSS-Image the same; the camera pans to the Queue on the rail, its badge counting up to 15, and the Queue slides out, its long list of jobs across two machines; the run sped up to its end, all done, Dismiss pressed and the list clearing at once; then a pan to Compare, its three columns of the same Frames by the three models (the owner, 2026-12-01; the minutes of rendering compressed in the composition, not faked in the app) | 12–15 s |
 | | Flashes at the middle of the video, under a second each: a Chain, the Camera menu, Compare's edit view panning in step and zooming to the mask, an Image Prompt edited, style scores, the Session manager, Settings, light and dark, phone views side by side | 8–10 s |
 | | A Storyboard: its grid of Frames filling in | 3–4 s |
 | | Looks and Cast's sheets; Faces from sheet flipping the Frame back and forth | 3–4 s |
