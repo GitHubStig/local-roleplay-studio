@@ -23,3 +23,11 @@ On the Windows PC with an RTX 4070 12 GB, updated uv from 0.13.9 to 0.13.10 with
 The release tightens how `uv.lock` is checked: dependency requirements have to match the locked versions, and a missing package entry is reported. All five checked-in Python script lockfiles passed `uv lock --script … --check` with uv 0.13.10, and no lockfile or script changed. `--help` passed for SHARP, TripoSplat and style scoring.
 
 With dependencies and weights already cached, SHARP made one 1,179,648-splat scene from `docs/bench/backends/seed7-mac.webp` (13.7 s load, 10.6 s make), TripoSplat made one 524,288-splat figure from `docs/bench/reference-portraits/2026-10-06/blink-6.jpg` (16.0 s load, 31.8 s make), and the style embedder returned CSD and CLIP vectors for that scene and one caption (12.0 s load, 0.6 s embed). `deno task test` (634 server, 475 web) and `deno task check` passed. These are smoke runs, not a full test of the scripts or their download paths.
+
+## 2026-12-02 — uv 0.13.12
+
+On the Windows PC with an RTX 4070 12 GB, updated uv from 0.13.10 to 0.13.12 with `uv self update`, skipping 0.13.11 (bug fixes, and lockfile changes for preview features only). 0.13.12 rebuilds the managed CPython builds with OpenSSL 3.5.10, so `uv python upgrade 3.14` and `3.13` reinstalled 3.14.10 and 3.13.18 in place; no older patches were left to remove.
+
+All six checked-in Python script lockfiles (now including `python/heads/make.py`) passed `uv lock --script … --check` with uv 0.13.12, and no lockfile or script changed. `--help` passed for SHARP, TripoSplat and style scoring; heads needs MLX, so it's checked on the Mac.
+
+With dependencies and weights already cached, SHARP made one 1,179,648-splat scene from `docs/bench/backends/seed7-mac.webp` (14.4 s load, 10.5 s make), TripoSplat made one 524,288-splat figure from `docs/bench/reference-portraits/2026-10-06/blink-6.jpg` (26.6 s load, 32.3 s make), and the style embedder returned CSD and CLIP vectors for that scene and one caption (11.4 s load, 0.6 s embed). These are smoke runs, not a full test of the scripts or their download paths.
