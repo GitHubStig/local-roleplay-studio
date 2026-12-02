@@ -8,26 +8,28 @@ Each script has inline PEP 723 metadata at its top and a committed lockfile besi
 
 | Script | Python range | Where it runs | Platform-specific dependency |
 |---|---|---|---|
-| `python/voice/serve.py` | `>=3.14,<3.15` | Apple Silicon Mac | MLX audio stack; Mac only |
-| `python/heads/make.py` | `>=3.14,<3.15` | Apple Silicon Mac | mflux (MLX); Mac only |
-| `python/sharp/make.py` | `>=3.14,<3.15` | Mac and Windows PC | PyTorch from PyPI on the Mac; PyTorch and torchvision from the `cu132` index on Windows |
-| `python/triposplat/make.py` | `>=3.14,<3.15` | Mac and Windows PC | PyTorch from PyPI on the Mac; PyTorch and torchvision from the `cu132` index on Windows |
-| `python/style/make.py` | `>=3.14,<3.15` | Mac and Windows PC | PyTorch from PyPI on the Mac; PyTorch and torchvision from the `cu132` index on Windows |
+| `python/voice/serve.py` | `>=3.15,<3.16` | Apple Silicon Mac | MLX audio stack; Mac only |
+| `python/heads/make.py` | `>=3.14,<3.15` | Apple Silicon Mac | mflux (MLX); Mac only; on 3.14 until mflux can resolve on 3.15 (see below) |
+| `python/sharp/make.py` | `>=3.15,<3.16` | Mac and Windows PC | PyTorch from PyPI on the Mac; PyTorch and torchvision from the `cu132` index on Windows |
+| `python/triposplat/make.py` | `>=3.15,<3.16` | Mac and Windows PC | PyTorch from PyPI on the Mac; PyTorch and torchvision from the `cu132` index on Windows |
+| `python/style/make.py` | `>=3.15,<3.16` | Mac and Windows PC | PyTorch from PyPI on the Mac; PyTorch and torchvision from the `cu132` index on Windows |
 | `python/lito/make.py` | `>=3.13,<3.14` | Apple Silicon Mac | `mlx-spatial`, pinned to a Git commit and currently restricted upstream to Python 3.13 |
 
 The direct Git dependencies are pinned to specific commits in the scripts' metadata; for example, SHARP pins `apple/ml-sharp` and LiTo pins `appautomaton/mlx-spatial`. The CUDA index URL is pinned to `cu132`. These are intentional dependency choices, not uv-version pins. A uv-only update should not change any of them or regenerate lockfiles unless the new uv reports a concrete lockfile compatibility issue.
 
-`uv python upgrade 3.14` installs the latest managed 3.14 patch release; it does not move scripts to Python 3.15 or change their package locks. Widening a script's Python range or upgrading its packages is separate work: edit the inline metadata or dependency declaration, regenerate that script's lockfile, inspect the lock diff, and test that script on every machine where it runs. Use `uv lock --script <script> --upgrade-package <name>` or `--upgrade` only when intentionally upgrading package versions.
+`uv python upgrade 3.15` installs the latest managed 3.15 patch release; it does not move scripts to another minor version or change their package locks. Widening a script's Python range or upgrading its packages is separate work: edit the inline metadata or dependency declaration, regenerate that script's lockfile, inspect the lock diff, and test that script on every machine where it runs. Use `uv lock --script <script> --upgrade-package <name>` or `--upgrade` only when intentionally upgrading package versions.
 
 ## Routine uv release upgrade
 
 1. Read the uv release notes and check whether the release changes managed Python builds, script metadata, lockfile formats, index resolution, or platform handling relevant to these scripts.
 2. Update uv on each machine using the same installation method already used there. For the standalone installer, `uv self update <version>` installs a selected version; if uv came from a package manager, upgrade it with that package manager instead.
-3. Check `uv --version`. If the release updates a managed Python patch or fixes an interpreter security issue, use `uv python upgrade 3.14` on both machines; keep Python 3.13 available for LiTo on the Mac. This only updates the interpreter within that minor version.
+3. Check `uv --version`. If the release updates a managed Python patch or fixes an interpreter security issue, use `uv python upgrade 3.15` and `3.14` on both machines (3.14 for heads on the Mac, and the `mflux` and bench tools); keep Python 3.13 available for LiTo on the Mac. This only updates the interpreter within that minor version.
 4. Run `uv lock --script <script> --check` for all six scripts on both machines. This checks the committed resolution against the current script metadata and platform; it does not run the scripts or prove that a model works.
 5. Run the import/CLI checks below for every script supported on that machine. Then run one real smoke job per supported backend, using public benchmark images and temporary output paths when weights are already cached.
 6. Inspect `git diff` for every lockfile. A uv-only update should normally leave the script metadata and lockfiles unchanged. If uv requires lockfile changes, review them and rerun the affected smoke tests; do not hide them by reverting lockfiles.
 7. Once the checks pass, remove the managed Python patches the upgrade left behind. `uv python upgrade` keeps the older patches (on the Mac on 2026-11-04 there were four: 3.14.4, 3.14.9, 3.13.13 and 3.12.13), and `uv python list --only-installed` lists them beside the new ones. uv's tools and environments use the minor-version link (`cpython-3.14-…`), which moves to the newest patch, so the old ones can go: `uv python uninstall 3.14.9 3.14.4` (the patch versions in that list, not the newest). First check that no environment someone made by hand points straight at an old patch's folder (`home =` in its `pyvenv.cfg`). Interpreters that uv lists but didn't install (python.org, Homebrew, mise, the system's) aren't uv's to remove. Before removing one of those by hand, look for venvs built on it the same way, as they stop starting once it's gone: when mise's Pythons went from the Mac on 2026-11-04, the `hf` CLI (`~/.hf-cli/venv`, from Hugging Face's installer) broke. Rebuild such a venv on uv's minor-version link (`~/.local/share/uv/python/cpython-3.14-…/bin/python3.14 -m venv …`) rather than on `python3`, which can resolve to the system's 3.9 in a non-interactive shell; for `hf`, keep the venv's `.hf_installer_marker` so `hf update` still works.
+
+On the Windows PC, Comfy Desktop installs ComfyUI's venv through its own bundled uv (0.12.9 on 2026-12-02) into the same cache (`%LOCALAPPDATA%\uv\cache`), hardlinking packages from it. `uv cache prune` from a newer uv treats the older uv's index as stale and removes it along with every package it pointed to, as well as every cached script environment: on 2026-12-02 it took 22 GB, including the torch build ComfyUI's venv was linked to. The venv kept its own copy of those files, but ComfyUI's next install has to download them again. To clear old packages there, delete only the `archive-v0` folders that no file outside them is linked to, and don't prune.
 
 Record each machine's uv version, managed Python versions, lock-check result, and any smoke jobs in its rolling log: [Mac](./research/uv-upgrade-log-mac.md) and [Windows](./research/uv-upgrade-log-windows.md). Include the date and machine with each entry.
 
@@ -97,9 +99,12 @@ Use the public images under `docs/bench/`, not pictures or prompts from a real S
 
 If script metadata, Python ranges, package versions, or application code changed, run the relevant app tests too (`deno task test` and `deno task check`). A routine uv executable upgrade with unchanged scripts and passing smoke checks does not by itself require a dependency upgrade.
 
-## Python 3.15 status
+## Python versions
 
-Python 3.15 is not enabled for these scripts yet. As checked on 2026-12-02, the wheels are no longer what holds it back: torch 2.15.0 has CPython 3.15 wheels on PyPI for the Mac and Windows, torchvision 0.29.2 ships `py3-none` wheels, mlx 0.32.5 has CPython 3.15 wheels, and mlx-metal, mlx-audio and mflux are `py3-none`. (On 2026-10-27 the Mac had no CPython 3.15 torch or torchvision wheel on PyPI.) `mlx-spatial` still declares `requires-python = ">=3.13,<3.14"`, both at the pinned commit and upstream, whose latest commit is the pinned one (2026-09-13), so LiTo stays on 3.13. Moving the other scripts to 3.15 means widening each one's range, regenerating its lock, and smoke-testing it on every machine where it runs; their Git and other dependencies show up only when the lock is made.
+SHARP, TripoSplat, style scoring and voice moved to Python 3.15 on 2026-12-02. Their locks were regenerated for the new range: on the Mac that takes torch 2.15.0 and torchvision 0.29.2 (the first with CPython 3.15 wheels there), while Windows keeps torch 2.14.1 and torchvision 0.29.1 from the `cu132` index, which already had them. pyyaml went from 6.0.3 to 6.0.4, the first with CPython 3.15 wheels; 6.0.3 failed to build from source on Windows. Two scripts stay behind:
+
+- **heads** stays on 3.14. mflux 0.24.0 requires `mlx[cuda13]==0.32.2` on Linux, which has no CPython 3.15 wheels, and uv rejects the lock for that even with mflux marked as Mac-only (script metadata can't set `tool.uv.environments`). On the Mac, mflux takes mlx 0.32.5, which has them. Move heads once an mflux release drops that pin.
+- **LiTo** stays on 3.13. `mlx-spatial` declares `requires-python = ">=3.13,<3.14"`, both at the pinned commit and upstream, whose latest commit is the pinned one (2026-09-13).
 
 ## References
 
