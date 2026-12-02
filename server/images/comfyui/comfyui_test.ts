@@ -31,6 +31,7 @@ const PC_FILES: Record<string, string[]> = {
     'flux3_image_klein_sd_int8_convrot.safetensors',
     'krea2_turbo_int8_convrot.safetensors',
     'ming_image_0.1_design_int8_convrot.safetensors',
+    'ming_image_0.2_design_int8_convrot.safetensors',
     'moss_image_sft_int8_convrot.safetensors',
     'qwen_image_2.1_int8_convrot.safetensors',
     'qwen_image_2.1_turbo_int8_convrot.safetensors',
@@ -39,6 +40,7 @@ const PC_FILES: Record<string, string[]> = {
   loras: ['Krea2_TextFusion_Refusal_Reduction.safetensors'],
   text_encoders: [
     'ming_image_0.1_ling_mini_2.0_w4a8.safetensors',
+    'ming_image_0.2_ling_mini_2.0_w4a8.safetensors',
     'qwen3.5_9b_w4a8_gptq.safetensors',
     'qwen3vl_4b_int8_convrot.safetensors',
     'qwen3vl_8b_int8_convrot.safetensors',
@@ -716,6 +718,25 @@ Deno.test("Qwen-Image 2.1 never picks its Turbo's DiT, a Klein its undistilled b
       withDiTs(['ming_image_0.1_design_layer_int8_convrot.safetensors']),
     )
   )
+})
+
+Deno.test("Ming-Image 0.1 and 0.2 each run only their own files, never the other's", () => {
+  const model = (id: string) => COMFYUI_MODELS.find((m) => m.id === id)!
+  const files = (versions: string[]) => (folder: string) =>
+    ({
+      diffusion_models: versions.map((v) => `ming_image_${v}_design_int8_convrot.safetensors`),
+      text_encoders: versions.map((v) => `ming_image_${v}_ling_mini_2.0_w4a8.safetensors`),
+      vae: ['ming_image_vae_bf16.safetensors'],
+    })[folder] ?? []
+  for (const [id, version] of [['ming-image', '0.1'], ['ming-image-0.2', '0.2']]) {
+    assertEquals(pickFiles(model(id), files(['0.1', '0.2'])), {
+      unet: `ming_image_${version}_design_int8_convrot.safetensors`,
+      clip: `ming_image_${version}_ling_mini_2.0_w4a8.safetensors`,
+      vae: 'ming_image_vae_bf16.safetensors',
+    })
+  }
+  assertThrows(() => pickFiles(model('ming-image'), files(['0.2'])))
+  assertThrows(() => pickFiles(model('ming-image-0.2'), files(['0.1'])))
 })
 
 Deno.test("Anima Aesthetic gets its safety tags while the Limits are off, and never v1.0b's file", () =>

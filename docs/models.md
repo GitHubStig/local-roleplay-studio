@@ -75,7 +75,8 @@ Details, and when to count again: [research/image-models.md](research/image-mode
 | Anima Turbo (`anima-turbo`) | both | 10 | 14 s | 7–8 s | 8.1 GB | an illustration model: clean digital art, even when asked for oil paint; kept the rain outside; one prompt tried (2026-11-02) |
 | Anima Aesthetic (`anima-aesthetic`; 8-bit on mflux) | both | 30 | 61 s | 22 s | 8.1 GB | Anima tuned for looks, with real guidance (4): painterly and moodier than Turbo, and staged the scene better; one prompt tried (2026-11-02) |
 | Iris-3B (`iris-3b`) | mflux | 30 (mflux's 100) | 102 s (336 s at 100) | – | 8.4 GB | Turbo's undistilled base, with real guidance (3); more of an oil painting than Turbo; reads 300 tokens; one prompt tried (2026-11-02) |
-| Ming-Image 0.1 Design (`ming-image`) | both | 12 | 41–43 s | 17 s | 18.5 GB | a design model: lettering right; a signature mark on the PC |
+| Ming-Image 0.1 Design (`ming-image`) | both | 12 | 41–43 s | 17 s | 18.5 GB | a design model: lettering right; a signature mark on the PC; goes once mflux runs 0.2 |
+| Ming-Image 0.2 Design (`ming-image-0.2`) | ComfyUI | 12 | – | 17 s | – | 0.1 with better lighting and depth, the same speed and memory; lettering right; the signature mark stays |
 | MOSS-Image (`moss-image`) | both | 50 on mflux, 25 on ComfyUI | **black** on mflux 0.24.0 | 26–28 s | 26.8 GB | the closest to the words on the PC; on the Mac, waiting for mflux 0.24.1 |
 | FIBO 2.0 Dev (`fibo-2.0`) | both | 50 (or 30) | ~410 s | 60–63 s | 17.9 GB | slow on the Mac; prose, not `--expand-prompt` |
 | FIBO 2.0 Turbo (`fibo-2.0-turbo`) | both | 4 | 21 s | 9 s | 17.4 GB | Dev's picture in a twentieth of the time on the Mac, a sixth on the PC; the Edit Turbo checkpoint as a generator |

@@ -151,6 +151,24 @@ export const COMFYUI_MODELS: readonly ComfyModel[] = [
     },
   },
   {
+    id: 'ming-image-0.2',
+    label: 'Ming-Image 0.2 Design',
+    // As ComfyUI's template.
+    defaultSteps: 12,
+    files: {
+      unet: {
+        folder: 'diffusion_models',
+        patterns: [/^ming_image_0\.2_design_int8/, /^ming_image_0\.2_design_bf16/],
+      },
+      // Its own Ling-mini 2.0, not 0.1's: w4a8 first (12 GB), as int8 is 18 GB, more than the PC's RAM.
+      clip: {
+        folder: 'text_encoders',
+        patterns: [/^ming_image_0\.2_ling_mini_2\.0_w4a8/, /^ming_image_0\.2_ling_mini_2\.0_int8/],
+      },
+      vae: { folder: 'vae', patterns: [/^ming_image_vae/] },
+    },
+  },
+  {
     id: 'moss-image',
     label: 'MOSS-Image',
     // As ComfyUI's template, at real CFG (two passes a step).

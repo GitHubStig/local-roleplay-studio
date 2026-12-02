@@ -1,5 +1,5 @@
 {
-  "_note": "SeedVR2 upscaling, from ComfyUI's templates utility_seedvr2_{7b,3b}_int8_upscale_image (one step, CFG 1, euler, simple, tiled VAE), in API format, but resized to a shortest edge of $edge (as mflux's --resolution) instead of 4x. The 7B and 3B differ only in $unet. The picture is uploaded to ComfyUI's temp folder first ($image, '<name> [temp]'), and comes back over the WebSocket (SaveImageWebsocket). Unlike the template, it stays RGB: LoadImage keeps the picture's alpha apart (its mask, unused here, as there's no JoinImageWithAlpha), and SplitImageWithAlpha drops any at the end, as the Qwen-Image workflow does.",
+  "_note": "SeedVR2 upscaling, from ComfyUI's templates utility_seedvr2_{7b,3b}_int8_upscale_image (one step, CFG 1, euler, simple), in API format, but resized to a shortest edge of $edge (as mflux's --resolution) instead of 4x. The 7B and 3B differ only in $unet. The picture is uploaded to ComfyUI's temp folder first ($image, '<name> [temp]'), and comes back over the WebSocket (SaveImageWebsocket). Unlike the template, it stays RGB: LoadImage keeps the picture's alpha apart (its mask, unused here, as there's no JoinImageWithAlpha), and SplitImageWithAlpha drops any at the end, as the Qwen-Image workflow does.",
   "load": { "class_type": "LoadImage", "inputs": { "image": "$image" } },
   "unet": {
     "class_type": "UNETLoader",
@@ -17,15 +17,8 @@
   },
   "prepare": { "class_type": "SeedVR2Preprocess", "inputs": { "resized_images": ["resize", 0] } },
   "encode": {
-    "class_type": "VAEEncodeTiled",
-    "inputs": {
-      "pixels": ["prepare", 0],
-      "vae": ["vae", 0],
-      "tile_size": 512,
-      "overlap": 128,
-      "temporal_size": 4096,
-      "temporal_overlap": 8
-    }
+    "class_type": "VAEEncode",
+    "inputs": { "pixels": ["prepare", 0], "vae": ["vae", 0] }
   },
   "condition": {
     "class_type": "SeedVR2Conditioning",
@@ -47,15 +40,8 @@
     }
   },
   "decode": {
-    "class_type": "VAEDecodeTiled",
-    "inputs": {
-      "samples": ["sampler", 0],
-      "vae": ["vae", 0],
-      "tile_size": 512,
-      "overlap": 128,
-      "temporal_size": 4096,
-      "temporal_overlap": 8
-    }
+    "class_type": "VAEDecode",
+    "inputs": { "samples": ["sampler", 0], "vae": ["vae", 0] }
   },
   "finish": {
     "class_type": "SeedVR2PostProcessing",

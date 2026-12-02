@@ -1,6 +1,6 @@
 /**
  * Asks Qwen-Image 2.1's Qwen3-VL on a ComfyUI about a picture (`workflows/ask.json`): its text encoder,
- * loaded as a CLIP, into ComfyUI's `TextGenerate`, greedy. 4.8–6.4 s a question on the PC's RTX
+ * loaded as a CLIP, into ComfyUI's `TextGenerateV2`, greedy. 4.8–6.4 s a question on the PC's RTX
  * 4070, sent from the Mac (2026-11-25, stage 0); ComfyUI keeps the model loaded between them.
  */
 import { join } from '@std/path'

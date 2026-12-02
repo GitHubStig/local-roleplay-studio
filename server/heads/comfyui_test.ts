@@ -7,7 +7,7 @@ import { headFinder } from './heads.ts'
 
 type Nodes = Record<string, { class_type: string; inputs: Record<string, unknown> }>
 
-Deno.test("Each question goes to ComfyUI's TextGenerate with the picture, uploaded once", () =>
+Deno.test("Each question goes to ComfyUI's TextGenerateV2 with the picture, uploaded once", () =>
   withTempDir(async (dir) => {
     const comfy = fakeComfyUI({
       files: { text_encoders: ['qwen3vl_8b_int8.safetensors'] },
@@ -25,7 +25,7 @@ Deno.test("Each question goes to ComfyUI's TextGenerate with the picture, upload
       assertEquals(heads, [{ label: 'Kael', box: [10, 20, 30, 40] }])
       const [workflow] = comfy.queued as Nodes[]
       assertEquals(workflow.clip.inputs.clip_name, 'qwen3vl_8b_int8.safetensors')
-      assertEquals(workflow.ask.class_type, 'TextGenerate')
+      assertEquals(workflow.ask.class_type, 'TextGenerateV2')
       assertEquals(String(workflow.image.inputs.image).endsWith('.png [temp]'), true)
       assertEquals(String(workflow.ask.inputs.prompt).startsWith('Locate Kael, a man.'), true)
       // The picture went up, and is blanked once used: written over by a 1×1 one, same name.
