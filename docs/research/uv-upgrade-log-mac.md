@@ -1,5 +1,24 @@
 # uv upgrade log: Apple Silicon Mac
 
+## 2026-12-02 — uv 0.13.12, and Python 3.15 for SHARP, TripoSplat, style scoring and voice
+
+On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.10 to 0.13.12 with `uv self update 0.13.12`. The [0.13.11 notes](https://github.com/astral-sh/uv/releases/tag/0.13.11) have bug fixes and preview-only lockfile changes, nothing specific to the Mac; [0.13.12](https://github.com/astral-sh/uv/releases/tag/0.13.12) rebuilds the managed CPythons with OpenSSL 3.5.10. `uv python install 3.15` installed 3.15.2, and `uv python upgrade 3.15 3.14 3.13` reinstalled 3.14.10 (heads, the `mflux` tool) and 3.13.18 (LiTo) as the rebuilt builds; all three report OpenSSL 3.5.10. No older patch was left behind to remove.
+
+All six checked-in lockfiles passed `uv lock --script … --check`, and none changed. `--help` passed for heads (3.14.10, mlx 0.32.5), LiTo (3.13.18) and the three torch scripts, which built new environments on 3.15.2 with torch 2.15.0, torchvision 0.29.2 and pyyaml 6.0.4 (a 132 MB torch download).
+
+In the voice lock, sentencepiece (through mlx-audio) went from 0.2.2 to 0.2.3 and miniaudio from 1.71 to 1.73 (`uv lock --script python/voice/serve.py --upgrade-package sentencepiece --upgrade-package miniaudio`), the first versions with CPython 3.15 wheels; nothing else in the lock changed, and voice passed `--help` on 3.15.2. A scan of the other three moved locks found every package with a wheel for 3.15 on the Mac.
+
+With weights already cached, one job each:
+
+- SHARP made a 1,179,648-splat scene (66 MB) from `docs/bench/backends/seed7-mac.webp`: 4.9 s load and 9.0 s make on the new environment's first run, 4.4 s and 6.6 s on the second (4.6 s and 6.5 s on 3.14 on 2026-11-25).
+- The style embedder returned CSD and CLIP vectors for that image and one caption: 5.0 s load and 0.8 s embed on the first run, 3.9 s and 0.2 s on the second (5.0 s and 0.3 s on 3.14).
+- TripoSplat made a 524,288-splat figure (36 MB) from `docs/bench/reference-portraits/2026-10-06/blink-6.jpg` (4.9 s load, 74.7 s make; 4.6 s and 81.2 s on 3.14).
+- LiTo, on 3.13, made a 230,144-splat figure (57 MB) from the same portrait (246.3 s; 257.8 s before).
+- heads, on 3.14, run as `server/heads/mflux.ts` runs it (8-bit, `count.md`'s question), found both heads in that two-panel portrait in 4.3 s, 7.2 s with Python starting and the model loading; its first entry in this log.
+- The voice service, on 3.15 and started by hand on a spare port, designed a 5.2 s reference clip with Qwen3-TTS VoiceDesign (2.3 s) and cloned it for a 2.9 s line with Higgs TTS 3 (2.4 s, 4.3 s with Higgs loading; not run on), with 8.8 GB in use while Higgs was loaded: the same as on 3.14 (2.1 s, 2.4 s, 8.8 GB). Both clips have sound at the expected lengths; they haven't been listened to yet.
+
+`deno task test` (718 server, 525 web) and `deno task check` passed.
+
 ## 2026-11-25 — uv 0.13.10
 
 On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.9 to 0.13.10 with `uv self update 0.13.10`. The [release notes](https://github.com/astral-sh/uv/releases/tag/0.13.10) fix a low-severity advisory (GHSA-vjvj-3m3f-fgmm: wheels whose ZIP data descriptor and central directory disagree on the compressed size are now rejected), check `uv.lock` dependency requirements against the locked versions more strictly, and rebuild the managed CPython builds at the same patch versions. `uv python upgrade 3.14 3.13` reinstalled 3.14.10 and 3.13.18 (for LiTo) as the rebuilt builds; no older patch was left behind to remove.
