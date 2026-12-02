@@ -179,10 +179,19 @@ const object = (properties: Record<string, object>) => ({
   required: Object.keys(properties),
 })
 
-export const castSchema = () =>
-  object({
+/**
+ * The Cast's shape. Where the Scenario says who plays whom, each name can only be that Person's, so
+ * what the model writes after it is about them: told only in words, it once made the player's
+ * killer the Character and the player one of his victims (2026-12-02).
+ */
+export const castSchema = (scenario?: Scenario) => {
+  const named = (id: string | undefined, fallback: object) => {
+    const name = scenario?.people.find((p) => p.id === id)?.name
+    return name ? { type: 'string', enum: [name] } : fallback
+  }
+  return object({
     character: object({
-      name: text('first and last name'),
+      name: named(scenario?.character, text('first and last name')),
       age: { type: 'integer', description: 'age in years' },
       appearance: text('build, skin, hair, face, what they wear'),
       personality: text('temperament and manner'),
@@ -191,7 +200,10 @@ export const castSchema = () =>
       goal: text('what they want in this scene, and what drives them'),
     }),
     persona: object({
-      name: text("the player's character's name: a first name, or first and last"),
+      name: named(
+        scenario?.player,
+        text("the player's character's name: a first name, or first and last"),
+      ),
       role: text('who they are to the character'),
       appearance: text('a brief description'),
     }),
@@ -201,6 +213,7 @@ export const castSchema = () =>
       weather: text('the weather, or conditions indoors'),
     }),
   })
+}
 
 /** A hand edit that's incomplete: a Cast or a Look. */
 export class CastError extends Refusal {

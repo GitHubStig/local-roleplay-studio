@@ -161,7 +161,7 @@ export function chatRoleplayModel(chat: Chat, opts: RoleplayModelOptions = {}): 
       within(signal, limit(), async (s) => {
         const { content, thinking } = await chat.stream({
           messages: await castMessages(scenario),
-          schema: castSchema(),
+          schema: castSchema(scenario),
           job: 'cast',
           maxTokens: MAX_TOKENS.cast,
           signal: s,

@@ -1,11 +1,12 @@
 import { assertEquals, assertMatch, assertStringIncludes, assertThrows } from '@std/assert'
 import { setLimitsEnabled } from '../limits.ts'
 import { DEFAULT_SETTINGS } from '../settings.ts'
-import { briefScenario } from '../scenario.ts'
+import { briefScenario, personId } from '../scenario.ts'
 import { testScenario } from '../testing.ts'
 import {
   CastError,
   castMessages,
+  castSchema,
   cleanReply,
   openingMessages,
   parseCast,
@@ -157,4 +158,32 @@ Deno.test('cleanReply takes quote marks and JSON leftovers off, and quotes alone
   assertEquals(clean('Fine.', 'She nods."}').actions, 'She nods.')
   // Quotes inside the speech stay.
   assertEquals(clean('He said "no" twice.').dialogue, 'He said "no" twice.')
+})
+
+Deno.test('castSchema holds the Cast to who plays whom, where the Scenario says', () => {
+  const people = ['Jess', 'Ezra Keelar'].map((name) => ({
+    id: personId(name),
+    name,
+    looks: '',
+    wears: '',
+    personality: '',
+    speaks: '',
+    background: '',
+    goal: '',
+    truths: [],
+  }))
+  const scenario = {
+    ...briefScenario('Camp.'),
+    people,
+    player: personId('Ezra Keelar'),
+    character: personId('Jess'),
+  }
+  const schema = castSchema(scenario) as unknown as {
+    properties: Record<string, { properties: { name: { enum?: string[] } } }>
+  }
+  assertEquals(schema.properties.character.properties.name.enum, ['Jess'])
+  assertEquals(schema.properties.persona.properties.name.enum, ['Ezra Keelar'])
+  // A typed Brief says nothing of who plays whom: the names are the model's.
+  const free = castSchema(briefScenario('A storm at sea.')) as unknown as typeof schema
+  assertEquals(free.properties.character.properties.name.enum, undefined)
 })
