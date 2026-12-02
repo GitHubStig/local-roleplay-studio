@@ -251,21 +251,34 @@ export async function artFrameMessages(
 }
 
 /**
- * While the Limits are on, a picture showing two or more people must say what each wears. Told to
- * keep within the Limits, the Art Agent sometimes leaves an undressed person's clothing out
- * instead of dressing them, and an image model left to guess may not dress them either. A person
- * counts as named by any word of their name ("the barkeep" by "barkeep"), or its plural, as
- * people dressed together are ("the first man" by "the two men wear…").
+ * Who of the two or more people a picture shows its clothing sentence leaves out (none when it
+ * shows one, whom "She wears…" names). A person counts as named by any word of their name ("the
+ * barkeep" by "barkeep"), or its plural, as people dressed together are ("the first man" by "the
+ * two men wear…").
  */
-export function undressed(people: Subject[], clothing: string): string | undefined {
-  if (!limitsEnabled() || people.length < 2) return undefined
+export function leftOut(people: Subject[], clothing: string): string[] {
+  if (people.length < 2) return []
   const text = clothing.toLowerCase()
   const plural = (w: string) => w.endsWith('man') ? `${w.slice(0, -3)}men` : `${w}s`
   const named = (name: string) =>
     name.toLowerCase().split(/\s+/).filter((w) => w.length > 2 && w !== 'the')
       .some((w) => text.includes(w) || text.includes(plural(w)))
-  const missing = people.some((p) => !named(p.name))
-  return missing ? "everyone shown must be dressed (name each person's clothes)" : undefined
+  return people.filter((p) => !named(p.name)).map((p) => p.name)
+}
+
+/** Who a drawn picture shows but leaves out of its clothing sentence. */
+export function leftOutOf(look: Look, drawn: Drawn): string[] {
+  return leftOut(shownSubjects(look, matchShown(look.subjects, drawn.shown)), drawn.clothing)
+}
+
+/**
+ * While the Limits are on, a picture showing two or more people must say what each wears. Told to
+ * keep within the Limits, the Art Agent sometimes leaves an undressed person's clothing out
+ * instead of dressing them, and an image model left to guess may not dress them either.
+ */
+export function undressed(people: Subject[], clothing: string): string | undefined {
+  if (!limitsEnabled() || leftOut(people, clothing).length === 0) return undefined
+  return "everyone shown must be dressed (name each person's clothes)"
 }
 
 /** What the Art Agent writes of a picture: its sentences, who it shows and what they wear. */

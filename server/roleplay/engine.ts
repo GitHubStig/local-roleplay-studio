@@ -21,6 +21,7 @@ import {
   artLookMessages,
   imageOf,
   isLook,
+  leftOutOf,
   pictured,
   repictured,
   withNewcomers,
@@ -294,17 +295,28 @@ export async function pictureFrame(
     )
     signal.throwIfAborted()
     look = withNewcomers(written, newcomers)
-    return { drawn: imageOf(look, { body, expression, shown, clothing }), thinking }
+    const sentences = { body, expression, shown, clothing }
+    return { drawn: imageOf(look, sentences), missing: leftOutOf(look, sentences), thinking }
   }
-  let { drawn, thinking } = await draw()
+  const again = async (note: string) => {
+    messages[1] = { ...messages[1], content: `${messages[1].content}\n\n${note}` }
+    return await draw()
+  }
+  let { drawn, missing, thinking } = await draw()
   // A picture that crosses a Limit gets one more try, told which; the second is kept either way.
   if (drawn.blocked) {
-    messages[1] = {
-      ...messages[1],
-      content: `${messages[1].content}\n\nYour last picture of this Frame crossed a limit ` +
-        `(${drawn.blocked}). Picture it again, within the Limits.`,
-    }
-    ;({ drawn, thinking } = await draw())
+    ;({ drawn, thinking } = await again(
+      `Your last picture of this Frame crossed a limit (${drawn.blocked}). ` +
+        'Picture it again, within the Limits.',
+    ))
+  } else if (missing.length) {
+    // One shown but left out of the clothing sentence is drawn in whatever the Image Model
+    // guesses, or merged with whoever is named (the camp, 2026-12-02: Jess's windbreaker went to
+    // the killer, and Jess into Danny). One more try, told whom; the second is kept either way.
+    ;({ drawn, thinking } = await again(
+      `Your last picture of this Frame left ${missing.join(' and ')} out of what everyone ` +
+        "shown wears. Picture it again, naming each person's clothes.",
+    ))
   }
   // Saved onto the Roleplay as it is now: the conversation may have moved on meanwhile.
   const wroteLook = look !== session.look

@@ -1,6 +1,7 @@
 import { assertEquals, assertRejects, assertStringIncludes } from '@std/assert'
 import { dirSessionStore, type SessionStore } from '../session.ts'
 import { DEFAULT_SETTINGS } from '../settings.ts'
+import { setLimitsEnabled } from '../limits.ts'
 import { briefScenario, scenarioFrom } from '../scenario.ts'
 import { fakeImageGenerator, withTempDir } from '../testing.ts'
 import {
@@ -538,6 +539,30 @@ Deno.test('A picture that crosses a Limit is tried once more, told which', () =>
     assertEquals(done.frames[0].image?.blocked, undefined)
     assertStringIncludes(done.frames[0].image!.body, 'a robe')
     assertStringIncludes(scripted.art[2][1].content, 'crossed a limit (no sexual or nude imagery)')
+  }))
+
+Deno.test('A picture that leaves someone shown out of the clothing is tried once more, told whom', () =>
+  withTempDir(async (root) => {
+    const { deps, session } = await setUp(root)
+    setLimitsEnabled(false)
+    try {
+      const scripted = scriptedRoleplayModel({
+        looks: [testLook('Ink.', 'Mira.', 'Sam.')],
+        bodies: [
+          { body: body('Mira waits.'), clothing: 'Mira wears a navy coat.' },
+          body('Mira waits.'),
+        ],
+      })
+      const art = { ...deps, roleplayModel: scripted }
+      const done = await pictureFrame(art, await withLook(art, session), 0, () => {}, signal())
+      assertEquals(done.frames[0].image?.clothing, 'Mira wears a navy coat; Sam wears oilskins.')
+      assertStringIncludes(
+        scripted.art[2][1].content,
+        'left Sam Reyes out of what everyone shown wears',
+      )
+    } finally {
+      setLimitsEnabled(true)
+    }
   }))
 
 Deno.test('renderRoleplayFrame renders a pictured Frame, replacing any earlier image', () =>
