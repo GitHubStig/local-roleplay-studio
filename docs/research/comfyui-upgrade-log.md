@@ -2,11 +2,11 @@
 
 Newest first. The procedure is in [comfyui-upgrade.md](../comfyui-upgrade.md). ComfyUI runs on both machines: the Windows PC renders through it, and the Mac can.
 
-## 0.47.0 — the Windows PC, 2026-12-02
+## 0.47.1 — the Windows PC, 2026-12-02
 
-Reviewed against the commits from v0.46.0 to v0.47.0 (`git log v0.46.0..v0.47.0` in the install), which take in 0.46.1 to 0.46.4. Those four, which the PC ran between 2026-11-19 and 2026-12-01 without a review of their own (the install's git reflog), carry only partner (paid API) nodes and template bumps. v0.47.1 (2026-12-02) is out too, with only partner nodes and templates 0.11.124; the PC hasn't taken it.
+Reviewed against the commits from v0.46.0 to v0.47.1 (`git log v0.46.0..v0.47.1` in the install), which take in 0.46.1 to 0.46.4 and 0.47.0. The 0.46 point releases, which the PC ran between 2026-11-19 and 2026-12-01 without a review of their own (the install's git reflog), and 0.47.1 carry only partner (paid API) nodes and template bumps; everything below is in 0.47.0.
 
-**Versions**: the owner upgraded the Windows PC from 0.46.4 to **0.47.0** on 2026-12-01 (Comfy Desktop). The local API reports ComfyUI 0.47.0, frontend 1.59.15, workflow templates 0.11.123 (`comfyui-workflow-templates-json` 0.1.148), comfy-aimdo 0.6.0 (unchanged), comfy-kitchen 0.2.42, PyTorch 2.13.0+cu130, RTX 4070 12 GB. The Mac hasn't been upgraded or reviewed.
+**Versions**: the owner upgraded the Windows PC from 0.46.4 to 0.47.0 on 2026-12-01, where the checks below ran, then to **0.47.1** on 2026-12-02 (Comfy Desktop). The local API reports ComfyUI 0.47.1, frontend 1.59.15, workflow templates 0.11.124 (`comfyui-workflow-templates-json` 0.1.149), comfy-aimdo 0.6.0 (unchanged), comfy-kitchen 0.2.42, PyTorch 2.13.0+cu130, RTX 4070 12 GB. The Mac hasn't been upgraded or reviewed.
 
 ### Release items relevant to the app
 
@@ -16,7 +16,7 @@ Reviewed against the commits from v0.46.0 to v0.47.0 (`git log v0.46.0..v0.47.0`
 - **`TextGenerateV2` streams its text** ([#17996](https://github.com/Comfy-Org/ComfyUI/pull/17996)), as progress text over the WebSocket. `TextGenerate`, which the head finder used, is now a deprecated subclass of V2 running the same code. **Taken up**: the head finder moved to `TextGenerateV2` (`server/heads/workflows/ask.json`; V2 is in ComfyUI since 0.44.0). On a FLUX.3 Klein render, two questions each through `TextGenerate`, V2 with `mtp` auto and V2 with `mtp` off: the same answers word for word, 5.6–8.0 s each with no order between them. `mtp` does nothing here, as Qwen-Image 2.1's Qwen3-VL has no multi-token-prediction weights. The streamed text isn't used, as an answer is short and the player doesn't see it. Through the app's `comfyuiAskPicture` after the change, a description and a box around the candle in the right place.
 - **EXIF orientation in `LoadImage`** ([#18007](https://github.com/Comfy-Org/ComfyUI/pull/18007)) was taken in and reverted ([#18036](https://github.com/Comfy-Org/ComfyUI/pull/18036)); `LoadImage` is as in 0.46. The app's uploads are its own PNGs, without EXIF.
 - **For the Mac**: a fix for Wan 2.2's VAE crashing on MPS ([#17757](https://github.com/Comfy-Org/ComfyUI/pull/17757)), and one for Video Deflicker; the Mac's ComfyUI runs only ACE-Step 1.5, which no change touches.
-- **Templates**: of those the app's workflows come from, compared node by node (types and widget values, leaving out layout and the prompt rewriters) between 0.1.137 and 0.1.148, Qwen-Image 2.1 (and Turbo, and both edits), FLUX.3 Klein (and edit), FLUX.2 Klein, Krea 2, Z-Image Turbo, Anima, FIBO 2.0 Edit Turbo, MiniMax H3 i2v, Wan 2.2 FLF2V and LTX 2.5 are the same; most changed bytes only as their prompt rewriters moved from `TextGenerate` to `TextGenerateV2`. Two differ:
+- **Templates**: of those the app's workflows come from, compared node by node (types and widget values, leaving out layout and the prompt rewriters) between 0.1.137 and 0.1.148 (and byte for byte the same in 0.1.149, 0.47.1's), Qwen-Image 2.1 (and Turbo, and both edits), FLUX.3 Klein (and edit), FLUX.2 Klein, Krea 2, Z-Image Turbo, Anima, FIBO 2.0 Edit Turbo, MiniMax H3 i2v, Wan 2.2 FLF2V and LTX 2.5 are the same; most changed bytes only as their prompt rewriters moved from `TextGenerate` to `TextGenerateV2`. Two differ:
   - **Ming-Image** now names the **0.2** files (`ming_image_0.2_design_int8_convrot`, `ming_image_0.2_ling_mini_2.0_int8_convrot`), a new model (below), taken up as its own model beside 0.1.
   - **SeedVR2** (3B and 7B, image) dropped `VAEEncodeTiled`/`VAEDecodeTiled` for plain `VAEEncode`/`VAEDecode`, likely as 0.45's SeedVR2 VAE now sizes its own slices to free memory ([#17508](https://github.com/Comfy-Org/ComfyUI/pull/17508)). **Taken up**, to follow the template (`server/images/comfyui/workflows/seedvr2.json`). Through the app's workflow with only the VAE nodes swapped, the Qwen-Image still life (832×1216) to 2048×2992, from cold, three rounds alternating, plain was no faster (7B 11.9–12.9 s tiled, 12.1–12.4 s plain; 3B 10.1–11.8 s tiled, 9.8–10.2 s plain), with peak VRAM within 0.3 GiB (7B 10.7–10.8 GiB tiled, 10.4–10.5 plain; 3B 6.5–6.6 tiled, 6.8 plain) and RAM to spare (6.0 GiB or more). Each way gave the same file every round. Tiled and plain differ by a mean of 1.3 (7B) and 1.9 (3B) of 255; at the spot that differs most, the bread's crust, only in fine texture, and no tile seam either way. After the change, through the app's `upscale`: 12.5 s (7B) and 10.6 s (3B), with progress still reported, as 20 steps from the VAE's slices rather than the 40 tiles.
 
@@ -36,6 +36,8 @@ Reviewed against the commits from v0.46.0 to v0.47.0 (`git log v0.46.0..v0.47.0`
 - **The signature mark stays** at the bottom right, in every picture of both; one of 0.2's reads like "KAEL A…".
 
 Six pictures each, by eye at full size. After the change, through the app's generator as two models, each picked only its own files and rendered the still life at seed 7 to the same file as above (17.6 s and 17.8 s), and Settings lists both.
+
+**On 0.47.1** (2026-12-02), the same through the app: Qwen-Image 2.1 (22.0 s), Ming-Image 0.2 (18.3 s), the FLUX.3 Klein edit (17.2 s), SeedVR2 7B (12.9 s) and the head finder's question (7.7 s, the same answer). Each picture the same file to the byte as on 0.47.0; VRAM free back to within 0.1 GiB of before after each but the upscale (0.4 GiB less right after it, back after the question); `GET /history` empty at the end.
 
 Not checked: the other Image Models, masked edits, clips, voices, music; the Mac.
 
