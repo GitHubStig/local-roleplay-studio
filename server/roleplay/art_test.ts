@@ -336,3 +336,39 @@ Deno.test("lastWorn starts a Person not pictured yet from the Scenario's Wears",
     '- At the start, Ada: Ada wears a cap.\n- Frame 1, mira vance: Mira wears a robe.',
   )
 })
+
+Deno.test("lastWorn keeps the Scenario's Wears for someone shown but left out of the clothing", () => {
+  const story = {
+    ...session,
+    scenario: {
+      ...briefScenario('A storm at sea.'),
+      people: [{
+        id: personId(SAM),
+        name: SAM,
+        looks: '',
+        wears: 'Sam wears oilskins.',
+        personality: '',
+        speaks: '',
+        background: '',
+        goal: '',
+        truths: [],
+      }],
+    },
+    frames: [{
+      ...session.frames[0],
+      image: {
+        body: 'They wait.',
+        expression: '',
+        prompt: 'They wait.',
+        shown: [MIRA, SAM],
+        clothing: 'Mira wears a robe.',
+        written: { model: 'scripted', seconds: 1 },
+      },
+    }],
+  }
+  // Sam was shown but not dressed by Frame 1's sentence, so he starts from his Wears still.
+  assertEquals(
+    lastWorn(story, 1),
+    '- At the start, Sam Reyes: Sam wears oilskins.\n- Frame 1, Mira Vance: Mira wears a robe.',
+  )
+})

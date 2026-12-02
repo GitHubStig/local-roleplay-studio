@@ -151,6 +151,15 @@ export function exchangeText(session: RoleplaySession, index: number): string {
   return lines.join('\n')
 }
 
+/** Whether a sentence names someone: their whole name, or a word of it (three letters or more). */
+function names(sentence: string, name: string): boolean {
+  const words = sentence.toLowerCase().match(/[\p{L}']+/gu) ?? []
+  const said = new Set(words)
+  const whole = name.toLowerCase()
+  return sentence.toLowerCase().includes(whole) ||
+    whole.split(/\s+/).some((word) => word.length >= 3 && said.has(word))
+}
+
 /**
  * What each person wore when last pictured before Frame `index`: the clothing sentence of the
  * latest earlier picture showing them, one line per picture ("Frame 12, Kael and Elara Vance:
@@ -162,7 +171,10 @@ export function lastWorn(session: RoleplaySession, index: number): string {
   const lastFrame = new Map<string, RoleplayFrame>()
   for (const f of session.frames.slice(0, index)) {
     if (!f.image?.clothing) continue
-    for (const name of f.image.shown) lastFrame.set(name, f)
+    // Only those its clothing sentence names: one it left out keeps what they wore before, or
+    // their Scenario's Wears, rather than nothing (a player's person dressed in "casual attire"
+    // from then on, 2026-12-02).
+    for (const name of f.image.shown) if (names(f.image.clothing, name)) lastFrame.set(name, f)
   }
   const byFrame = new Map<RoleplayFrame, string[]>()
   for (const [name, f] of lastFrame) byFrame.set(f, [...(byFrame.get(f) ?? []), name])
