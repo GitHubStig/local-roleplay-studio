@@ -31,6 +31,8 @@ The direct Git dependencies are pinned to specific commits in the scripts' metad
 
 On the Windows PC, Comfy Desktop installs ComfyUI's venv through its own bundled uv (0.12.9 on 2026-12-02) into the same cache (`%LOCALAPPDATA%\uv\cache`), hardlinking packages from it. `uv cache prune` from a newer uv treats the older uv's index as stale and removes it along with every package it pointed to, as well as every cached script environment: on 2026-12-02 it took 22 GB, including the torch build ComfyUI's venv was linked to. The venv kept its own copy of those files, but ComfyUI's next install has to download them again. To clear old packages there, delete only the `archive-v0` folders that no file outside them is linked to, and don't prune.
 
+On the Mac, Comfy Desktop's uv 0.12.9 shares `~/.cache/uv` the same way, so don't prune there either. uv installs there as APFS clones, not hardlinks, so `du` and link counts don't show what a deletion frees; a file's clone family and private size do (`getattrlist`'s `ATTR_CMNEXT_CLONEID` and `ATTR_CMNEXT_PRIVATESIZE`). On 2026-12-02, deleting the cached environments no script uses now, the cache folders older uv releases left behind, and the archives that nothing current or ComfyUI's venv was installed from freed 14 GB ([Mac log](./research/uv-upgrade-log-mac.md)).
+
 Record each machine's uv version, managed Python versions, lock-check result, and any smoke jobs in its rolling log: [Mac](./research/uv-upgrade-log-mac.md) and [Windows](./research/uv-upgrade-log-windows.md). Include the date and machine with each entry.
 
 ## Commands on each machine
