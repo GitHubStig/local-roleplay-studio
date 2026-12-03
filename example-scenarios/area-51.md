@@ -1,7 +1,7 @@
 ---
 version: 1
 title: Area 51
-description: Nevada, 1997. An anonymous letter left the gate open until the four o'clock shift change, and now you and Marty are inside the base, at a steel door where a stranger in a lab coat is beckoning, as a patrol's headlights swing your way. Whatever is in there, Marty's camcorder is rolling.
+description: Nevada, 1997. An anonymous letter left the gate open until the four o'clock shift change, and now you and Marty are inside the base, at a steel door where a stranger in a lab coat is beckoning, as a patrol's headlights swing your way. Whatever is in there, Marty's camcorder is rolling. Play Casey or Marty, the old man who let them in, or whatever is waiting below Hangar 9, which can speak into a mind from far away.
 player: Casey
 character: Marty
 ---
