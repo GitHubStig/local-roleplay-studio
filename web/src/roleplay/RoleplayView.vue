@@ -347,6 +347,11 @@ const shownFrames = computed(() => session.value?.frames ?? [])
 /** The Cast is written but the scene hasn't begun: the player reviews it first. */
 const reviewing = computed(() => !!cast.value && session.value!.frames.length === 0)
 const begun = computed(() => (session.value?.frames.length ?? 0) > 0)
+/**
+ * The Opening is being written: laid out as once begun, the strip and the picture's place there
+ * already, so the scene doesn't jump from the whole width to its column when it's saved.
+ */
+const starting = computed(() => !begun.value && replying.value)
 
 /** Score the Roleplay, the pass with hindsight: queued or running. */
 const scoringAll = computed(() => hasJob(0, 'score-roleplay'))
@@ -818,8 +823,9 @@ const canPicture = computed(() =>
 )
 /** The picture's side shows once the scene has begun, where there are pictures, or work on one. */
 const pictureShown = computed(() =>
-  begun.value && !!selectedFrame.value &&
-  (featureOn.value('images') || !!selectedPicture.value || frameJobs(selectedFrame.value.index).length > 0)
+  (starting.value && featureOn.value('images')) ||
+  (begun.value && !!selectedFrame.value &&
+    (featureOn.value('images') || !!selectedPicture.value || frameJobs(selectedFrame.value.index).length > 0))
 )
 
 async function pictureIt(index: number) {
@@ -914,11 +920,11 @@ const pickFromAll = (index: number) => pickFromStrip(index)
         </SessionSettings>
       </SessionBar>
 
-      <FrameStrip v-if="begun" :tiles="tiles" :picked="selectedIndex" @pick="pickFromStrip" @all="allFrames = true">
+      <FrameStrip v-if="begun || starting" :tiles="tiles" :picked="selectedIndex" @pick="pickFromStrip" @all="allFrames = true">
         <template #end>
           <span
             v-if="replying"
-            class="grid h-12 w-20 shrink-0 place-items-center rounded border border-dashed border-line text-muted render-sweep fold:h-6 fold:w-9"
+            class="grid h-12 w-20 shrink-0 place-items-center rounded border border-dashed border-line text-muted render-sweep lg:h-16 lg:w-28 fold:h-6 fold:w-9"
             title="The next exchange, being written"
             data-strip-next
           ><Icon name="spinner" class="animate-spin" /></span>
@@ -977,6 +983,11 @@ const pickFromAll = (index: number) => pickFromStrip(index)
                   >
                     Picture it
                   </button>
+                </template>
+              </SessionPicture>
+              <SessionPicture v-else-if="starting" :name="frameName(0)" :has-job="() => false" sweep="running">
+                <template #empty>
+                  <span class="text-muted">{{ frameName(0) }} is being written</span>
                 </template>
               </SessionPicture>
           </template>

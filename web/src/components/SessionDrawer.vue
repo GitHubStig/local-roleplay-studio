@@ -53,7 +53,7 @@ onKeyStroke('Escape', (e) => {
         <Icon name="x" />
       </button>
     </div>
-    <div class="min-h-0 flex-1 overflow-y-auto">
+    <div class="relative min-h-0 flex-1 overflow-y-auto">
       <template v-for="t in tabs" :key="t.id">
         <div v-show="t.id === tab" :data-drawer-panel="t.id"><slot :name="t.id" /></div>
       </template>

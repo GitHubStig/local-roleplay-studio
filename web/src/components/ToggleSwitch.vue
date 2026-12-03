@@ -11,7 +11,7 @@ const on = defineModel<boolean>({ required: true })
 </script>
 
 <template>
-  <label class="flex items-start justify-between gap-4" :class="{ 'cursor-pointer': !disabled }">
+  <label class="relative flex items-start justify-between gap-4" :class="{ 'cursor-pointer': !disabled }">
     <span class="flex flex-col gap-0.5">
       <span :class="{ 'text-muted': disabled }">{{ title }}</span>
       <span v-if="$slots.default" class="text-sm text-muted"><slot /></span>

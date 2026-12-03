@@ -217,6 +217,22 @@ describe('RoleplayView', () => {
     expect(useCurrentSession().currentSessionKind.value).toBe('roleplay')
   })
 
+  it('lays the scene out as begun while the Opening is written: the strip and the picture there', async () => {
+    vi.mocked(api.getSession).mockResolvedValue({ ...roleplaySession(), cast })
+    const stream = held()
+    vi.mocked(roleplay.beginRoleplay).mockImplementation((_id, _after, onEvent) =>
+      stream.call(onEvent)
+    )
+    const { wrapper } = await mountIt()
+    expect(wrapper.find('[data-strip]').exists()).toBe(false)
+    await wrapper.find('[data-begin]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-strip] [data-strip-next]').exists()).toBe(true)
+    expect(wrapper.find('[data-not-pictured]').text()).toBe('Frame 1 is being written')
+    stream.finish()
+    await flushPromises()
+  })
+
   it('saves Cast edits before beginning', async () => {
     vi.mocked(api.getSession).mockResolvedValue({ ...roleplaySession(), cast })
     vi.mocked(roleplay.saveCast).mockImplementation((_id, c) =>
