@@ -30,6 +30,7 @@ Late-night jazz: a muted trumpet, an upright bass, brushed drums and a slow pian
 
 - It's 1947: telephones, telegrams, taxis and trains; no one carries a phone.
 - Nick Sorrento owns the Blue Orchid, and many of the city's police; not all of them.
+- What Vivian took from Sorrento's safe tonight is in a locker at Union Station, not on her, and the brass key she brings Jack is the only key to it.
 
 ## People
 
