@@ -9,6 +9,7 @@ Wording a Scenario can change is tried first, as AGENTS.md asks; an item is here
 A Roleplay follows its one Character (ADR 0007; `character.md`, `others.md`): every Reply is their thoughts, actions and words.
 
 - **When the Character can't go on, the story can't.** The camp's Danny, killed at Frame 8, narrated his own coma, as the Text Model had no one left to play (2026-12-02). In Knocking on Heaven's Door, once Maggie is let through or sent back to Earth, Saint Peter is left at his gate (2026-12-03). What a Scenario can do: make the Character someone who can't die or always comes along (the camp's ghost). That works, but bends every Scenario around one person.
+- **The others hardly speak.** Area 51's Dr Prentice, one of the others, said nothing for seven Frames, and Marty, the Character, answered the questions put to him (2026-12-03).
 - **The others speak only inside the Character's actions**, a line or two, as `others.md` says, so a scene with three people talking is told through one of them; and the rule slips: the tavern's Lieutenant Hale had his question written as Kael's dialogue, which would be voiced as Kael (2026-12-03, once in 13 Frames).
 - **The player's own move isn't a Frame.** At Tranquility Base the owner expected "I see a crashed spacecraft" to be the next picture; the Reply is the Character's reaction to it (2026-12-01).
 
@@ -19,6 +20,7 @@ For a redesign: the narrated Roleplay, a narrator playing the world and everyone
 `character.md` says to pursue the Character's Goal and not wait for the player, and each example gives an active Goal; still, what presses from outside mostly arrives only when the player brings it in.
 
 - Tranquility Base's Hank only reacted while the player brought in the spacecraft and the alien (2026-12-01); The Last Train and The Lighthouse Keeper were slow at first, nothing pressing on them (2026-12-01).
+- Area 51 played by sitting it out: Marty fretted about the four o'clock sweep, and four came and went with nothing (seed 3; 2026-12-03), though the deadline is a Truth.
 - The tavern played as a slow evening reached dawn with nothing happening: Crane's deadline lived only in Kael's thoughts, and he never bargained for the gold on his bar, though it was his Goal (seed 3; 2026-12-03). A Truth that the deadline holds ("if he isn't paid by dawn, his crew comes ashore") brought a boat in at dawn on seeds 1 and 2, not on seed 3; a more active Goal didn't make him bargain on any.
 - What works best so far: an Opening already inside the pressure (Area 51 moved inside the fence, at a door, with a patrol's headlights turning, 2026-12-01), and a Goal that drags the story (Hank's, to get down into the crater).
 
@@ -57,6 +59,8 @@ For a redesign: what each Person knows of the others, apart from who they are.
 ## The judge reads a Truth too widely
 
 Tranquility Base's "the light wasn't made by anyone from Earth" stopped "I see a crashed spacecraft"; the camp's "back by the next night, whatever kills them" stopped Jess beheading Ezra (2026-12-01, 2026-12-02). Rewording the Truth to say outright what it allows fixed each; if more turn up, the judge's prompt wants a bench.
+
+The judge sees the Truths and the Character's last Reply, not the Opening, Place or Time, so a Truth about a time to come reads as now: Area 51's "at the four o'clock shift change the gate is locked" stopped Casey going through the door just after midnight on 8 of 8 seeds; "open until the shift change at four, hours off when the story begins; at four it's locked…" let him through on 8 of 8, and still stopped walking out after four (2026-12-03). For a redesign: the judge given where the story stands, the time above all.
 
 ## Nothing ends
 

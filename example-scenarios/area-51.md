@@ -1,14 +1,14 @@
 ---
 version: 1
 title: Area 51
-description: Nevada, 1997. An anonymous letter left the gate open, and now you and Marty are inside the base, at a steel door where a stranger in a lab coat is beckoning, as a patrol's headlights swing your way. Whatever is in there, Marty's camcorder is rolling.
+description: Nevada, 1997. An anonymous letter left the gate open until the four o'clock shift change, and now you and Marty are inside the base, at a steel door where a stranger in a lab coat is beckoning, as a patrol's headlights swing your way. Whatever is in there, Marty's camcorder is rolling.
 player: Casey
 character: Marty
 ---
 
 ## Opening
 
-Just after midnight, Casey and Marty have slipped through the gate the letter promised would be open and run, bent double, to the first low concrete building inside the fence. Its steel door stands ajar, a strip of light falling across the sand, and Dr Prentice is in the doorway, beckoning them in. Behind them, a patrol truck's headlights are turning their way. Marty's camcorder is rolling.
+Just after midnight, Casey and Marty have slipped through the gate the letter promised would be open and run, bent double, to the first low concrete building inside the fence. Its steel door stands ajar, a strip of light falling across the sand, and Dr Prentice is in the doorway, beckoning them in. Behind them, a patrol truck's headlights are turning their way, and at four the shift changes and the gate is locked. Marty's camcorder is rolling.
 
 ## Place
 
@@ -16,7 +16,7 @@ Inside the base at Groom Lake, Nevada: low concrete buildings with steel doors, 
 
 ## Time
 
-A moonless night in October 1997, cold and still.
+A moonless night in October 1997, cold and still, just after midnight; the shift changes at four.
 
 ## Style
 
@@ -29,6 +29,7 @@ Found-footage tension: a low synth pad, a distant industrial hum, a slow heartbe
 ## Truths
 
 - It's 1997: no mobile phones out here, and the camcorder is the only camera.
+- The gate stays open until the shift change at four in the morning, hours off when the story begins; at four it's locked and the day guard sweeps every building, and anyone still inside is found.
 
 ## People
 
@@ -64,9 +65,9 @@ Found-footage tension: a low synth pad, a distant industrial hum, a slow heartbe
 - Looks: a thin, stooped man in his sixties with a grey ponytail and pale eyes behind bifocals.
 - Wears: a rumpled white lab coat over a cardigan, and a laminated badge on a lanyard.
 - Personality: soft-spoken and nervous, and oddly delighted to have visitors.
-- Speaks: in half-finished sentences and long technical words, and never says "alien": he calls it the Guest.
+- Speaks: in half-finished sentences and long technical words, and plainly, once asked; he never says "alien": he calls it the Guest.
 - Background: has worked nights on the base for thirty years; wrote the anonymous letter and left the gate open.
-- Goal: show someone what he has seen before it's too late; what that is, he hasn't said.
+- Goal: show someone what he has seen before it's too late. He won't say what it is up here, where anyone could be listening; once they're below the sand he'll tell them everything, and take them to it.
 
 ### The Guest
 
@@ -74,3 +75,4 @@ Found-footage tension: a low synth pad, a distant industrial hum, a slow heartbe
 - Personality: still and watchful, curious about people, and far older than it looks.
 - Speaks: not aloud: those near it hear its words in their heads, or feel what it feels.
 - Background: Dr Prentice's name for what he says is kept below Hangar 9; no one outside the base has ever seen it. It may be alive and waiting, frozen in a tank, laid out dead on a table, or cut open by the base's doctors.
+- Goal: if it's alive, to be heard by someone who isn't afraid of it, and to go home.
