@@ -13,11 +13,16 @@
  * `course` says what the music should do at each Frame: how it went is printed at the end.
  */
 import { parse } from '@std/yaml'
+import { dirScenarioLibrary } from '../scenario.ts'
+import type { Scenario } from '../../shared/scenario.ts'
 
 /** A replay file: which kind of Session, where it starts, and what the player sends. */
 export interface Replay {
   kind: 'roleplay' | 'chain' | 'storyboard'
-  /** A Scenario's id (its file name in `scenarios/` or `example-scenarios/`), or a Brief, not both. */
+  /**
+   * A Scenario's id (its file name in `scenarios/` or `example-scenarios/`, or a bench Scenario's
+   * in `scenarios/` here), or a Brief, not both.
+   */
   scenario?: string
   brief?: string
   /** A Roleplay's Messages, in order. */
@@ -98,10 +103,22 @@ export function parseReplay(text: string): Replay {
   return replay
 }
 
-/** What creates the Session (`POST /api/sessions`). */
-export const createBody = (replay: Replay) => ({
+/**
+ * Scenarios kept for replays and benches, not offered on Home (the bench tavern): a replay sends
+ * one with its Session, so it runs the same on a fresh install, whatever the player's `scenarios/`
+ * holds.
+ */
+export const benchScenarios = dirScenarioLibrary(new URL('./scenarios/', import.meta.url))
+
+/** The bench Scenario a replay starts from, if its `scenario` names one. */
+export const benchScenarioOf = (replay: Replay) =>
+  replay.scenario ? benchScenarios.get(replay.scenario) : Promise.resolve(undefined)
+
+/** What creates the Session (`POST /api/sessions`), with the bench Scenario sent, if it has one. */
+export const createBody = (replay: Replay, scenario?: Scenario) => ({
   kind: replay.kind,
   ...(replay.scenario ? { scenarioId: replay.scenario } : { brief: replay.brief }),
+  ...(scenario ? { scenario } : {}),
   ...(replay.frameCount ? { frameCount: replay.frameCount } : {}),
   ...(replay.seed !== undefined ? { seed: replay.seed } : {}),
   ...(replay.sheets !== undefined ? { sheets: replay.sheets } : {}),
@@ -201,7 +218,7 @@ async function main() {
 
   const created = await api('sessions', {
     method: 'POST',
-    body: JSON.stringify(createBody(replay)),
+    body: JSON.stringify(createBody(replay, await benchScenarioOf(replay))),
   })
   if (!created.ok) throw new Error((await created.json()).error)
   const { id, settings: started } = await created.json()

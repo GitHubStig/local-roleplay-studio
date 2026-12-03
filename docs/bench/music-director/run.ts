@@ -33,6 +33,7 @@ import { type Chunking, scoreRoleplay } from '../../../server/roleplay/music/hin
 import type { RoleplaySession } from '../../../shared/roleplay.ts'
 import {
   type CourseStep,
+  benchScenarios,
   keepsTo,
   parseReplay,
   type Replay,
@@ -85,7 +86,11 @@ const VARIANTS: Record<string, Variant> = {
 }
 
 const settings = await fileSettingsStore(here('../../../settings.json')).load()
-const scenarios = dirScenarioLibrary(here('../../../example-scenarios/'))
+const examples = dirScenarioLibrary(here('../../../example-scenarios/'))
+/** A replay's Scenario: the bench tavern, or else an example. */
+const scenarios = {
+  get: async (id: string) => (await benchScenarios.get(id)) ?? (await examples.get(id)),
+}
 const replayOf = async (name: string) =>
   parseReplay(await Deno.readTextFile(here(`../../../server/replay/replays/${name}.yaml`)))
 

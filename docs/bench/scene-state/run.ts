@@ -10,7 +10,7 @@
  * with what they test, and with `scene` the scene noted after each probe.
  */
 import { fileURLToPath } from 'node:url'
-import { dirScenarioLibrary } from '../../../server/scenario.ts'
+import { benchScenarios } from '../../../server/replay/replay.ts'
 import { dirSessionStore } from '../../../server/session.ts'
 import { fileSettingsStore } from '../../../server/settings.ts'
 import { chatTextModel } from '../../../server/textModel.ts'
@@ -114,8 +114,7 @@ function withScene(chat: Chat): Chat & { scenes: string[] } {
 }
 
 const settings = await fileSettingsStore(new URL('../../../settings.json', import.meta.url)).load()
-const scenario = (await dirScenarioLibrary(new URL('../../../scenarios/', import.meta.url))
-  .get('tavern'))!
+const scenario = (await benchScenarios.get('tavern'))!
 
 async function run(seed: number, scene: boolean) {
   const root = await Deno.makeTempDir({ prefix: 'scene-state-' })

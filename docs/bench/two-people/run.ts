@@ -11,7 +11,7 @@
  */
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { dirScenarioLibrary } from '../../../server/scenario.ts'
+import { benchScenarios } from '../../../server/replay/replay.ts'
 import { fileSettingsStore } from '../../../server/settings.ts'
 import { type Settings } from '../../../shared/settings.ts'
 import { chatTextModel } from '../../../server/textModel.ts'
@@ -31,8 +31,7 @@ const PER_PLAN = 2
 
 const settings = await fileSettingsStore(new URL('../../../settings.json', import.meta.url))
   .load()
-const scenario = (await dirScenarioLibrary(new URL('../../../scenarios/', import.meta.url))
-  .get('tavern'))!
+const scenario = (await benchScenarios.get('tavern'))!
 
 interface Planned {
   variant: string

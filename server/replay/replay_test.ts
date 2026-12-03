@@ -1,5 +1,14 @@
 import { assertEquals, assertRejects, assertThrows } from '@std/assert'
-import { argsOf, createBody, follow, keepsTo, parseReplay, stepOf, stepsOf } from './replay.ts'
+import {
+  argsOf,
+  benchScenarioOf,
+  createBody,
+  follow,
+  keepsTo,
+  parseReplay,
+  stepOf,
+  stepsOf,
+} from './replay.ts'
 
 Deno.test('a replay file names a kind and a Scenario or a Brief', () => {
   assertEquals(parseReplay('kind: roleplay\nscenario: tavern\nmessages: [hi]').messages, ['hi'])
@@ -58,6 +67,18 @@ Deno.test('a Session is created with the Scenario or Brief, and the seed, of the
     frameCount: 4,
     sheets: true,
   })
+})
+
+Deno.test('a replay of the bench tavern sends it with the Session, as it is on no Home', async () => {
+  const replay = { kind: 'roleplay', scenario: 'tavern' } as const
+  const tavern = await benchScenarioOf(replay)
+  assertEquals(tavern?.title, 'The Tavern (bench)')
+  assertEquals(createBody(replay, tavern), {
+    kind: 'roleplay',
+    scenarioId: 'tavern',
+    scenario: tavern,
+  })
+  assertEquals(await benchScenarioOf({ kind: 'roleplay', scenario: 'the-hired-hand' }), undefined)
 })
 
 Deno.test('a Roleplay writes its Cast, begins, then sends each Message, asking for pictures or not', () => {

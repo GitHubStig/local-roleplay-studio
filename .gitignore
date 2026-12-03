@@ -11,7 +11,7 @@ queue.json
 queue.json.tmp
 sessions/
 # The player's own Scenarios; the examples are in example-scenarios/
-scenarios/
+/scenarios/
 # Pages exported from the Compare dialog
 exports/
 # The executable `deno task compile` builds

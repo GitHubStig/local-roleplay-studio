@@ -2,7 +2,7 @@
 // before the next Message, as a listening player would. Reuses the replay tool's own steps.
 // From the repo's root, with the app running and voices on in Settings:
 //   deno run -A --config deno.json docs/bench/commit-charge/2026-11-30/run16gb.ts <label>
-import { createBody, follow, parseReplay, stepsOf } from '../../../../server/replay/replay.ts'
+import { benchScenarioOf, createBody, follow, parseReplay, stepsOf } from '../../../../server/replay/replay.ts'
 
 const server = 'http://127.0.0.1:8787'
 const label = Deno.args[0] ?? 'run'
@@ -15,7 +15,8 @@ const api = (path: string, init?: RequestInit) =>
   fetch(`${server}/api/${path}`, { ...init, headers: { 'content-type': 'application/json' } })
 const stamp = () => new Date().toTimeString().slice(0, 8)
 
-const created = await api('sessions', { method: 'POST', body: JSON.stringify(createBody(replay)) })
+const created = await api('sessions', { method: 'POST', body: JSON.stringify(createBody(replay, await benchScenarioOf(replay))),
+})
 if (!created.ok) throw new Error((await created.json()).error)
 const { id, settings } = await created.json()
 console.log(`${stamp()} ${label}: Session ${id}, sheets ${settings.sheets}, image model ${settings.imageModel}`)

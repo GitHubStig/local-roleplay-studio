@@ -12,7 +12,7 @@ Every Session starts from a **Brief** (typed, or a saved **Scenario**) and is on
 
 The **Image Prompt** is one paragraph covering nine aspects in a fixed order: subject and identity → pose and limbs → expression → camera angle and framing → clothing → environment → lighting → color → art style and medium ([ADR 0005](adr/0005-image-prompt-is-the-state.md)). A Chain's is nine sentences, one per aspect, which the Text Model rewrites. A Storyboard's and a Roleplay's are put together by the engine from a **Look**: the identity of each Subject shown, the seven sentences the Text Model wrote for that Frame (pose to color), then the art style ([ADR 0012](adr/0012-storyboard-look-lists-each-person.md)). Anything in it can be changed; the engine's two **Limits** are the only lines an Action can't cross ([ADR 0002](adr/0002-guardrails-enforced-by-the-engine.md)).
 
-The built-in Scenario is the Kael tavern (`example-scenarios/tavern.md`): an 18th-century tavern on a stormy night, Kael the Character and a well-off traveller the player.
+The built-in Scenario is the Kael tavern (`example-scenarios/the-rain-soaked-tavern.md`): a smugglers' tavern on a stormy night in the 1760s, Kael the Character and a well-off traveller the player. Its first version, which the replays and benches were run on, is kept beside the replays as a bench Scenario (`server/replay/scenarios/tavern.md`, "The Tavern (bench)"), sent with each Session the replays make rather than listed on Home.
 
 ## The parts
 
