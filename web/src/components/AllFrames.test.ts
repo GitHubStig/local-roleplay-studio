@@ -12,6 +12,7 @@ vi.mock('../api', async (importOriginal) => ({
 }))
 
 enableAutoUnmount(afterEach)
+afterEach(() => localStorage.clear())
 
 type Frame = PicturedFrame & { says: string }
 const picture = (image: string, imageModel: string) => ({ file: image, imageModel })
@@ -91,6 +92,21 @@ describe('AllFrames', () => {
     expect(modes(two)).toEqual(['All Frames', 'Compare', 'Scores'])
     await two.find('[data-mode=compare]').trigger('click')
     expect(two.findAll('[data-compare-row]')).toHaveLength(2)
+  })
+
+  it('opens in the mode last picked, or All Frames where that one is not offered', async () => {
+    const first = mountIt()
+    await flushPromises()
+    await first.find('[data-mode=compare]').trigger('click')
+    first.unmount()
+    const again = mountIt()
+    await flushPromises()
+    expect(again.find('[aria-selected="true"]').text()).toBe('Compare')
+    expect(again.findAll('[data-compare-row]')).toHaveLength(2)
+    again.unmount()
+    const unpictured = mountIt([frames[1]])
+    await flushPromises()
+    expect(unpictured.find('[aria-selected="true"]').text()).toBe('All Frames')
   })
 
   it('closes when its screen is left, so it is not inline over the screen on coming back', async () => {

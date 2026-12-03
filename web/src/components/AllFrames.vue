@@ -4,6 +4,7 @@ import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { homeImage, type PicturedFrame, shownPicture } from '../api'
 import { useCloseOnLeave } from '../composables/useCloseOnLeave'
 import { usePictureMenu } from '../composables/usePictureMenu'
+import { useStoredString } from '../composables/storage'
 import { STARS, starOf as starred, toggleThumbnail } from '../thumbnail'
 import type { StripTile } from './FrameStrip.vue'
 import Icon from './Icon.vue'
@@ -15,7 +16,8 @@ import ModelComparison from './ModelComparison.vue'
  * Frames say (`text`), the matches marked and the rest faded, a click picking one; Compare, its
  * pictures by each Image Model side by side (`ModelComparison`); and Scores, how varied each
  * model's art style is. Compare shows once there's a picture, Scores once two models have made
- * some. Over the Session's own area, the rail beside it, closed by its ✕ or Esc.
+ * some. Over the Session's own area, the rail beside it, closed by its ✕ or Esc. It opens in the mode
+ * last picked, in any Session, so a player comparing models stays in Compare.
  */
 const props = withDefaults(
   defineProps<{
@@ -42,7 +44,6 @@ const open = defineModel<boolean>('open', { required: true })
 const order = ref<number[]>()
 
 type Mode = 'frames' | 'compare' | 'scores'
-const mode = ref<Mode>('frames')
 const modelCount = computed(() =>
   new Set(props.frames.flatMap((f) => f.pictures.map((p) => p.imageModel))).size
 )
@@ -51,6 +52,12 @@ const modes = computed(() => [
   ...(modelCount.value ? [{ id: 'compare' as const, label: 'Compare' }] : []),
   ...(modelCount.value > 1 ? [{ id: 'scores' as const, label: 'Scores' }] : []),
 ])
+/** The mode last picked, remembered per browser; All Frames when that one isn't offered here. */
+const lastMode = useStoredString('all-frames-mode')
+const mode = computed<Mode>({
+  get: () => modes.value.find((m) => m.id === lastMode.value)?.id ?? 'frames',
+  set: (m) => lastMode.value = m,
+})
 
 /**
  * Home's thumbnail, starred on a Frame's picture by the Session's Image Model, as Compare's stars:
@@ -98,7 +105,6 @@ const sheet = useTemplateRef<HTMLElement>('sheet')
 useCloseOnLeave(dialog)
 function follow(now: boolean) {
   if (now) {
-    mode.value = 'frames'
     // Not modal: over the Session's own area, the rail beside it still to hand.
     dialog.value?.show()
     // At the Frame picked on the screen, which a long Session would otherwise scroll past.
