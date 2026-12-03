@@ -52,7 +52,7 @@ Nora answered every question with a question, Abel turned every one back to the 
 
 ## The Character knows everyone's Background
 
-The Character's system message holds every Person in full (`character.md`, `others.md`), so the Character knows what they couldn't: the tavern's Elara, played as the Character, thought "Silas Crane" at the sight of a seal with a crane on it, and called Kael by name before he'd said it (2026-12-03). A Background is written for whoever plays the Person, not as what the others know of them, so a Scenario can't fix it by wording, short of leaving secrets out.
+The Character's system message holds every Person in full (`character.md`, `others.md`), so the Character knows what they couldn't: the tavern's Elara, played as the Character, thought "Silas Crane" at the sight of a seal with a crane on it, and called Kael by name before he'd said it (2026-12-03). It spoils a discovery: Tranquility Base's Hank, as the Character, spoke of "the wreckage" and "the broken bronze hull" in the first Frames, before anyone had gone down to the light, as the craft is a Person in his system message (2026-12-03). A Background is written for whoever plays the Person, not as what the others know of them, so a Scenario can't fix it by wording, short of leaving secrets out.
 
 For a redesign: what each Person knows of the others, apart from who they are.
 

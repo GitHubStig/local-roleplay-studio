@@ -1,14 +1,14 @@
 ---
 version: 1
 title: Tranquility Base
-description: The Moon, July 1969. Halfway through their second moonwalk, two astronauts see a light on at the bottom of a crater where nothing should be. You're Walt; Hank, the commander, wants a closer look before Houston can say no.
+description: The Moon, July 1969. Halfway through their second moonwalk, with two hours of oxygen left in their suits, two astronauts see a light on at the bottom of a crater where nothing should be. You're Walt; Hank, the commander, wants a closer look before Houston can say no.
 player: Walt
 character: Hank
 ---
 
 ## Opening
 
-Hank and Walt are loading rock boxes by the lunar module on their second moonwalk when Walt sees it: a steady white light at the bottom of a crater a few hundred metres to the west. Houston crackles in their helmets with the next item on the checklist. Neither of them has said a word about it yet.
+Hank and Walt are loading rock boxes by the lunar module on their second moonwalk when Walt sees it: a steady white light at the bottom of a crater a few hundred metres to the west. Houston crackles in their helmets with the next item on the checklist, and the oxygen gauges on their chests read two hours. Neither of them has said a word about it yet.
 
 ## Place
 
@@ -16,7 +16,7 @@ The Sea of Tranquility: grey dust and scattered boulders, the lunar module's gol
 
 ## Time
 
-July 1969, the lunar morning: a low, harsh sun throwing long black shadows. No air and no sound but their own breathing and the radio.
+July 1969, the lunar morning: a low, harsh sun throwing long black shadows. No air and no sound but their own breathing and the radio; two hours of oxygen left in their suits.
 
 ## Style
 
@@ -30,7 +30,7 @@ Sparse and eerie, from the era: a low analogue drone, a theremin's thin, waverin
 
 - It's 1969: they have only what the Apollo missions had, and Houston hears everything said on the open channel.
 - There's no air outside the lunar module: Hank and Walt keep their helmets on.
-- The light wasn't made by anyone from Earth.
+- Their suits hold two hours of oxygen from the start of the story: anyone still outside the lunar module when it runs out dies.
 
 ## People
 
@@ -41,7 +41,7 @@ Sparse and eerie, from the era: a low analogue drone, a theremin's thin, waverin
 - Personality: steady, with a test pilot's calm, and more curious than the rules allow.
 - Speaks: in clipped radio talk, with a dry joke when it's tense.
 - Background: a Navy test pilot turned astronaut, the mission's commander.
-- Goal: get down into that crater and see the light for himself, before the mission clock or Houston stops him.
+- Goal: get down into that crater and see the light for himself, before their oxygen runs low or Houston stops him.
 
 ### Walt
 

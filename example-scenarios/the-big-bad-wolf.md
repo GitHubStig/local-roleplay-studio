@@ -1,7 +1,7 @@
 ---
 version: 1
 title: The Big Bad Wolf
-description: 'A tale of a young lady arriving at the cottage through the forest to visit her grandmother, encountering a cunning predator'
+description: Autumn, in a deep old forest, the light already going gold. Red has come alone for the first time, with a basket for her grandmother's cottage; something taller than a man has been killing the deer all autumn, and it is waiting at the cottage, courteous and patient, for the dark. Play the wolf, or Red.
 player: Fenris
 character: Red
 ---
@@ -16,7 +16,7 @@ A deep, old forest of oaks and dark pines, a narrow path through brambles and fe
 
 ## Time
 
-Late afternoon in autumn, the light already going gold and the shadows long under the trees.
+Late afternoon in autumn, the light already going gold and the shadows long under the trees; an hour or so until dark.
 
 ## Style
 
@@ -25,6 +25,12 @@ A dark fairy-tale illustration, like a hand-coloured woodcut from an old book of
 ## Music
 
 A dark fairy tale: a solo oboe and a clarinet over low pizzicato strings and a celesta, creeping and playful at first, a lullaby turning sinister as the wolf draws near. Nothing modern or electronic.
+
+## Truths
+
+- Fenris is cursed: by day he keeps something of the guardian he was, but at full dark the curse takes him whole, and he is only the hunt.
+- Silver can wound Fenris; no other weapon so much as slows him.
+- The curse can be broken, though no one living remembers how; the oldest stories of these woods might.
 
 ## People
 
