@@ -4,7 +4,7 @@ The example Scenarios in `example-scenarios/`: public, played by anyone who inst
 
 ## Where it stands
 
-- **In the examples, committed:** the tavern, Contact in the Jungle, Knocking on Heaven's Door, the Buffet of Souls (before this plan); The Big Bad Wolf and Tranquility Base (2026-12-01, `9ec85ed`); The Last Train and the Wolf's fill-in (2026-12-01), as everything rated is kept for now (the owner); Area 51, The Lighthouse Keeper and The Hired Hand (2026-12-01; the owner: The Hired Hand rated A, the other two played and kept while unrated).
+- **In the examples, committed:** the tavern, Contact in the Jungle, Knocking on Heaven's Door, the Buffet of Souls (before this plan); The Big Bad Wolf and Tranquility Base (2026-12-01, `9ec85ed`); The Last Train and the Wolf's fill-in (2026-12-01), as everything rated is kept for now (the owner); Area 51, The Lighthouse Keeper and The Hired Hand (2026-12-01; the owner: The Hired Hand rated A, the other two played and kept while unrated); the Buffet of Souls fleshed out from the owner's dream, rated B and kept whatever the fit, as a personal one (2026-12-03).
 - **Drafted, committed as they stand** (2026-12-02, the owner, to pick up later): Last Night at Camp Keelar Lake (rated A so far, played as Jess on all three Image Models; Old Man Grimm, played as the dream bogeyman, found to have nothing to do and rewritten as the night watchman's ghost, 2026-12-02, `00e2d26`, and played again as the ghost, rated A) and Rain on Fifth Street (not yet played). Night Market and The Worst Wizard's Apprentice are kept in view, not played: drafted before the list of what makes a good example, they miss it (see the list); each is rewritten or removed before the examples are final.
 - **Next:** the rest of the list, each drafted to meet what makes a good example from the start (the owner, 2026-12-02).
 
@@ -18,6 +18,7 @@ The example Scenarios in `example-scenarios/`: public, played by anyone who inst
 | The Lighthouse Keeper | not yet | The ink wash is a good showcase; hard to steer for a player new to it; rewritten, to be played and rated later (2026-12-01) |
 | The Hired Hand | A | A natural duet that appeals to players of either gender: played as Clara (a shy, devoted Will) and as Will (a teasing Clara), each a romance of its own, with the bandits' smoke in view. A bit sappy, which suits it. Will looks right; Clara doesn't quite look like the film's farmer's daughter on any Image Model, but will do (2026-12-01) |
 | Last Night at Camp Keelar Lake | A | The 1980s slasher film still looks right on Krea 2, and holds on MOSS-Image and Qwen-Image 2.1 Turbo once each person's clothes are named (2026-12-02). Played again as Old Man Grimm, rewritten as a ghost, with Counselor Steve the Character: A (2026-12-02) |
+| The Buffet of Souls | B | From a dream of the owner's: a personal one, kept in the examples whatever the fit. A companion duet by design, a look back on a life, with no pressure from outside; fleshed out to the list where it can be (an ending in sight, a Goal each, food from one's own life to relive, everyone written in full) and a 1950s Technicolor film still. Played by the owner in two Sessions (2026-12-03) |
 
 ## Later: the narrated Roleplay
 
