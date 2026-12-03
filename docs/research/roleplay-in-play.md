@@ -10,7 +10,7 @@ A Roleplay follows its one Character (ADR 0007; `character.md`, `others.md`): ev
 
 - **When the Character can't go on, the story can't.** The camp's Danny, killed at Frame 8, narrated his own coma, as the Text Model had no one left to play (2026-12-02). In Knocking on Heaven's Door, once Maggie is let through or sent back to Earth, Saint Peter is left at his gate (2026-12-03). What a Scenario can do: make the Character someone who can't die or always comes along (the camp's ghost). That works, but bends every Scenario around one person.
 - **The others hardly speak.** Area 51's Dr Prentice, one of the others, said nothing for seven Frames, and Marty, the Character, answered the questions put to him (2026-12-03).
-- **The others speak only inside the Character's actions**, a line or two, as `others.md` says, so a scene with three people talking is told through one of them; and the rule slips: the tavern's Lieutenant Hale had his question written as Kael's dialogue, which would be voiced as Kael (2026-12-03, once in 13 Frames).
+- **The others speak only inside the Character's actions**, a line or two, as `others.md` says, so a scene with three people talking is told through one of them; and the rule slips: the tavern's Lieutenant Hale had his question written as Kael's dialogue, which would be voiced as Kael (2026-12-03, once in 13 Frames); and at Night Market, a counter of regulars, Hana's lines went into Kenji's dialogue twice in five Frames (2026-12-03).
 - **The player's own move isn't a Frame.** At Tranquility Base the owner expected "I see a crashed spacecraft" to be the next picture; the Reply is the Character's reaction to it (2026-12-01).
 
 For a redesign: the narrated Roleplay, a narrator playing the world and everyone in it.
@@ -42,7 +42,7 @@ For a redesign: an opening Frame told by a narrator could show the Opening as wr
 
 ## The Cast sums up a Person's Background
 
-The Cast copies Truths word for word but sums up each Person's Background, so a rule written there can be lost: Saint Peter refused every way through the gate while "letting a soul in before their day is the one rule he'll break, and only for the truth" was only in his Background, and let Maggie through once it was a Truth (2026-12-03). So a rule the Character must keep goes in the Truths, which every player can read, even when it's the Character's secret to give away.
+The Cast copies Truths word for word but sums up each Person's Background, so a rule written there can be lost: Saint Peter refused every way through the gate while "letting a soul in before their day is the one rule he'll break, and only for the truth" was only in his Background, and let Maggie through once it was a Truth (2026-12-03). Night Market's Kenji the same day: "he'll tell anyone who asks about the letter, and everyone at the last bowl" came out of the Cast as "tonight is secretly his last", and moved into his Personality and Goal, which the Cast keeps nearly whole, it still didn't hold; only a Truth did. So a rule the Character must keep goes in the Truths, which every player can read, even when it's the Character's secret to give away.
 
 For a redesign: a Person's rules or secrets kept as they're written, for the Character only.
 
