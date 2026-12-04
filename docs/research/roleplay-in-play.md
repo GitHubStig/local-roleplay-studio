@@ -1,6 +1,6 @@
 # What holds a Roleplay back, found in play
 
-What playing the example Scenarios (`docs/scenarios-plans.md`, from 2026-12-01) has shown about how a Roleplay works now, rather than about any one Scenario: each item with what was seen, what a Scenario can do about it, and whether that was enough. For when the Roleplay is redesigned (the narrated Roleplay, time that flows, an End: [open-threads.md](../open-threads.md)). Played on the Mac with Gemma 4 26B unless said otherwise; the play-throughs themselves are in the plan's Record.
+What playing the example Scenarios ([example-scenarios.md](example-scenarios.md), from 2026-12-01) has shown about how a Roleplay works now, rather than about any one Scenario: each item with what was seen, what a Scenario can do about it, and whether that was enough. For when the Roleplay is redesigned (the narrated Roleplay, time that flows, an End: [open-threads.md](../open-threads.md)). Played on the Mac with Gemma 4 26B unless said otherwise; the play-throughs themselves are in the plan's Record.
 
 Wording a Scenario can change is tried first, as AGENTS.md asks; an item is here once the wording has been tried more than once and still doesn't hold, or can't reach it at all.
 
@@ -66,4 +66,4 @@ The judge sees the Truths and the Character's last Reply, not the Opening, Place
 
 A Roleplay has no ending: a Goal reached, the story goes on, the Character replying to whatever's sent, though every Scenario reaches a natural end (the camp's dawn, the 6:10 train, the Buffet's door).
 
-For a redesign: an End the player asks for, an epilogue Frame, with the end-credits song ([scenarios-plans.md](../scenarios-plans.md#later-an-end)).
+For a redesign: an End the player asks for, an epilogue Frame, with the end-credits song ([example-scenarios.md](example-scenarios.md#an-end)).

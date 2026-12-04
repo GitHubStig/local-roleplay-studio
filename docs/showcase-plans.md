@@ -5,7 +5,7 @@ How the app gets shown to people who haven't run it: screenshots in the README, 
 ## Where it stands
 
 - **Stage 0, the icon: done** (2026-11-30, `1a83539`). A man and a woman by a campfire on a computer's screen, between stage curtains; light at dusk, dark at night (`web/public/icon-*.svg`, `apple-touch-icon.png`). Every round and what was decided after each: [retrospectives/app-icon/](retrospectives/app-icon/index.html).
-- **Stage 1, the scenarios: in progress** (2026-12-01, the Mac), in a plan of its own: [scenarios-plans.md](scenarios-plans.md), with what makes a good example, the list, the owner's ratings and the record. The Big Bad Wolf and Tranquility Base are in the examples; six more are drafted.
+- **Stage 1, the scenarios: done** (2026-12-01 to 12-04, the Mac): sixteen examples, each drafted to what makes a good example ([scenarios.md](scenarios.md#what-makes-a-good-example)), played from every side, rendered and rated; the ratings, the list and the record in [research/example-scenarios.md](research/example-scenarios.md).
 
 ## The idea
 
@@ -21,7 +21,7 @@ The owner's, 2026-11-30. Don't overwhelm the viewer with every feature: build up
 - **The tavern is the main story**, from a short Brief typed on Home and Expanded; the other Scenarios are for the montage.
 - **Music from the app's own music model**: one long piece that builds (a Roleplay's Cues won't), its prompt made from clips the owner liked before. A licensed track only if that can't build like a trailer needs.
 - **Keep a record as it goes**, for the showcase and a retrospective later: the decisions, what was tried and dropped, and the pictures of it, as the icon's retrospective does.
-- **What makes a good example Scenario** (relatable, open-ended, every Person written in full, a Style that showcases one look, and the rest learned as each is played) is in [scenarios-plans.md](scenarios-plans.md).
+- **What makes a good example Scenario** (relatable, open-ended, every Person written in full, a Style that showcases one look, and the rest learned as each was played) is in [scenarios.md](scenarios.md#what-makes-a-good-example).
 - **Within the Limits**, as the app is by default: no Scenario or picture the Limits would refuse, romance included (feelings, nothing explicit).
 - **Left out**: Undo, Restart and Clone (too detailed). 3D figures only as a quick turn, and only if a Frame gives a good one.
 - **The Marvel opening is a feeling**, not something to copy: a montage of heroes from different films, here different stories and features, building to the name at the end.
@@ -31,7 +31,7 @@ The owner's, 2026-11-30. Don't overwhelm the viewer with every feature: build up
 
 ### 1. Scenarios
 
-Example Scenarios in `example-scenarios/`, public, so the trailer's stories can be shown and anyone can play them, each in an art style the others don't have, so the montage shows range. Its own plan, as it takes days, one by one: [scenarios-plans.md](scenarios-plans.md).
+Example Scenarios in `example-scenarios/`, public, so the trailer's stories can be shown and anyone can play them, each in an art style the others don't have, so the montage shows range. Its own plan, as it takes days, one by one: [research/example-scenarios.md](research/example-scenarios.md).
 
 ### 2. Showcase Sessions
 
