@@ -71,7 +71,13 @@ export async function suggestMessages(
 ): Promise<ChatMessage[]> {
   const what = partOf(scenario, field)!
   return [
-    { role: 'system', content: await loadPrompt('scenario/suggest', { what }) },
+    {
+      role: 'system',
+      content: await loadPrompt('scenario/suggest', {
+        what,
+        pictured: await loadPrompt('shared/pictured-words'),
+      }),
+    },
     {
       role: 'user',
       content: await loadPrompt('scenario/suggest-request', {

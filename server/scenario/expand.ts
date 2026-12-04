@@ -19,7 +19,9 @@ const MAX_SUGGESTIONS = 10
 
 export async function expandMessages(from: ExpandFrom): Promise<ChatMessage[]> {
   const fromBrief = 'brief' in from
-  const suggest = await loadPrompt('scenario/expand-suggest')
+  const suggest = await loadPrompt('scenario/expand-suggest', {
+    pictured: await loadPrompt('shared/pictured-words'),
+  })
   return [
     {
       role: 'system',
