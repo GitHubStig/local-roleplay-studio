@@ -9,7 +9,7 @@ character: Ruth Kettering
 
 ## Opening
 
-The morning after the storm, the Black Kestrel lies low in a grey, oily swell under low cloud, her mast gone over the side and her deck empty: of twenty-two hands, only Jory the carpenter and Captain Ruth Kettering are left. Jory is waist-deep in the hold, nailing a plank over a split in the hull beside the Spanish chest, when the whole sloop booms like a struck drum and lurches sideways. Up on deck, the captain stands at the rail with a pistol in her hand, staring at a grey back the length of the ship sliding under the water, old harpoons standing out of it. Far off, an island sits on the horizon, with a thread of smoke going up from it.
+The morning after the storm, the Black Kestrel lies low in a grey, oily swell under low cloud, her mast gone over the side and her deck empty: of twenty-two hands, only Jory the carpenter and Captain Ruth Kettering are left. Jory is waist-deep in the hold, nailing a plank over a split in the hull beside the Spanish chest, when the whole sloop booms like a struck drum and lurches sideways. Up on deck, the captain stands at the rail with a pistol in her hand, staring at a grey back the length of the ship sliding under the water, old harpoons piercing it. Far off, an island sits on the horizon, with a thread of smoke going up from it.
 
 ## Place
 
@@ -55,7 +55,7 @@ A sea adventure: a fiddle, a concertina and a deep drum, a low choir humming lik
 
 ### The whale
 
-- Looks: a huge grey bull sperm whale, as long as the sloop, its blunt head white with old scars, a dozen rusted harpoons standing out of its back, one with "R.K." burned into the shaft.
+- Looks: a huge grey bull sperm whale, as long as the sloop, its blunt head white with old scars, and a dozen rusted harpoons piercing its back.
 - Personality: patient and deliberate; circles, goes down, comes back.
 - Background: has hunted whaling ships off these islands for ten years; sailors call it the Deacon.
 
