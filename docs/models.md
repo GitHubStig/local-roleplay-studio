@@ -88,7 +88,7 @@ At 832×1216, wall clock from cache including the model load, unless it says oth
 
 | Edit model | Backend | Time | Notes |
 |---|---|---|---|
-| Qwen-Image 2.1 Edit | mflux (`-q 8 --low-ram`) | ~3 min at 1216×832, 15.1 GB peak | the instruction must describe the result ("an open right hand…"), not ask for a fix; dark areas barely change |
+| Qwen-Image 2.1 Edit | mflux (`-q 8 --low-ram`) | ~3 min at 1216×832, 15.1 GB peak | the instruction must describe the result ("an open right hand…"), not ask for a fix; to change what's there, say so ("Replace the tin cup with…"): given only the new thing, a dark area barely changes (2026-12-04) |
 | Qwen-Image 2.1 Turbo Edit | mflux (`-q 8 --low-ram`) | ~47 s at 832×1216, 13.5 GB peak | 8 steps; tried only on a plain test picture (2026-10-31) |
 | Qwen-Image 2.1 Edit | ComfyUI | 24 s | a smaller, cleaner result than FLUX.3's; missed one tankard in three |
 | Qwen-Image 2.1 Turbo Edit | ComfyUI | 16 s | the base edit model's results in two thirds of the time, as good in a check of six edits (2026-11-01) |

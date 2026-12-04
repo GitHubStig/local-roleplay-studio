@@ -87,14 +87,16 @@ export const EDIT_MODELS = [
     // the pass painted out an earlier edit's cap and faded its cut, at 0.9 it kept them, the faces
     // still the sheets', a camera move's too (docs/bench/reference-sheets/2026-11-26/marks/).
     faces: { strength: 0.96, again: 0.9 },
-    prompting: 'Takes an instruction: say what to paint there, terse or described.',
+    prompting:
+      'Takes an instruction: say what to paint there, terse or described. To change what’s there, say so: “Replace the tin cup with a paper coffee cup”.',
   },
   {
     id: 'qwen-image-2.1-turbo-edit',
     label: 'Qwen-Image 2.1 Turbo Edit',
     backends: ['mflux', 'comfyui'],
     faces: 'not tried for faces yet',
-    prompting: 'Takes an instruction: say what to paint there, terse or described.',
+    prompting:
+      'Takes an instruction: say what to paint there, terse or described. To change what’s there, say so: “Replace the tin cup with a paper coffee cup”.',
   },
   {
     id: 'flux3-klein-edit',
