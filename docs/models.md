@@ -56,7 +56,7 @@ Details, and when to count again: [research/image-models.md](research/image-mode
 
 ## Image Model
 
-**Qwen-Image 2.1** (`qwen-image-2.1`, 25 steps, the default): it runs on both backends, reads the whole of every prompt, stages two people right from prose, and has been measured the most. For a quick look at what it will draw, **Qwen-Image 2.1 Viggle Turbo** (the Mac); for speed on its own terms, **FLUX.2 Klein 4B** or **FLUX.3 Klein**.
+**Qwen-Image 2.1** (`qwen-image-2.1`, 25 steps, the default): it runs on both backends, reads the whole of every prompt, stages two people right from prose, and has been measured the most. For a quick look at what it will draw, **Qwen-Image 2.1 Viggle Turbo** (the Mac); for speed on its own terms, **FLUX.2 Klein 4B** or **FLUX.3 Klein**. Where the machine has the memory, **Krea 2 + LoRA** is the owner's own pick and the first the showcase renders with, for the widest variety of look (2026-12-04): it took most of the example Scenarios' Styles best. It stays out of the default, as it needs 34.3 GB on the Mac with mflux (84 s a picture), more than many Macs have; on the PC's ComfyUI it's int8, 17 s.
 
 | Image Model (id) | Backends | Steps | Mac, mflux | PC, ComfyUI | Peak on the Mac | Notes |
 |---|---|---|---|---|---|---|
