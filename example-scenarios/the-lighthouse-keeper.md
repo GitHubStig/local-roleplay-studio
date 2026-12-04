@@ -20,7 +20,7 @@ Dusk in late autumn, a gale coming in that will blow all night; the boat comes b
 
 ## Style
 
-A monochrome ink-wash painting in black ink on rough paper, with no colour: bold wet brushstrokes, ink bleeding and feathering into the grain, dry-brush streaks for the wind and rain, and large areas of bare white paper for the lamp's beam and the sea's foam; everything else sinks into deep black.
+An ink-wash painting in black ink on rough paper, with washes of indigo blue in the sea and the sky only: bold wet brushstrokes, ink bleeding and feathering into the grain, dry-brush streaks for the wind and rain, and large areas of bare white paper for the lamp's beam and the sea's foam; faces and figures stay in black ink.
 
 ## Music
 

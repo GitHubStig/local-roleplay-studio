@@ -25,6 +25,7 @@ The owner's, 2026-11-30. Don't overwhelm the viewer with every feature: build up
 - **Within the Limits**, as the app is by default: no Scenario or picture the Limits would refuse, romance included (feelings, nothing explicit).
 - **Left out**: Undo, Restart and Clone (too detailed). 3D figures only as a quick turn, and only if a Frame gives a good one.
 - **The Marvel opening is a feeling**, not something to copy: a montage of heroes from different films, here different stories and features, building to the name at the end.
+- **The montage is mostly clips** (the owner, 2026-12-04): 5 s clips made in the app with MiniMax H3, which has given the owner the best results, from the Scenarios' rendered Frames, for some shots if not all; the stills are their sources. So a montage Frame is picked for the motion it can start (a capsule's lid sliding open, a swing of an axe), not only for how it looks still, and the trailer is to spark what a viewer could play, not only show the examples.
 
 ## Stages
 
