@@ -54,6 +54,15 @@ export interface Look {
 }
 
 /**
+ * The most Subjects whose identities one Frame's prompt carries, the first a Frame names as shown:
+ * an Image Model keeps only a few people apart, and reads only the start of a long prompt. Others
+ * in the picture are described by its own sentences, as a group. Four, not three, since a Person
+ * the picture was about came fourth and wasn't drawn (docs/research/people-in-pictures.md,
+ * 2026-12-04).
+ */
+export const MAX_SHOWN = 4
+
+/**
  * A reference sheet of one Subject of a Look: three head-and-shoulders views of it (front,
  * three-quarter, profile) in one render, for the face pass to repaint its face from in every
  * picture (ADR 0045). Made in a Storyboard's plan review or a Roleplay's Cast

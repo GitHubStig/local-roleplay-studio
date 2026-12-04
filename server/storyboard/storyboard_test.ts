@@ -475,10 +475,10 @@ Deno.test('restartStoryboard takes it back to its plan, deleting the pictures', 
     assertEquals(edited.frames[0].beat, 'Ace warms up.')
   }))
 
-Deno.test('a Frame shows only the Subjects its Beat names, at most three, and no one for a place', () =>
+Deno.test('a Frame shows only the Subjects its Beat names, at most four, and no one for a place', () =>
   withTempDir(async (root) => {
     // Without a full stop, an identity still ends as a sentence.
-    const subjects = ['Ana', 'Ben', 'Cal', 'Dee'].map((name) => ({
+    const subjects = ['Ana', 'Ben', 'Cal', 'Dee', 'Eve'].map((name) => ({
       name,
       identity: 'an adult sailor',
     }))
@@ -486,7 +486,7 @@ Deno.test('a Frame shows only the Subjects its Beat names, at most three, and no
       look: { subjects, style: 'Film still.' },
       beats: [
         { beat: 'Ben raises a lantern.', shown: ['ben', 'Zoe'] },
-        { beat: 'The crew hauls a rope.', shown: ['Ana', 'Ben', 'Cal', 'Dee'] },
+        { beat: 'The crew hauls a rope.', shown: ['Ana', 'Ben', 'Cal', 'Dee', 'Eve'] },
         { beat: 'Rain on an empty street.', shown: [] },
       ],
     })
@@ -506,10 +506,10 @@ Deno.test('a Frame shows only the Subjects its Beat names, at most three, and no
       session.frames[0].image?.prompt,
       'Ben, an adult sailor. Ben raises a lantern. Film still.',
     )
-    assertEquals(MAX_SHOWN, 3)
+    assertEquals(MAX_SHOWN, 4)
     assertEquals(
       session.frames[1].image?.prompt,
-      'Ana, an adult sailor. Ben, an adult sailor. Cal, an adult sailor. ' +
+      'Ana, an adult sailor. Ben, an adult sailor. Cal, an adult sailor. Dee, an adult sailor. ' +
         'The crew hauls a rope. Film still.',
     )
     assertEquals(session.frames[2].image?.prompt, 'Rain on an empty street. Film still.')

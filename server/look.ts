@@ -5,16 +5,12 @@
  */
 import { asSentences, joinPrompt } from './imagePrompt.ts'
 import { crossedLimit } from './limits.ts'
-import type { Look, Subject } from '../shared/session.ts'
+import { type Look, MAX_SHOWN, type Subject } from '../shared/session.ts'
 import { plainSentences } from './frameBody.ts'
 import { namedIdentity, withoutName } from './identity.ts'
 
-/**
- * The most Subjects whose identities one Frame's prompt carries: an Image Model keeps two or three
- * apart at best, and reads only the start of a long prompt. Others in the picture are described by
- * its own sentences, as a group.
- */
-export const MAX_SHOWN = 3
+/** The most Subjects one Frame's prompt describes (shared with the web app). */
+export { MAX_SHOWN }
 
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 

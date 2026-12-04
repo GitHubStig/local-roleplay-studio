@@ -55,6 +55,7 @@ import type { Scenario } from '../../shared/scenario.ts'
 export {
   type ChainFrame,
   type Look,
+  MAX_SHOWN,
   type Outcome,
   SESSION_TITLE_LENGTH,
   type SessionKind,
@@ -336,8 +337,6 @@ export const editLine = (picture: Picture, model: string): PictureEdit[] =>
 export const changedSinceRender = (picture: Picture, model: string): boolean =>
   !!picture.stale || picture.imageModel !== model
 
-/** The most Subjects one Storyboard Frame's prompt describes (`MAX_SHOWN` on the server). */
-export const MAX_SHOWN = 3
 /** The most Frames a Storyboard has (`FRAME_COUNT.max` on the server). */
 export const MAX_FRAMES = 32
 
