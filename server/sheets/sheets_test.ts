@@ -32,7 +32,7 @@ const reviewing = (extra: Partial<RoleplaySession> = {}): RoleplaySession => ({
   title: 'A test roleplay',
   brief: 'A storm at sea.',
   scenarioId: null,
-  settings: { ...DEFAULT_SETTINGS, sheets: true },
+  settings: { ...DEFAULT_SETTINGS, sheets: true, autoFaces: true },
   seed: 100,
   createdAt: '2026-11-25T00:00:00.000Z',
   cast: testCast,
@@ -61,7 +61,7 @@ Deno.test('reconcileSheets gives each Subject a ticked sheet, seeded from the Se
   ])
   assertEquals([remade, dropped], [[], []])
   // None for a Session without sheets.
-  const off = reviewing({ settings: { ...DEFAULT_SETTINGS, sheets: false } })
+  const off = reviewing({ settings: { ...DEFAULT_SETTINGS, sheets: false, autoFaces: false } })
   assertEquals(reconcileSheets(off).sheets, [])
 })
 

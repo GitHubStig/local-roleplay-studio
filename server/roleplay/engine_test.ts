@@ -34,7 +34,7 @@ const newSession = (): RoleplaySession => ({
   title: 'A test roleplay',
   brief: 'A storm at sea; the player is the new first mate.',
   scenarioId: null,
-  settings: { ...DEFAULT_SETTINGS, sheets: false },
+  settings: { ...DEFAULT_SETTINGS, sheets: false, autoFaces: false },
   seed: 1,
   createdAt: '2026-09-27T00:00:00.000Z',
   cast: null,

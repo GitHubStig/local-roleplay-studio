@@ -43,7 +43,7 @@ const newStoryboard = (frameCount = 3): StoryboardSession => ({
   title: 'A test storyboard',
   brief: 'A player dribbles and dunks, sketch style.',
   scenarioId: null,
-  settings: { ...DEFAULT_SETTINGS, sheets: false, textModel: 'fake' },
+  settings: { ...DEFAULT_SETTINGS, sheets: false, autoFaces: false, textModel: 'fake' },
   seed: 7,
   createdAt: '2026-09-25T00:00:00.000Z',
   frameCount,

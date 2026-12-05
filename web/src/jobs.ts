@@ -15,6 +15,7 @@ export const JOB_NAMES: Record<JobKind, string> = {
   lito: 'LiTo',
   style: 'Style scores',
   edit: 'Edit',
+  faces: 'Faces from sheets',
   clip: 'Clip',
   direct: 'Music',
   'score-roleplay': 'Score the Roleplay',
@@ -72,24 +73,25 @@ export interface RenderStep {
 /**
  * A render's or an edit's two steps, once it has reached its face pass (`Job.faces`): rendered by
  * its Image Model, or edited (`made` says which, and by what), then the faces, being repainted,
- * repainted or skipped. None for any other job.
+ * repainted or skipped. A face pass asked for on its own (`faces`) is the faces step alone. None
+ * for any other job.
  */
 export function renderSteps(job: Job, made: string): RenderStep[] {
   const faces = job.faces
-  if ((job.kind !== 'render' && job.kind !== 'edit') || !faces) return []
+  if ((job.kind !== 'render' && job.kind !== 'edit' && job.kind !== 'faces') || !faces) return []
   const missed = faces.missed?.length
     ? `${names(faces.missed)}: no head found, left as ${
-      job.kind === 'edit' ? 'edited' : 'rendered'
+      job.kind === 'faces' ? 'it was' : job.kind === 'edit' ? 'edited' : 'rendered'
     }.`
     : undefined
-  return [
-    { text: made, state: 'done' },
-    faces.skipped ? { text: 'Faces skipped', state: 'skipped', note: faces.skipped } : {
+  const step: RenderStep = faces.skipped
+    ? { text: 'Faces skipped', state: 'skipped', note: faces.skipped }
+    : {
       text: `Faces · ${names(faces.subjects)}`,
       state: job.status === 'running' ? 'running' : 'done',
       ...(missed && { note: missed }),
-    },
-  ]
+    }
+  return job.kind === 'faces' ? [step] : [{ text: made, state: 'done' }, step]
 }
 
 /**

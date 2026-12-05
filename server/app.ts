@@ -25,7 +25,7 @@ import { clipRefusal } from './video/makeClip.ts'
 import type { SceneMaker } from './3d/scene.ts'
 import type { StyleEmbedder } from './style/embedder.ts'
 import { embedStyles } from './style/job.ts'
-import { checkEdit, editFrame } from './pictureEdits.ts'
+import { checkEdit, checkFaces, editFrame, faceFrame } from './pictureEdits.ts'
 import { findEditModel } from './images/editModels.ts'
 import type { VoiceEngine } from './voice/voice.ts'
 import { roleplayRoutes } from './roleplay/routes.ts'
@@ -582,6 +582,19 @@ export function createHandler(
       )
       return
     }
+    if (session && job.kind === 'faces') {
+      const save = (change: (s: Session) => Session) =>
+        updateSession(deps.sessions, session.id, session.kind, change)
+      await faceFrame(
+        { store: deps.sessions, ...(faces && { faces }) },
+        session,
+        job.frameIndex,
+        emit,
+        signal,
+        save,
+      )
+      return
+    }
     if (session?.kind === 'roleplay') {
       await runRoleplayJob(roleplayJobs, session, job, emit, signal)
       // The Cues just written get their music, behind what's already queued.
@@ -721,6 +734,7 @@ export function createHandler(
         const noNext = kind === 'clip' &&
           clipRefusal(session, index, clip!.kind, name, undefined, coming)
         if (noNext) return (feature && (await featureOff(feature))) ?? error(noNext, 409)
+        if (kind === 'faces') return checkFaces(session, index, name, pending)
         if (kind === 'edit') {
           const now = await deps.settings.load()
           const model = findEditModel(edit!.model ?? now.editModel)

@@ -199,6 +199,8 @@ export function jobBackend(
     }
     case 'edit':
       return backendOf(editJob(opts.editModel ?? now.editModel, opts.editBackend), now, here)
+    case 'faces':
+      return backendOf(editJob(now.faceEditModel), now, here)
     case 'upscale':
       return backendOf({ kind: 'upscale' }, now, here)
     case 'voice':

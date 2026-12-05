@@ -1,6 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 import * as api from '../api'
+import { providePictureMenu } from '../composables/usePictureMenu'
 import { useFeatures } from '../composables/useFeatures'
 import { ALL_AVAILABLE, ALL_ON } from '../testing'
 import PictureButtons from './PictureButtons.vue'
@@ -94,5 +96,53 @@ describe("PictureButtons' Render all", () => {
       false,
     )
     expect(has(await mountIt({ picture, canRender: true, toRender: 3 }), 'render-more')).toBe(false)
+  })
+})
+
+describe("PictureButtons' Faces from sheets", () => {
+  /** The buttons on a screen whose Session has reference sheets, or not (`sheets`). */
+  async function onScreen(
+    props: Partial<InstanceType<typeof PictureButtons>['$props']>,
+    sheets = true,
+  ) {
+    vi.mocked(api.getSettingsOptions).mockResolvedValue(
+      { features: ALL_AVAILABLE } as api.SettingsOptions,
+    )
+    vi.mocked(api.getSettings).mockResolvedValue({ features: ALL_ON } as api.Settings)
+    await useFeatures().refreshFeatures()
+    const Screen = defineComponent(() => {
+      providePictureMenu(() => ({
+        sessionId: 's1',
+        frames: [],
+        imageModel: 'qwen-image-2.1',
+        sheets,
+        hasJob: () => false,
+        canRender: () => true,
+        queue: vi.fn(),
+        edit: vi.fn(),
+        look: vi.fn(),
+        changed: vi.fn(),
+      }))
+      return () => h(PictureButtons, { hasJob: () => false, ...props })
+    })
+    const wrapper = mount(Screen)
+    await flushPromises()
+    return wrapper
+  }
+
+  it("goes under a toolbar's Re-render caret, and queues the Frame's face pass", async () => {
+    const wrapper = await onScreen({ picture, canRender: true, toolbar: true, toRender: 2 })
+    await wrapper.find('[data-render-more-button]').trigger('click')
+    await wrapper.find('[data-faces-from-sheets]').trigger('click')
+    expect(wrapper.findComponent(PictureButtons).emitted('queue')).toEqual([['faces']])
+  })
+
+  it('is off once the version shown has its face pass, and missing without sheets', async () => {
+    const faces = { subjects: ['Kael'], seed: 2, without: true, timings: { find: 1, faces: 2 } }
+    const faced = await onScreen({ picture: { ...picture, faces } })
+    expect(faced.find('[data-faces-from-sheets]').attributes('disabled')).toBeDefined()
+    expect((await onScreen({ picture }, false)).find('[data-faces-from-sheets]').exists()).toBe(
+      false,
+    )
   })
 })

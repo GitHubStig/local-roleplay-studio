@@ -272,6 +272,7 @@ const pictureMenu = providePictureMenu(() =>
     frames: session.value.frames,
     imageModel: session.value.settings.imageModel,
     thumbnail: session.value.thumbnail,
+    sheets: false,
     hasJob,
     canRender: () => true,
     queue,

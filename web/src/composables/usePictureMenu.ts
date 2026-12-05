@@ -8,6 +8,8 @@ export interface PictureMenuSession {
   frames: readonly PicturedFrame[]
   imageModel: string
   thumbnail?: string
+  /** It has reference sheets, so a picture can be given its face pass when asked (ADR 0046). */
+  sheets: boolean
   hasJob: (index: number, kind: JobKind) => boolean
   /** Frame `index` can be rendered now. */
   canRender: (index: number) => boolean

@@ -19,7 +19,7 @@ import { PICTURE_JOB_KINDS } from './pictureJobs.ts'
 import type { JobKind } from '../shared/jobKinds.ts'
 
 /** The jobs that make or work on a Frame's picture, which a swap of its versions would upset. */
-const ON_PICTURE: readonly JobKind[] = ['render', 'edit', ...PICTURE_JOB_KINDS]
+const ON_PICTURE: readonly JobKind[] = ['render', 'edit', 'faces', ...PICTURE_JOB_KINDS]
 
 export function pictureRoutes(ctx: AppContext): Route[] {
   const { deps, jobs, loadSession, heavyBackend } = ctx

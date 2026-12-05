@@ -8,10 +8,11 @@
 import { error, json, readJson, type Route } from '../http.ts'
 import type { AppContext } from '../appContext.ts'
 import type { Session } from '../../shared/session.ts'
+import { updateSession } from '../update.ts'
 import { changeSheet, redoSheet, setSheets, tickSheet, type WithSheets } from './sheets.ts'
 
 export function sheetRoutes(ctx: AppContext): Route[] {
-  const { deps, locked, stream, frameDeps, featureOff, queueSheets } = ctx
+  const { deps, locked, stream, frameDeps, featureOff, queueSheets, loadSession } = ctx
   const path = (rest = '') =>
     new URLPattern({ pathname: `/api/sessions/:id/sheets/:subject${rest}` })
 
@@ -45,6 +46,24 @@ export function sheetRoutes(ctx: AppContext): Route[] {
         await queueSheets(session.id)
         return json(await deps.sessions.load(session.id))
       })
+    }],
+
+    // `{ on }`: whether each render and edit gets its face pass as it's made, or only a picture it's
+    // asked for (ADR 0046). Any time, in a Session with sheets: it changes only what's made next.
+    ['PUT', new URLPattern({ pathname: '/api/sessions/:id/auto-faces' }), async (req, p) => {
+      const body = await readJson(req) as { on?: unknown } | undefined
+      if (typeof body?.on !== 'boolean') return error('on must be true or false', 400)
+      const on = body.on
+      const session = await loadSession(p.id!)
+      if (session.kind === 'chain' || !session.settings.sheets) {
+        return error('This Session has no reference sheets', 409)
+      }
+      return json(
+        await updateSession(deps.sessions, session.id, session.kind, (s) => ({
+          ...s,
+          settings: { ...s.settings, autoFaces: on },
+        })),
+      )
     }],
 
     // Change…: `{ note }`, the identity rewritten with it by the Text Model (streamed: its phase and

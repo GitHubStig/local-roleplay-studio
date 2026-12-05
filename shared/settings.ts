@@ -178,6 +178,12 @@ export type SessionSettings =
      * kept, as its models are, since its sheets are settled before the story begins.
      */
     sheets: boolean
+    /**
+     * Whether, with reference sheets, each render and edit gets its face pass as it's made (ADR
+     * 0045), or only a picture it's asked for, by a `faces` job (ADR 0046). Off for a new Session,
+     * as a good Image Model holds faces on its own; changed any time.
+     */
+    autoFaces: boolean
   }
 
 /** A text Backend's models, or why it couldn't list them (`/api/settings/text-models`). */

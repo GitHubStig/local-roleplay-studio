@@ -49,6 +49,7 @@ function mountIt(session: Partial<PictureMenuSession> = {}) {
       sessionId: 's1',
       frames,
       imageModel: 'a',
+      sheets: false,
       hasJob: () => false,
       canRender: () => true,
       ...calls,
@@ -107,6 +108,14 @@ describe('PictureMenu', () => {
     expect(calls.look).toHaveBeenCalledWith(1)
     // Right-clicking isn't picking.
     expect(calls.pick).not.toHaveBeenCalled()
+  })
+
+  it('offers Faces from sheets in a Session with sheets, after Re-render, until the version has them', async () => {
+    const { wrapper, calls } = mountIt({ sheets: true })
+    await wrapper.find('[data-tile="1"]').trigger('contextmenu')
+    expect(rows().slice(0, 2)).toEqual(['Re-render', 'Faces from sheets'])
+    row('faces-from-sheets')!.click()
+    expect(calls.queue).toHaveBeenCalledWith('faces', 1)
   })
 
   it("makes a picture Home's thumbnail, and keeps or stops using the one Home shows", async () => {

@@ -58,6 +58,7 @@ export const sessionSettingsOf = (settings: Settings, sheets: boolean): SessionS
   musicBehaviour: settings.musicBehaviour,
   musicTaste: settings.musicTaste,
   sheets,
+  autoFaces: false,
 })
 
 /** How a render runs, as Settings are at each render; logged with each (`calls.ts`). */

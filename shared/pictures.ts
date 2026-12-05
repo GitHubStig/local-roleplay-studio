@@ -92,6 +92,10 @@ export interface Picture extends PictureVersion {
   faces?: FacePass
 }
 
+/** The edit a picture shows, if its picked version is one. */
+export const pickedEdit = (picture: Picture): PictureEdit | undefined =>
+  picture.picked ? picture.edits?.[picture.picked - 1] : undefined
+
 /** A model's pictures deleted from a Session: the Session after, and how many went (`DELETE /api/sessions/:id/pictures`). */
 export interface PicturesDeleted {
   session: Session

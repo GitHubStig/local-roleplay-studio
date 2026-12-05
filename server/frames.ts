@@ -255,11 +255,14 @@ export interface MadeForFaces {
   area?: string
   /** What an edit was told, for its face pass to keep (`face-edited.md`): an edit of a painted area's. */
   change?: string
+  /** Asked for by the player (a `faces` job), so it runs whether or not each picture gets one (`autoFaces`). */
+  asked?: boolean
 }
 
 /**
  * The face pass of a picture just made and saved (`made`, a render or an edit of Frame `index`), in
- * a Storyboard or a Roleplay with reference sheets: the faces of the ticked Subjects it shows
+ * a Storyboard or a Roleplay with reference sheets, where each picture gets its pass as it's made
+ * (`autoFaces`) or this one was asked for (`asked`, ADR 0046): the faces of the ticked Subjects it shows
  * (`faces`) repainted from their sheets, then saved onto it with `onto` (the Session as it is now,
  * and the pass, its `other` the picture before), so it keeps both. Answers the Session as saved, or
  * undefined where it left the picture as it was: a Session without sheets, or (saying why, as a
@@ -278,6 +281,7 @@ export async function passFaces<S extends Session>(
   onto: (latest: S, pass: FacePass) => S,
 ): Promise<S | undefined> {
   if (session.kind === 'chain' || !session.settings.sheets) return undefined
+  if (!made.asked && !session.settings.autoFaces) return undefined
   const as = made.edited ? 'edited' : 'rendered'
   const skip = (skipped: string, untouched?: boolean) => {
     emit({ type: 'faces', faces: { subjects: [], skipped, ...(untouched && { untouched }) } })

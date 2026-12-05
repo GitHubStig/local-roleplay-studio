@@ -156,6 +156,7 @@ Deno.test('A Session keeps only its models, and renders with them and the rest a
     musicBehaviour: 'story',
     musicTaste: 'Orchestral.',
     sheets: true,
+    autoFaces: false,
   })
   const now = {
     ...DEFAULT_SETTINGS,

@@ -34,10 +34,14 @@ const features: Availabilities = {
 const SHEETS_ON = { ...DEFAULT_SETTINGS.features, sheets: true }
 const ACE = { label: 'Ace', box: [300, 100, 600, 400] as [number, number, number, number] }
 
-/** A Storyboard of two Frames, Ace in the first and no one in the second, planned with sheets. */
+/**
+ * A Storyboard of two Frames, Ace in the first and no one in the second, planned with sheets, and
+ * the face pass after each render and edit (`auto`) unless told not to.
+ */
 async function planned(
   root: string,
   heads = fakeHeadFinder({ found: [[ACE], [ACE], [ACE]] }),
+  auto = true,
 ) {
   const images = fakeImageGenerator({ pictures: true })
   const plan = planOf(2)
@@ -55,6 +59,7 @@ async function planned(
     brief: 'A first dunk.',
     frameCount: 2,
   })
+  if (auto) await app.call('PUT', '/api/sessions/s1/auto-faces', { on: true })
   await readEvents(await app.call('POST', '/api/sessions/s1/plan'))
   return { ...app, images, heads }
 }
@@ -185,6 +190,7 @@ Deno.test("A Roleplay's first picture waits for its sheets, then has its faces r
       }),
     })
     await call('POST', '/api/sessions', { kind: 'roleplay', brief: 'A storm at sea.' })
+    await call('PUT', '/api/sessions/s1/auto-faces', { on: true })
     await readEvents(await call('POST', '/api/sessions/s1/roleplay/cast'))
     // Begun at once: the render queued behind the sheets, not run before them.
     await readEvents(await call('POST', '/api/sessions/s1/roleplay/begin', { render: true }))
@@ -453,4 +459,56 @@ Deno.test("Each Image Model's render of a Frame has its own face pass, as Compar
     assertEquals(qwen, first)
     assertEquals([krea.imageModel, krea.faces?.subjects], ['krea-2', ['Ace']])
     assert(krea.faces!.other!.file !== first.faces!.other!.file)
+  }))
+
+Deno.test('Without the pass after each render, a Frame has its faces repainted only when asked', () =>
+  withTempDir(async (root) => {
+    const { call } = await planned(root, undefined, false)
+    assertEquals(await settled(call), [])
+    await readEvents(await call('POST', '/api/sessions/s1/write'))
+    await call('POST', '/api/sessions/s1/jobs', { kind: 'render', frameIndex: 0 })
+    await call('POST', '/api/sessions/s1/jobs', { kind: 'render', frameIndex: 1 })
+    assertEquals(await settled(call), [])
+    const rendered = await getSession(call, 'storyboard')
+    assertEquals(rendered.frames[0].pictures[0].faces, undefined)
+    const renders = (await listJobs(call)).filter((j) => j.kind === 'render')
+    assertEquals(renders.map((j) => j.faces), [undefined, undefined])
+
+    // Asked for: the render's faces, kept beside it, as the pass after a render would.
+    await call('DELETE', '/api/sessions/s1/jobs/finished')
+    await call('POST', '/api/sessions/s1/jobs', { kind: 'faces', frameIndex: 0 })
+    await call('POST', '/api/sessions/s1/jobs', { kind: 'faces', frameIndex: 1 })
+    assertEquals(await settled(call), [])
+    const faced = (await getSession(call, 'storyboard')).frames[0].pictures[0]
+    assertEquals([faced.faces?.subjects, faced.faces?.without, faced.faces?.other?.file], [
+      ['Ace'],
+      false,
+      rendered.frames[0].pictures[0].file,
+    ])
+    const asked = (await listJobs(call)).filter((j) => j.kind === 'faces')
+    assertEquals(asked.map((j) => [j.kind, j.frameIndex, j.faces]), [
+      ['faces', 0, { subjects: ['Ace'] }],
+      ['faces', 1, { subjects: [], skipped: 'No one with a sheet in it: saved as rendered.' }],
+    ])
+
+    // Not again on a version that has had its pass, whose chip swaps the two.
+    const again = await call('POST', '/api/sessions/s1/jobs', { kind: 'faces', frameIndex: 0 })
+    assertEquals((await refusalIn(again)).error, "Frame 1's faces are from the sheets already")
+  }))
+
+Deno.test('The pass after each render is switched per Session, one with reference sheets', () =>
+  withTempDir(async (root) => {
+    const { call } = await planned(root, undefined, false)
+    assertEquals(await settled(call), [])
+    assertEquals((await getSession(call, 'storyboard')).settings.autoFaces, false)
+    const switched = await sessionFrom(
+      await call('PUT', '/api/sessions/s1/auto-faces', { on: true }),
+    )
+    assertEquals(switched.settings.autoFaces, true)
+    const bad = await call('PUT', '/api/sessions/s1/auto-faces', { on: 'yes' })
+    assertEquals((await refusalIn(bad)).error, 'on must be true or false')
+
+    await call('POST', '/api/sessions', { kind: 'storyboard', brief: 'A dunk.', sheets: false })
+    const none = await call('PUT', '/api/sessions/s2/auto-faces', { on: true })
+    assertEquals((await refusalIn(none)).error, 'This Session has no reference sheets')
   }))

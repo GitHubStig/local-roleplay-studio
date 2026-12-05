@@ -35,7 +35,12 @@ import {
   shownPictureOf,
   swapFaces,
 } from './pictures.ts'
-import type { FacePass, PictureEdit, PictureVersion } from '../shared/pictures.ts'
+import {
+  type FacePass,
+  pickedEdit,
+  type PictureEdit,
+  type PictureVersion,
+} from '../shared/pictures.ts'
 import { RenderQueue } from './renderQueue.ts'
 import type { SessionStore } from './session.ts'
 import type { Session } from '../shared/session.ts'
@@ -214,6 +219,84 @@ export async function editFrame<S extends Session>(
     (latest, pass) => changeFramePicture(latest, image, (v) => swapFaces({ ...v, faces: pass })),
   )
   return faced ?? updated
+}
+
+export class FacesError extends Refusal {}
+
+/**
+ * Why the picture Frame `index` shows (the Frame called `name`) can't be given its face pass now,
+ * or null if it can (ADR 0046): only in a Storyboard or a Roleplay with reference sheets, once
+ * there's a picture or one is coming (`pending`), and not again once the version it shows has had
+ * its pass, whose Faces chip swaps the two. Not while a face pass is queued or running on it.
+ */
+export function checkFaces(
+  session: Session,
+  index: number,
+  name: string,
+  pending: readonly JobKind[],
+): Response | null {
+  if (session.kind === 'chain' || !session.settings.sheets) {
+    return error('This Session has no reference sheets', 409)
+  }
+  const coming = pending.some((k) => k === 'render' || k === 'picture' || k === 'edit')
+  const picture = shownPictureOf(session, index)
+  const version = picture && (pickedEdit(picture) ?? picture)
+  if (!version && !coming) return error(`${name} has no picture yet`, 409)
+  if (pending.includes('faces')) {
+    return error(`${name}'s faces are being repainted: wait for them first`, 409)
+  }
+  if (version?.faces && !coming) return error(`${name}'s faces are from the sheets already`, 409)
+  return null
+}
+
+/**
+ * The face pass of the picture Frame `index` shows, asked for by the player (ADR 0046), as its own
+ * pass would have had it as it was made: a render's every face, told the Frame's expression; an
+ * edit's, only the faces its painted area touches (all of them for an edit of the whole picture),
+ * told to keep what the edit changed. Kept beside that version as a render's pass is, so its Faces
+ * chip swaps the two. Saves onto the Session as it is now (`save`); answers it, as it was where
+ * the pass left the picture as it was (no one with a sheet shown, no head found).
+ */
+export async function faceFrame<S extends Session>(
+  deps: Pick<FrameDeps, 'store' | 'faces'>,
+  session: S,
+  index: number,
+  emit: JobEmit,
+  signal: AbortSignal,
+  save: (change: (s: S) => S) => Promise<S>,
+): Promise<S> {
+  const name = frameName(index)
+  const picture = shownPictureOf(session, index)
+  if (!picture) throw new PictureGoneError(`${name} has no picture`)
+  const edit = pickedEdit(picture)
+  if ((edit ?? picture).faces) throw new FacesError(`${name}'s faces are from the sheets already`)
+  const faces = facesOfFrame(session, index)
+  if (!faces) throw new FacesError(`${name} isn't written yet`)
+  const made = edit
+    ? {
+      file: edit.file,
+      seed: edit.seed,
+      edited: true,
+      asked: true,
+      ...(edit.mask && { area: edit.mask }),
+      change: edit.instructions.at(-1) ?? '',
+    }
+    : { file: picture.file, seed: session.seed, asked: true }
+  const faced = await passFaces(
+    deps,
+    session,
+    index,
+    made,
+    faces,
+    emit,
+    signal,
+    save,
+    (latest, pass) =>
+      edit
+        ? changeFramePicture(latest, edit.file, (v) => swapFaces({ ...v, faces: pass }))
+        : changeRenderedPicture(latest, picture.file, (p) => swapFaces({ ...p, faces: pass })),
+  )
+  return faced ?? session
 }
 
 export class VersionError extends Refusal {}

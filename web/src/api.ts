@@ -42,8 +42,18 @@ export { type JobKind } from '../../shared/jobKinds.ts'
 import type { JobKind } from '../../shared/jobKinds.ts'
 export { type EditOrder } from '../../shared/jobs.ts'
 import type { EditOrder, Job as StoredJob } from '../../shared/jobs.ts'
-export { type Picture, type PictureEdit, type PicturesDeleted } from '../../shared/pictures.ts'
-import type { Picture, PictureEdit, PicturesDeleted } from '../../shared/pictures.ts'
+export {
+  pickedEdit,
+  type Picture,
+  type PictureEdit,
+  type PicturesDeleted,
+} from '../../shared/pictures.ts'
+import {
+  pickedEdit,
+  type Picture,
+  type PictureEdit,
+  type PicturesDeleted,
+} from '../../shared/pictures.ts'
 export {
   type Person,
   type Scenario,
@@ -271,10 +281,6 @@ export const MADE3D_FEATURE: Record<Made3d, Feature> = {
   figure: 'figures',
   lito: 'lito',
 }
-
-/** The edit a picture shows, if its picked version is one. */
-export const pickedEdit = (picture: Picture): PictureEdit | undefined =>
-  picture.picked ? picture.edits?.[picture.picked - 1] : undefined
 
 /**
  * A picture as it's shown and used: with its picked version's files (an edit's, ADR 0021) in place
@@ -598,6 +604,13 @@ export const redoSheet = (id: string, subject: string) =>
 /** Ticks a Subject's sheet (its face repainted from it) or unticks it; only before the story begins. */
 export const tickSheet = (id: string, subject: string, ticked: boolean) =>
   put<StoryboardSession | RoleplaySession>(sheetPath(id, subject), { ticked })
+
+/**
+ * Whether a Session with reference sheets gives each render and edit its face pass as it's made, or
+ * only a picture it's asked for (Faces from sheets, ADR 0046). Any time.
+ */
+export const setAutoFaces = (id: string, on: boolean) =>
+  put<StoryboardSession | RoleplaySession>(`/api/sessions/${id}/auto-faces`, { on })
 
 /** A Session's reference sheets turned on or off, until its story begins. */
 export const setSheets = (id: string, on: boolean) =>

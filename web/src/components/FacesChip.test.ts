@@ -34,6 +34,7 @@ function mountIt(picture: api.Picture) {
       sessionId: 's1',
       frames: [{ index: 0, pictures: [picture] }],
       imageModel: 'qwen-image-2.1',
+      sheets: true,
       hasJob: () => false,
       canRender: () => true,
       queue: vi.fn(),

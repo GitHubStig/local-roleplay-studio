@@ -133,6 +133,7 @@ const pictureMenu = providePictureMenu(() =>
     frames: session.value.frames,
     imageModel: session.value.settings.imageModel,
     thumbnail: session.value.thumbnail,
+    sheets: session.value.settings.sheets,
     hasJob,
     canRender: (index) => {
       const frame = session.value!.frames.find((f) => f.index === index)

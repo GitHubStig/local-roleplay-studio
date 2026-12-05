@@ -219,6 +219,7 @@ function sessionOf(): RoleplaySession {
     settings: {
       textModel: 'x',
       sheets: false,
+      autoFaces: false,
       thinking: false,
       imageModel: 'qwen-image-2.1',
       steps: 8,

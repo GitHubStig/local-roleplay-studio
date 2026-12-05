@@ -21,7 +21,7 @@ Deno.test('Each list of job kinds is read from the one table', () => {
   ])
   assertEquals(
     [...IMAGE_JOBS].sort(),
-    ['clip', 'edit', 'figure', 'lito', 'music', 'render', 'scene', 'sheet', 'upscale'],
+    ['clip', 'edit', 'faces', 'figure', 'lito', 'music', 'render', 'scene', 'sheet', 'upscale'],
   )
   assertEquals([...LATE_JOBS].sort(), ['clip', 'music'])
   assertEquals([...RESUMED].sort(), ['clip', 'music'])
@@ -33,5 +33,12 @@ Deno.test('Each list of job kinds is read from the one table', () => {
     'style',
     'voice',
   ])
-  assertEquals([...ON_SHOWN_PICTURE].sort(), ['edit', 'figure', 'lito', 'scene', 'upscale'])
+  assertEquals([...ON_SHOWN_PICTURE].sort(), [
+    'edit',
+    'faces',
+    'figure',
+    'lito',
+    'scene',
+    'upscale',
+  ])
 })
