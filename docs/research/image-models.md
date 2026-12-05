@@ -400,6 +400,20 @@ Both also moved the camera when told to ("seen from a low angle: the camera near
 
 Found while benching the face pass after an edit ([bench](../bench/reference-sheets/2026-11-26/edits/README.md)), in the tavern's Frames through the app: a red cloth painted on the counter and a grey woollen cap painted over Kael's head came back from the Turbo Edit (~17 s) all but unchanged, where Qwen-Image 2.1 Edit drew both. Its camera moves (the whole picture repainted) worked. Two edits, one seed each: not yet a finding about the Turbo as a whole, but worth checking before it's anyone's default for painted areas.
 
+## What Qwen-Image 2.1 Turbo Edit can and can't fix in a painted area (2026-12-05, Mac)
+
+Fixing the showcase playthroughs' pictures (Krea 2 and Qwen-Image 2.1 Turbo renders at 1216×832) with masked edits through the app, the Turbo Edit on the Mac, one seed each, 26 edits:
+
+- **Took the first time (16 edits):**
+  - removing something: three painted signatures, a stray wolf, a stray figure in a doorway, garbled camcorder text in nine places (three of them in edits that then wrote the new stamp badly), and a pair of leftover feet;
+  - replacing something: a light bulb with an oil flame, red eyes with ordinary ones, a woman drawn where a man should be;
+  - drawing something new where told: a cat on a shelf, and a figure moved behind glass.
+
+  Unlike the two edits of 2026-11-26 above, it drew in every painted area it was told to fill.
+- **Wrote small text badly:** told to write a camcorder date stamp ("NOV 12 1994  23:41") in a box of about 330×70, one of six came out nearly right, four came out garbled ("1294", "1324", "·21352") and one was left unchanged. Where a picture needs a stamp, erasing it is the reliable fix.
+- **Barely changed a face's age:** told twice to make a man of about 50 look thirty, in a box of about 140×170 around his head, it kept the face nearly as it was. A new picture is the way to get a different face.
+- **Kept a half-visible object at the picture's edge:** a key cut off by the bottom edge stayed through two edits told to remove it, though the first did remove the two whole keys beside it.
+
 ## An edit on its picture's own seed replays its noise (2026-11-22, Windows PC, from the Mac)
 
 ComfyUI draws a sampler's starting noise from the seed on the CPU, so the same seed at the same latent size gives the same noise on any machine. A Qwen-Image 2.1 edit given that seed and size starts from exactly the noise its picture was made from, with the picture spliced in as a reference, and converges back onto it: the picture comes back over-sharpened and garish, the instruction having no effect. Found while trying reference portraits on ComfyUI 0.46.2, first taken for a regression; the explanation is in ComfyUI's [#16435](https://github.com/Comfy-Org/ComfyUI/issues/16435) (a comment of 2026-11-20), and [#16607](https://github.com/Comfy-Org/ComfyUI/issues/16607) calls it "noise replay".
