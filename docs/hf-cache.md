@@ -53,7 +53,7 @@ On the Mac (checked 2026-10-27) `hf` came from Hugging Face's own install script
 To upgrade it:
 
 1. `hf version` for the installed version, and PyPI's [huggingface-hub](https://pypi.org/project/huggingface-hub/) page for the latest.
-2. `hf update`, the command's own updater (listed in `hf --help`). Run on the Mac on 2026-10-27, it took 2.2.0 to 2.3.0 and refreshed the venv and the `~/.local/bin/hf` link; running it again says "hf is up to date". `hf cache ls` and the orphan check below still worked afterwards (28 repos, 379.3 GB, 0.0 GB with no link).
+2. `hf update`, the command's own updater (listed in `hf --help`). Run on the Mac on 2026-10-27, it took 2.2.0 to 2.3.0 and refreshed the venv and the `~/.local/bin/hf` link; running it again says "hf is up to date". `hf cache ls` and the orphan check below still worked afterwards (28 repos, 379.3 GB, 0.0 GB with no link). Run again on 2026-12-05, it took 2.5.0 to 2.6.0 (it also updates the `hf-cli` agent skill, which was up to date); `hf cache ls` then listed 29 repos, 362.8 GB, with two warnings: the shared `blobs` store above, and `models--Comfy-Org--ACE-Step-1.5`, which had no `snapshots` folder (only an empty `refs`, 4 KB) and so was left out of the listing; deleting it left the one warning.
 3. If that fails, upgrade the venv directly: `~/.hf-cli/venv/bin/python -m pip install --upgrade huggingface_hub`. Or run the install script again, which replaces the venv.
 4. `hf version` again, then `hf cache ls` to make sure it still reads the cache, and the orphan check above.
 
