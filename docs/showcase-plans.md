@@ -112,7 +112,7 @@ Three acts, set by sound. Lengths are a first guess, to be judged by eye.
 | | Start Roleplay; the first Reply, its picture forming beside it | 6–8 s |
 | 2, it comes alive | A Message typed and sent; Frames arriving | 5–6 s |
 | | A pause, then Suggest | 3–4 s |
-| | Thoughts, then the voice: the first sound besides typing, and the music comes in under it | 6–8 s |
+| | Thoughts, then the voice: the first sound besides typing, and the music comes in under it (*proposed, 2026-12-05:* comes in when the page's Music switch is flipped on, after the voice: stage 8) | 6–8 s |
 | 3, the tools, faster and faster | Render all from the picker (the owner, 2026-12-01): with ~5 Frames by Qwen-Image 2.1 Turbo, the Session's settings open, Krea 2 picked and "5 Frames to render with … · Render all" clicked under it, then MOSS-Image the same (2026-12-04: Krea 2 in place of Qwen-Image 2.1 Turbo, as the tavern is now Qwen's); the camera pans to the Queue on the rail, its badge counting up to 15, and the Queue slides out, its long list of jobs across two machines; the run sped up to its end, all done, Dismiss pressed and the list clearing at once; then a pan to Compare, its three columns of the same Frames by the three models (the owner, 2026-12-01; the minutes of rendering compressed in the composition, not faked in the app) | 12–15 s |
 | | Flashes at the middle of the video, under a second each: a Chain, the Camera menu, Compare's edit view panning in step and zooming to the mask, an Image Prompt edited, style scores, the Session manager, Settings, light and dark, phone views side by side | 8–10 s |
 | | *Proposed (2026-12-04):* play anyone, a flash run under a second each, with faces: The Big Bad Wolf as Red, then as Fenris the werewolf (the most familiar story, and the monster's side of it); then Area 51's Guest; then Duchess the cat in The Worst Wizard's Apprentice, last (the owner); each with a Frame of play. The Hired Hand stays in the montage | 3–4 s |
@@ -129,6 +129,12 @@ Three acts, set by sound. Lengths are a first guess, to be judged by eye.
 ### 8. Music and sound
 
 Typing sounds for act 1. The music model's piece for acts 2 and 3, rising with them, its prompt built from clips the owner liked and compared with them before asking for a listen. Clips and scratch audio kept until the owner has listened.
+
+**Proposed (the owner, 2026-12-05): the music switched on, and someone at the keyboard before it.**
+
+- **The music starts when it's switched on**, in the story, not laid under it: the tavern page's own Music switch flipped on, and the tavern's first Cue (its fiddle and cello) playing in the app, then crossfading into the trailer's piece, which carries the rest. So the first music heard is the app's, and the switch shows the feature. Right after the voice line, which stays the first sound besides typing with no music under it; or later, after act 3's pan and zoom (to settle in the cut). For the crossfade to hold, the trailer's piece is made from the tavern's Score (its instruments and key). The page's switch rather than Settings', which would cut away to another screen for a switch.
+- **Before it, someone at home, without words**: room tone, a chair as they sit, a breath, a mug set down, the keys, a click. No voice at all, not even a hum or an "uh huh" (the owner): a voice makes the player someone in particular, where the trailer says anyone can play, and the first voice heard should be Kael's. As the music comes in, the room and the typing fade under it.
+- **Made for the cut, to use or not**: a capture of the page's Music switch flipped on with its first Cue playing (needs the tavern's Score and Cues, still to settle); the Settings switch as a spare; and the sound beds (room tone and each sound on its own, recorded rather than generated).
 
 ### 9. Cut, review, render
 
