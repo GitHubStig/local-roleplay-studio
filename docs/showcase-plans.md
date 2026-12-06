@@ -6,6 +6,7 @@ How the app gets shown to people who haven't run it: screenshots in the README, 
 
 - **Stage 0, the icon: done** (2026-11-30, `1a83539`). A man and a woman by a campfire on a computer's screen, between stage curtains; light at dusk, dark at night (`web/public/icon-*.svg`, `apple-touch-icon.png`). Every round and what was decided after each: [retrospectives/app-icon/](retrospectives/app-icon/index.html).
 - **Stage 1, the scenarios: done** (2026-12-01 to 12-04, the Mac): sixteen examples, each drafted to what makes a good example ([scenarios.md](scenarios.md#what-makes-a-good-example)), played from every side, rendered and rated; the ratings, the list and the record in [research/example-scenarios.md](research/example-scenarios.md).
+- **Stage 2, the showcase Sessions: under way** (2026-12-04 to 06, the Mac and the PC). Made: the tavern as Elara (0b66), the Night Market Chain (a799), the Kestrel Storyboard (9c95), the playthroughs from other sides, the single shots (the camp, the moon, the Wolf's gag, the Hollow God's cover, the sword drill clip) and the eight horizon pairs with their Idle Loops; each in "Made" below, with the Session and picture to use. Left: clips for the montage picks, and four things for the owner to settle (the voice line, the face pass's Frame, the tavern's Score and Cues, the trailer's music). Read "Making a shot" at the top of stage 2 first.
 
 ## The idea
 
