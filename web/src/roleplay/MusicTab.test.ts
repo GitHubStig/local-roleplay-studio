@@ -33,6 +33,7 @@ const session = (extra: Partial<roleplay.RoleplaySession> = {}): roleplay.Rolepl
     musicBehaviour: 'cinematic',
     musicTaste: 'Strings.',
     sheets: false,
+    autoFaces: false,
   },
   seed: 1,
   createdAt: '2026-11-06T00:00:00.000Z',
