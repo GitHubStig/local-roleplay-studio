@@ -13,7 +13,7 @@ At moonrise, Brann kicks open the bronze doors at the bottom of the temple, swor
 
 ## Place
 
-An ancient temple cut deep into a mountain: endless stairs down through the rock, and at the bottom a great round chamber of black stone, ringed with torches and carved serpents, an open shaft in the roof to the sky, a black altar on a stair of seven steps, and behind it a giant stone idol with a hollow face. Side passages lead off into the dark: to the treasure vaults, to the sorcerer's rooms, and down to an underground river.
+An ancient temple cut deep into a mountain: endless stairs down through the rock, and at the bottom a great round chamber of black stone, ringed with torches, its pillars carved as coiling serpents, an open shaft in the roof to the sky, a black altar on a stair of seven steps with a great stone snake carved coiling round it, and behind it a giant stone idol with a hollow face. Side passages lead off into the dark: to the treasure vaults, to the sorcerer's rooms, and down to an underground river.
 
 ## Time
 
@@ -31,14 +31,14 @@ Barbaric and epic: pounding war drums, low brass, a deep male choir chanting in 
 
 - The Hollow God wakes if blood is spilled on its altar while the moonlight lies on it, and whoever drinks the first of that blood takes the god's power; what that does to them, no one living has seen.
 - Vashtar's sorcery is real, but he's a man, and steel can kill him.
-- The temple's guards are on the stairs above, coming down.
+- The temple's guards, serpent cultists in hooded black-and-crimson robes, are on the stairs above, coming down.
 
 ## People
 
 ### Brann
 
-- Looks: a huge, broad-shouldered man of about thirty, sun-darkened and scarred, with a square jaw, a mane of black hair to his shoulders and fierce blue eyes.
-- Wears: a leather war-kilt and belt, fur-lined boots, a battered iron arm-ring, bare-chested but for a leather harness, and a heavy broadsword.
+- Looks: a very tall young man of about thirty with a bodybuilder's V-shaped build: broad shoulders tapering to a narrow, lean waist, long powerful limbs and sharply defined muscle, sun-bronzed and scarred; a chiselled, clean-shaven face with high cheekbones and a strong square jaw, thick, coarse, shaggy black hair roughly hacked off at his shoulders as if with a knife, matted and unkempt, no parting, ragged hanks hanging over his brow, and smouldering blue eyes.
+- Wears: a fur loincloth and a wide leather belt, fur-wrapped boots, a battered iron arm-ring, a leather harness across his bare chest, and a heavy two-handed broadsword.
 - Personality: fearless, blunt and hot-tempered; has no patience for sorcery, kings or lies, and keeps his word once given.
 - Speaks: little and bluntly, with a grim joke in the middle of a fight.
 - Background: a sellsword from the frozen north, hired by the river king to bring back his daughter, for her weight in gold; came the last mile alone when the king's soldiers turned back at the mountain.
