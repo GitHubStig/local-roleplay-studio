@@ -2,6 +2,15 @@
 
 Measurements behind clips ([ADR 0025](../adr/0025-clips-by-kind.md)); what's still to do is in [open-threads.md](../open-threads.md), "Clips". Newest first.
 
+## MiniMax H3 sword swings: the trail comes from the picture (2026-12-05, Windows PC)
+
+For the showcase, a barbarian's sword drill as a Play out at Large (1152×768), from a Krea 2 pulp oil painting, four clips (~210–280 s each):
+
+- **From a mid-swing still** (the sword raised in an arc, the man bearded, stocky), 6 s, told to swing, whirl a figure-eight and end in guard: real motion throughout (a downswing, a full turn, an overhead swing, the guard), the face and room held, but the blade left a glowing crescent that hung for several frames, like a game's trail effect. Told again to keep "a solid, plain steel sword … no glowing trail, no light streak" on the same seed (1), the trails grew: naming the effect may draw it.
+- **From a still with nothing in motion** (the sword held ready over the shoulder, "everything perfectly still", the blade crisp), 5 s, told to move "fast, explosive … quick, powerful, snappy" and not told about trails: the crescents shrank to a few frames. With the man redrawn leaner as well, no glowing trail at all, only film-like motion blur on the fastest frames, the whole drill and a turn in 5 s.
+
+So for a fast move: start from a still with nothing moving in it, ask for speed rather than against an effect, and a shorter clip packs the move tighter. The owner's reading (2026-12-05): a video model follows its source picture closely.
+
 ## Wan 2.2 past 5 s: the Idle Loop swells and snaps back (2026-11-19, Windows PC)
 
 The owner saw the colour change over Wan 2.2 clips longer than about 8 s. Measured: the same picture (`docs/bench/video-ltx/kael.png`), seed 4300, at Small (640²'s pixels), as an Idle Loop (the picture at both ends) and a Play out (at the start only), each at 5, 8 and 10 s (81, 129, 161 frames; Wan 2.2 14B is trained on 81), through the app's `comfyuiVideoGenerator` on ComfyUI 0.46.0. Per frame, ffmpeg's `signalstats`: mean luma, mean saturation, and the mean luma change from the frame before.
