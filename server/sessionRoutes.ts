@@ -16,6 +16,7 @@ import {
   type Session,
   SESSION_TITLE_LENGTH,
   type SessionSummary,
+  unhandledKind,
 } from '../shared/session.ts'
 import { MAX_SEED, sessionSettingsOf, SIZE_PRESETS } from './settings.ts'
 import { roleplayExcerpt } from './roleplay/prompt.ts'
@@ -61,6 +62,23 @@ export function checkBrief(brief: string): void {
   }
   const limit = crossedLimit(brief)?.message
   if (limit) throw new Refusal(`The Brief crosses a limit: ${limit}`, 422)
+}
+
+/**
+ * Shown in place of a picture until there is one: a Roleplay's latest line, a Chain's latest
+ * Narration, a Storyboard's first Beat.
+ */
+function excerptOf(s: Session): string | null {
+  switch (s.kind) {
+    case 'roleplay':
+      return roleplayExcerpt(s)
+    case 'chain':
+      return excerpt(s.frames.at(-1)?.narration)
+    case 'storyboard':
+      return excerpt(s.frames[0]?.beat)
+    default:
+      return unhandledKind(s)
+  }
 }
 
 /** A Scenario the Scenario page sent, checked and within the Limits; refused if it isn't. */
@@ -149,20 +167,27 @@ export function sessionRoutes(ctx: AppContext): Route[] {
           (settings.seedMode === 'fixed' ? settings.seed : randomSeed()),
         createdAt: new Date().toISOString(),
       }
-      const session: Session = kind === 'chain'
-        ? { ...base, kind, frames: [] }
-        : kind === 'roleplay'
-        ? {
-          ...base,
-          kind,
-          cast: null,
-          look: null,
-          lookBehindCast: false,
-          sheets: [],
-          cues: [],
-          frames: [],
+      const session = ((): Session => {
+        switch (kind) {
+          case 'chain':
+            return { ...base, kind, frames: [] }
+          case 'roleplay':
+            return {
+              ...base,
+              kind,
+              cast: null,
+              look: null,
+              lookBehindCast: false,
+              sheets: [],
+              cues: [],
+              frames: [],
+            }
+          case 'storyboard':
+            return { ...base, kind, frameCount, look: null, sheets: [], frames: [] }
+          default:
+            return unhandledKind(kind)
         }
-        : { ...base, kind, frameCount, look: null, sheets: [], frames: [] }
+      })()
       await deps.sessions.save(session)
       return json(session, 201)
     }],
@@ -181,11 +206,7 @@ export function sessionRoutes(ctx: AppContext): Route[] {
           title: s.title,
           frames: s.frames.length,
           thumbnail: homeImage(s),
-          // Shown in place of a picture until there is one: a Roleplay's latest line, a Chain's
-          // latest Narration, a Storyboard's first Beat.
-          excerpt: s.kind === 'roleplay'
-            ? roleplayExcerpt(s)
-            : excerpt(s.kind === 'chain' ? s.frames.at(-1)?.narration : s.frames[0]?.beat),
+          excerpt: excerptOf(s),
           createdAt: s.createdAt,
           updatedAt,
           activity: active.get(s.id)?.phase ?? jobs.activity(s.id) ?? null,

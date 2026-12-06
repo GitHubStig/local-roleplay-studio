@@ -111,14 +111,31 @@ export interface SheetPicture {
 export type SessionKind = 'chain' | 'storyboard' | 'roleplay'
 
 /**
+ * The end of a `switch` on a Session's kind, so a kind it doesn't handle is a type error there
+ * rather than falling into another kind's branch.
+ */
+export function unhandledKind(kind: never): never {
+  throw new Error(`Nothing handles a Session of kind ${JSON.stringify(kind)}`)
+}
+
+/**
  * Whether a Session's reference sheets are settled: once its story has begun (a Roleplay's
  * opening, a Storyboard's first Frame written), they're made, redone and ticked no more, so no
  * picture is made from a sheet that later changes. One still being made then is finished.
  */
-export const sheetsSettled = (
+export function sheetsSettled(
   session: { kind: SessionKind; frames: readonly { image?: unknown }[] },
-): boolean =>
-  session.kind === 'roleplay' ? session.frames.length > 0 : session.frames.some((f) => f.image)
+): boolean {
+  switch (session.kind) {
+    case 'roleplay':
+      return session.frames.length > 0
+    case 'chain':
+    case 'storyboard':
+      return session.frames.some((f) => f.image)
+    default:
+      return unhandledKind(session.kind)
+  }
+}
 
 /** `faces`: a render's face pass, repainting faces from their reference sheets. */
 export type Phase = 'text' | 'queued' | 'image' | 'audio' | 'download' | 'faces'

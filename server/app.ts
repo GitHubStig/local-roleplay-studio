@@ -15,6 +15,7 @@ import {
   type Session,
   type SheetPicture,
   sheetsSettled,
+  unhandledKind,
 } from '../shared/session.ts'
 import type { SettingsStore } from './settings.ts'
 import type { TextModel } from './textModel.ts'
@@ -595,32 +596,36 @@ export function createHandler(
       )
       return
     }
-    if (session?.kind === 'roleplay') {
-      await runRoleplayJob(roleplayJobs, session, job, emit, signal)
-      // The Cues just written get their music, behind what's already queued.
-      if (job.kind === 'direct' || job.kind === 'score-roleplay') await queueMusic(id)
-      // A steered Cue has a track, which plays on until its new one is made.
-      if (job.kind === 'steer') await queueMusic(id, job.frameIndex)
-      // Its sheets are made from the Look just written.
-      if (job.kind === 'look') await queueSheets(id)
-      return
-    }
-    if (session?.kind === 'chain' || session?.kind === 'storyboard') {
-      const pictureDeps = {
-        ...frameDeps(session),
-        scene: deps.scene,
-        figure: deps.figure,
-        lito: deps.lito,
-        video: deps.video,
-        upscaler,
-        videoModel,
-        videoSize,
+    if (!session) throw new GoneError('This Session no longer exists')
+    switch (session.kind) {
+      case 'roleplay':
+        await runRoleplayJob(roleplayJobs, session, job, emit, signal)
+        // The Cues just written get their music, behind what's already queued.
+        if (job.kind === 'direct' || job.kind === 'score-roleplay') await queueMusic(id)
+        // A steered Cue has a track, which plays on until its new one is made.
+        if (job.kind === 'steer') await queueMusic(id, job.frameIndex)
+        // Its sheets are made from the Look just written.
+        if (job.kind === 'look') await queueSheets(id)
+        return
+      case 'chain':
+      case 'storyboard': {
+        const pictureDeps = {
+          ...frameDeps(session),
+          scene: deps.scene,
+          figure: deps.figure,
+          lito: deps.lito,
+          video: deps.video,
+          upscaler,
+          videoModel,
+          videoSize,
+        }
+        return session.kind === 'chain'
+          ? runChainJob(pictureDeps, session, job, emit, signal)
+          : runStoryboardJob(pictureDeps, session, job, emit, signal)
       }
-      return session.kind === 'chain'
-        ? runChainJob(pictureDeps, session, job, emit, signal)
-        : runStoryboardJob(pictureDeps, session, job, emit, signal)
+      default:
+        return unhandledKind(session)
     }
-    throw new GoneError('This Session no longer exists')
   }
 
   /** The Backend Settings send a Text Model to now; their preferred text Backend, if not told. */
@@ -765,12 +770,19 @@ export function createHandler(
               ? null
               : error('No Frame has a picture to score yet', 409))
         }
-        return (feature && (await featureOff(feature))) ??
-          (session.kind === 'roleplay'
-            ? checkRoleplayJob(session, kind, index, pending)
-            : session.kind === 'chain'
-            ? checkChainJob(session, kind, index, pending)
-            : checkStoryboardJob(session, kind, index, pending))
+        return (feature && (await featureOff(feature))) ?? checkOfItsKind()
+        function checkOfItsKind() {
+          switch (session.kind) {
+            case 'roleplay':
+              return checkRoleplayJob(session, kind, index, pending)
+            case 'chain':
+              return checkChainJob(session, kind, index, pending)
+            case 'storyboard':
+              return checkStoryboardJob(session, kind, index, pending)
+            default:
+              return unhandledKind(session)
+          }
+        }
       },
     }),
 

@@ -6,7 +6,7 @@
  * Frames and their text always stay.
  */
 import { join } from '@std/path'
-import { beforeFacesOf, PARTS, pictureImages, picturesVersions } from './sessionParts.ts'
+import { beforeFacesOf, PARTS, pictureImages, picturesVersions, withSound } from './sessionParts.ts'
 import { refuseOwnModel, removeFiles } from './pictures.ts'
 import { updateSession } from './update.ts'
 import { Refusal } from './refusal.ts'
@@ -75,7 +75,7 @@ export function keepOptions(
   const clips = versions.flatMap((v) => v.clips ?? [])
   const clipModels = Map.groupBy(clips, (c) => c.model)
   const threeD = (kind: ThreeDKind) => versions.map((v) => v[kind]).filter((x) => !!x)
-  const roleplay = session.kind === 'roleplay' ? session : null
+  const roleplay = withSound(session)
   const sound: Record<SoundKind, string[]> = {
     speech: roleplay?.frames.flatMap((f) => [f.speech?.file, f.thoughtSpeech?.file])
       .filter((f): f is string => !!f) ?? [],

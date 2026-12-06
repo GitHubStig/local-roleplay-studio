@@ -6,7 +6,8 @@
  * What's served from a Session's folder is what a part owns there.
  */
 import { join } from '@std/path'
-import type { Session, SheetPicture } from '../shared/session.ts'
+import { type Session, type SheetPicture, unhandledKind } from '../shared/session.ts'
+import type { RoleplaySession } from '../shared/roleplay.ts'
 import type { FacePass, Picture, PictureEdit, PictureVersion } from '../shared/pictures.ts'
 import type { LeftOut } from '../shared/keep.ts'
 import {
@@ -175,6 +176,19 @@ export const pictureImages = (p: Picture): string[] =>
     'mask' in v ? (v as PictureEdit).mask : undefined,
   ]).filter((f): f is string => !!f)
 
+/** The Session whose lines are spoken and whose music is made: a Roleplay; null for a kind without. */
+export function withSound(session: Session): RoleplaySession | null {
+  switch (session.kind) {
+    case 'roleplay':
+      return session
+    case 'chain':
+    case 'storyboard':
+      return null
+    default:
+      return unhandledKind(session)
+  }
+}
+
 /** A version's 3D, by kind. */
 const THREE_D_FIELDS = { scene: 'scene', figure: 'figure', lito: 'lito' } as const
 
@@ -275,15 +289,18 @@ export const PARTS: Record<SessionPart, PartDeclaration> = {
   sound: {
     owns: (path) => AUDIO_FILE.test(path) || MUSIC_FILE.test(path),
     // A line's `ref` names the voice it was spoken in, not a file of its own.
-    files: (session) =>
-      session.kind !== 'roleplay' ? [] : [
-        ...session.frames.flatMap((f) => [f.speech?.file, f.thoughtSpeech?.file]),
-        session.voice?.ref,
-        ...session.cues.map((c) => c.track?.file),
-      ].filter((f): f is string => !!f),
+    files: (session) => {
+      const voiced = withSound(session)
+      return !voiced ? [] : [
+        ...voiced.frames.flatMap((f) => [f.speech?.file, f.thoughtSpeech?.file]),
+        voiced.voice?.ref,
+        ...voiced.cues.map((c) => c.track?.file),
+      ].filter((f): f is string => !!f)
+    },
     leaveOut: (session, left) => {
-      if (session.kind !== 'roleplay' || left.sound.length === 0) return session
-      let s = session
+      const voiced = withSound(session)
+      if (!voiced || left.sound.length === 0) return session
+      let s = voiced
       if (left.sound.includes('speech')) {
         s = { ...s, frames: s.frames.map(({ speech: _, thoughtSpeech: __, ...f }) => f) }
       }
@@ -294,18 +311,20 @@ export const PARTS: Record<SessionPart, PartDeclaration> = {
       if (left.sound.includes('cues')) s = { ...s, cues: s.cues.map(({ track: _, ...c }) => c) }
       return s
     },
-    count: (session) =>
-      Promise.resolve(
-        session.kind === 'roleplay'
+    count: (session) => {
+      const voiced = withSound(session)
+      return Promise.resolve(
+        voiced
           ? {
-            speech: session.frames.reduce(
+            speech: voiced.frames.reduce(
               (n, f) => n + (f.speech ? 1 : 0) + (f.thoughtSpeech ? 1 : 0),
               0,
             ),
-            cues: session.cues.filter((c) => c.track).length,
+            cues: voiced.cues.filter((c) => c.track).length,
           }
           : {},
-      ),
+      )
+    },
   },
   calls: {
     owns: (path) => CALL_LOG.test(path),

@@ -9,7 +9,7 @@ import { crossedLimit } from '../limits.ts'
 import { loadPrompt } from '../promptFiles.ts'
 import { shownVersionOf } from '../pictures.ts'
 import { exchangeText } from '../roleplay/art.ts'
-import type { Session } from '../../shared/session.ts'
+import { type Session, unhandledKind } from '../../shared/session.ts'
 import type { TextModel } from '../textModel.ts'
 import { clipRefusal } from './makeClip.ts'
 import type { ClipPromptEvent } from '../../shared/events.ts'
@@ -29,10 +29,18 @@ export class ClipPromptError extends Error {}
  * said), a Chain's Action and Narration, a Storyboard's Beat.
  */
 export function frameStory(session: Session, index: number): string {
-  if (session.kind === 'roleplay') return exchangeText(session, index)
-  if (session.kind === 'storyboard') return session.frames[index].beat
-  const { action, narration } = session.frames[index]
-  return action ? `${action}\n${narration}` : narration
+  switch (session.kind) {
+    case 'roleplay':
+      return exchangeText(session, index)
+    case 'storyboard':
+      return session.frames[index].beat
+    case 'chain': {
+      const { action, narration } = session.frames[index]
+      return action ? `${action}\n${narration}` : narration
+    }
+    default:
+      return unhandledKind(session)
+  }
 }
 
 /** What Frame `index`'s picture shows: its Image Prompt. */

@@ -25,8 +25,7 @@ import type { Previews } from './previews.ts'
 import type { HeavyJob } from './machine.ts'
 import { RenderQueue } from './renderQueue.ts'
 import type { SessionStore } from './session.ts'
-import type { Session, StoryboardFrame } from '../shared/session.ts'
-import type { RoleplayImage } from '../shared/roleplay.ts'
+import { type Session, unhandledKind } from '../shared/session.ts'
 import { DEFAULT_SETTINGS, renderSettings } from './settings.ts'
 import type { Settings } from '../shared/settings.ts'
 import { GoneError } from './update.ts'
@@ -232,13 +231,21 @@ export interface FacesOf {
  * or a Frame not yet written.
  */
 export function facesOfFrame(session: Session, index: number): FacesOf | undefined {
-  if (session.kind === 'chain') return undefined
-  const frame = session.frames[index]
-  if (!frame?.image) return undefined
-  const shown = session.kind === 'roleplay'
-    ? (frame.image as RoleplayImage).shown
-    : (frame as StoryboardFrame).shown
-  return { shown, expression: frame.image.expression, worn: frame.image.clothing }
+  switch (session.kind) {
+    case 'chain':
+      return undefined
+    case 'roleplay': {
+      const image = session.frames[index]?.image
+      return image && { shown: image.shown, expression: image.expression, worn: image.clothing }
+    }
+    case 'storyboard': {
+      const frame = session.frames[index]
+      const image = frame?.image
+      return image && { shown: frame.shown, expression: image.expression, worn: image.clothing }
+    }
+    default:
+      return unhandledKind(session)
+  }
 }
 
 /** What the face pass is given of a picture just made and saved: a render, or an edit. */

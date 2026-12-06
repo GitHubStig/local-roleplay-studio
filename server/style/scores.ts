@@ -7,7 +7,7 @@
  */
 import { frameName } from '../frames.ts'
 import { join } from '@std/path'
-import type { Session } from '../../shared/session.ts'
+import { type Session, unhandledKind } from '../../shared/session.ts'
 import { pickedVersion } from '../pictures.ts'
 import { decodeVector, type Embeddings } from './embedder.ts'
 import { Refusal } from '../refusal.ts'
@@ -80,12 +80,20 @@ export function withEmbeddings(cache: StyleCache | null, add: Embeddings): Style
 export function captionOf(session: Session, index: number): string | undefined {
   const frame = session.frames[index]
   if (!frame) return undefined
-  const text = session.kind === 'chain'
-    ? session.frames[index].narration
-    : session.kind === 'storyboard'
-    ? session.frames[index].beat
-    : session.frames[index].reply.actions
-  return text?.trim() || undefined
+  return textOf(session, index)?.trim() || undefined
+}
+
+function textOf(session: Session, index: number): string | undefined {
+  switch (session.kind) {
+    case 'chain':
+      return session.frames[index].narration
+    case 'storyboard':
+      return session.frames[index].beat
+    case 'roleplay':
+      return session.frames[index].reply.actions
+    default:
+      return unhandledKind(session)
+  }
 }
 
 /** Every picture in the Session, by Frame and Image Model (each model's first, if it made two). */
