@@ -8,7 +8,8 @@ import type { Availabilities, Feature } from '../shared/features.ts'
 import type { FrameDeps } from './frames.ts'
 import type { ChainSession, Phase, Session, StoryboardSession } from '../shared/session.ts'
 import { Refusal } from './refusal.ts'
-import type { ImageBackendKind } from '../shared/images.ts'
+import type { ImageBackendKind, Upscaler } from '../shared/images.ts'
+import type { ClipSize } from '../shared/clips.ts'
 import type { SessionJobs } from './jobs.ts'
 import type { EditOrder } from '../shared/jobs.ts'
 import type { JobKind } from '../shared/jobKinds.ts'
@@ -17,6 +18,7 @@ import type { Previews } from './previews.ts'
 import type { RenderQueue } from './renderQueue.ts'
 import { briefScenario } from './scenario.ts'
 import type { Scenario } from '../shared/scenario.ts'
+import type { TextChoice } from './text/backend.ts'
 
 export interface AppContext {
   deps: AppDeps
@@ -68,6 +70,14 @@ export interface AppContext {
    * (`reconcileSheets`); call whenever its Look or its sheets change.
    */
   queueSheets(id: string): Promise<void>
+  /** A Session's Text Model (or another), with its Thinking unless given, and seeded from its seed. */
+  textChoice(session: Session, model?: string, thinking?: boolean): TextChoice
+  /** The upscaler chosen in Settings now. */
+  upscaler(): Promise<Upscaler>
+  /** The video model chosen in Settings now, read as each clip starts. */
+  videoModel(): Promise<string>
+  /** Its clip size chosen in Settings now; none for the model's own. */
+  videoSize(model: string): Promise<ClipSize | undefined>
 }
 
 export const isStringList = (value: unknown): value is string[] =>

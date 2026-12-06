@@ -29,23 +29,10 @@ import { embedStyles } from './style/job.ts'
 import { checkEdit, checkFaces, editFrame, faceFrame } from './pictureEdits.ts'
 import { findEditModel } from './images/editModels.ts'
 import type { VoiceEngine } from './voice/voice.ts'
-import { roleplayRoutes } from './roleplay/routes.ts'
-import { spokenText } from './roleplay/voice.ts'
 import { clipRoutes } from './video/routes.ts'
 import { type SessionsFolder, sessionsFolderRoutes } from './sessionsFolder.ts'
-import { checkRoleplayJob, type RoleplayJobContext, runRoleplayJob } from './roleplay/jobs.ts'
-import { cuesWaiting } from './roleplay/music/tracks.ts'
 import type { MusicGenerator } from './music/musicGenerator.ts'
-import {
-  asQueued,
-  imageChoiceOf,
-  isOpen,
-  type JobEmit,
-  jobRoutes,
-  type QueueStore,
-  SessionJobs,
-  textChoiceOf,
-} from './jobs.ts'
+import { asQueued, isOpen, type JobEmit, jobRoutes, type QueueStore, SessionJobs } from './jobs.ts'
 import type { EditOrder, Job, Queue } from '../shared/jobs.ts'
 import { JOB_FEATURE, SESSION_JOBS } from './jobKinds.ts'
 import type { JobKind } from '../shared/jobKinds.ts'
@@ -59,7 +46,7 @@ import type { ExportPage } from './export/comparison.ts'
 import { removeExportOrder, runExport } from './export/job.ts'
 import type { HeadFinder } from './heads/heads.ts'
 import { removeFiles } from './pictures.ts'
-import { sheetFiles } from './sessionParts.ts'
+import { sheetFiles, withSound } from './sessionParts.ts'
 import { makeSheet, reconcileSheets, sheetsToMake } from './sheets/sheets.ts'
 import {
   backendOf,
@@ -76,7 +63,8 @@ import { notingTraces } from './comfyui/traces.ts'
 import { clearTraces } from './comfyui/files.ts'
 import { type FrameDeps, frameName } from './frames.ts'
 
-import { type AppContext, scenarioFor } from './appContext.ts'
+import type { AppContext } from './appContext.ts'
+import { roleplayPart } from './roleplay/part.ts'
 import { settingsRoutes } from './settingsRoutes.ts'
 import { scenarioRoutes } from './scenario/routes.ts'
 import { sessionRoutes } from './sessionRoutes.ts'
@@ -359,21 +347,6 @@ export function createHandler(
     }
   }
 
-  const roleplayDeps = (session: Session) => ({
-    store: deps.sessions,
-    imageGenerator: deps.imageGenerator,
-    renderQueue,
-    previews,
-    settings: () => deps.settings.load(),
-    backendOf: heavyBackend,
-    ...(faces && { faces }),
-    roleplayModel: deps.roleplayModel(textChoice(session)),
-    voice: deps.voice,
-    scene: deps.scene,
-    figure: deps.figure,
-    lito: deps.lito,
-    video: deps.video,
-  })
   const given = (backend: unknown, what: string): Availability =>
     backend ? { available: true } : { available: false, reason: `No ${what} was set up` }
   const detected: Availabilities = deps.features ?? {
@@ -421,15 +394,6 @@ export function createHandler(
   const videoModel = async () => (await deps.settings.load()).videoModel
   /** Its clip size chosen in Settings now, read as each clip starts. */
   const videoSize = async (model: string) => (await deps.settings.load()).videoSizes?.[model]
-  const roleplayJobs: RoleplayJobContext = {
-    store: deps.sessions,
-    deps: roleplayDeps,
-    scenarioFor,
-    upscaler,
-    videoModel,
-    videoSize,
-    music: deps.music,
-  }
   /** Which Backend a job of `kind` would go to for `session` now, as an edit is told. */
   async function jobBackendOf(session: Session, kind: JobKind, edit?: EditOrder) {
     const now = await deps.settings.load()
@@ -443,17 +407,6 @@ export function createHandler(
       editBackend: edit?.backend,
       text,
     })
-  }
-
-  /** Queues the music of a Roleplay's Cues that have none yet, if a Backend can make it. */
-  async function queueMusic(id: string, also?: number) {
-    const session = await deps.sessions.load(id)
-    if (session?.kind !== 'roleplay' || !deps.music || !(await deps.settings.load()).music) return
-    const backend = await jobBackendOf(session, 'music')
-    if (!backend) return
-    for (const index of new Set([...cuesWaiting(session), ...(also === undefined ? [] : [also])])) {
-      jobs.enqueue(id, 'music', index, machineOf(backend))
-    }
   }
 
   /**
@@ -599,14 +552,7 @@ export function createHandler(
     if (!session) throw new GoneError('This Session no longer exists')
     switch (session.kind) {
       case 'roleplay':
-        await runRoleplayJob(roleplayJobs, session, job, emit, signal)
-        // The Cues just written get their music, behind what's already queued.
-        if (job.kind === 'direct' || job.kind === 'score-roleplay') await queueMusic(id)
-        // A steered Cue has a track, which plays on until its new one is made.
-        if (job.kind === 'steer') await queueMusic(id, job.frameIndex)
-        // Its sheets are made from the Look just written.
-        if (job.kind === 'look') await queueSheets(id)
-        return
+        return roleplay.runJob(session, job, emit, signal)
       case 'chain':
       case 'storyboard': {
         const pictureDeps = {
@@ -656,9 +602,16 @@ export function createHandler(
     heavyBackend,
     jobBackendOf,
     queueSheets,
+    textChoice,
+    upscaler,
+    videoModel,
+    videoSize,
   }
+  /** The Roleplay's routes and background work (`roleplay/part.ts`). */
+  const roleplay = roleplayPart(ctx)
 
   const routes: Route[] = [
+    ...roleplay.routes,
     ...(deps.sessionsFolder
       ? sessionsFolderRoutes({
         folder: deps.sessionsFolder,
@@ -677,47 +630,6 @@ export function createHandler(
       stream,
       // Thinking off, as for Suggest: the prompt is a draft for the player to edit.
       textModel: (session) => deps.textModel(textChoice(session, undefined, false)),
-    }),
-    ...roleplayRoutes({
-      locked,
-      stream,
-      scenarioFor,
-      deps: roleplayDeps,
-      // Thinking off, as for pictures: a suggestion is a draft, and it should come quickly.
-      suggestModel: (session) => deps.roleplayModel(textChoice(session, undefined, false)),
-      settings: () => deps.settings.load(),
-      queueSheets,
-      queuesAfterReply: async (session, after) => {
-        const machine = async (kind: JobKind) => machineOf(await jobBackendOf(session, kind))
-        const speak = after.speak && !(await featureOff('voices')) && await machine('speak')
-        const render = after.picture && after.render && !(await featureOff('images')) &&
-          await machine('render')
-        const picture = after.picture && await machine('picture')
-        // The music is directed first, while the Text Model is loaded for the picture too.
-        const direct = after.direct && (await deps.settings.load()).music &&
-          await machine('direct')
-        const text = textChoiceOf(session)
-        const queue = (kind: JobKind, index: number, machine: string) =>
-          jobs.enqueue(session.id, kind, index, machine, undefined, undefined, undefined, text)
-        return (frame) => {
-          if (direct) queue('direct', frame.index, direct)
-          if (speak && spokenText(frame, 'dialogue')) queue('speak', frame.index, speak)
-          if (picture) queue('picture', frame.index, picture)
-          if (render) {
-            jobs.enqueue(session.id, 'render', frame.index, render, imageChoiceOf(session))
-          }
-        }
-      },
-      queuesLook: async (session) => {
-        const machine = machineOf(await jobBackendOf(session, 'look'))
-        const text = textChoiceOf(session)
-        return () => {
-          jobs.cancelWhere(session.id, (job) => job.kind === 'look')
-          jobs.enqueue(session.id, 'look', 0, machine, undefined, undefined, undefined, text)
-        }
-      },
-      jobs,
-      store: deps.sessions,
     }),
     ...jobRoutes({
       jobs,
@@ -755,7 +667,7 @@ export function createHandler(
           if (!(await deps.settings.load()).music) {
             return error('Music is switched off in Settings', 409)
           }
-          if (session.kind !== 'roleplay') return error('Only a Roleplay has music yet', 409)
+          if (!withSound(session)) return error('Only a Roleplay has music yet', 409)
           if (!session.frames.length) return error('The scene has not begun yet', 409)
         }
         if (kind === 'music' && !await heavyBackend({ kind: 'music' })) {
@@ -774,7 +686,7 @@ export function createHandler(
         function checkOfItsKind() {
           switch (session.kind) {
             case 'roleplay':
-              return checkRoleplayJob(session, kind, index, pending)
+              return roleplay.checkJob(session, kind, index, pending)
             case 'chain':
               return checkChainJob(session, kind, index, pending)
             case 'storyboard':

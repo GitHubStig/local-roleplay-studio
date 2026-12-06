@@ -20,7 +20,7 @@ import {
 } from '../shared/session.ts'
 import { MAX_SEED, sessionSettingsOf, SIZE_PRESETS } from './settings.ts'
 import { roleplayExcerpt } from './roleplay/prompt.ts'
-import { restartRoleplay } from './roleplay/engine.ts'
+import { keptOnRestart, restartRoleplay } from './roleplay/engine.ts'
 import type { Job } from '../shared/jobs.ts'
 import { removeSession, updateSession } from './update.ts'
 import { homeImage } from './pictures.ts'
@@ -349,10 +349,7 @@ export function sessionRoutes(ctx: AppContext): Route[] {
             found ? 409 : 404,
           )
         }
-        // A Roleplay's voice, Look and sheets stay, as its Cast does.
-        const cancelled = (job: Job) =>
-          found.kind === 'storyboard' ||
-          (job.kind !== 'voice' && job.kind !== 'look' && job.kind !== 'sheet')
+        const cancelled = (job: Job) => found.kind === 'storyboard' || !keptOnRestart(job)
         jobs.cancelWhere(p.id!, cancelled)
         return jobs.betweenRenders(p.id!, () =>
           locked(p.id!, 'edit', async (session) => {

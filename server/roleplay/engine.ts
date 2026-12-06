@@ -1,4 +1,5 @@
 import { frameName, replacePicture, secondsSince, withRetry } from '../frames.ts'
+import type { Job } from '../../shared/jobs.ts'
 import type { RoleplayEvent } from '../../shared/events.ts'
 import type { ImageGenerator } from '../images/imageGenerator.ts'
 import type { RenderQueue } from '../renderQueue.ts'
@@ -432,6 +433,10 @@ export async function undoExchanges(
   await removeFiles(store.dir(session.id), undone.flatMap(exchangeFiles))
   return updated
 }
+
+/** A job a Restart leaves queued or running: the voice, the Look and the sheets stay, as the Cast does. */
+export const keptOnRestart = (job: Pick<Job, 'kind'>) =>
+  job.kind === 'voice' || job.kind === 'look' || job.kind === 'sheet'
 
 /**
  * Takes a Roleplay back to its Cast, to edit and begin again: every exchange goes, the opening too,
