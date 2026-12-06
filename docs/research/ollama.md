@@ -10,6 +10,7 @@ How Ollama, the Text Model's backend on both machines, pulls, builds, loads and 
 | 0.40.0 | Windows PC | 2026-10-07: the GGUF on the RTX 4070 |
 | 0.40.5 | both | 2026-10-16: the Mac-against-PC timing |
 | 0.40.12 | both | installed on 2026-10-28 |
+| 0.40.21 | Mac | 2026-12-06: a seed no longer repeats a reply (below) |
 
 ## Pulling and building models (2026-10-05, Ollama 0.35.1)
 
@@ -88,3 +89,7 @@ A raw timing of Ollama, outside the app, to choose which machine to test text-on
 | Reading a new prompt | **~2,600–2,950 tok/s** (1,500 cold) | 1,200–1,800 tok/s |
 
 The PC's load may have come from Windows' file cache, as the app had the model loaded just before. The two come out about even: the Mac's 26B loads three times as fast and writes faster, and the PC reads a new prompt about 1.5× as fast. In a running Roleplay most of the history comes from Ollama's cache, so writing speed counts most there. The Mac's 12B wasn't measured here: from the per-Action timings above, it would be slower than the PC's.
+
+## The same seed doesn't give the same reply (2026-12-06, the Mac, Ollama 0.40.21)
+
+`gemma-4-26b-heretic:nvfp4` (Ollama's MLX engine) answered two identical requests differently: the tavern replay (`tavern-arrival.yaml`, seed 7, pictures off) run twice a minute apart sent the Cast call byte for byte the same, with the same seed (925711799, from the call log), and got two different Casts, close in meaning but worded differently ("tired, piercing eyes" and "piercing, tired eyes", another goal, another place). Every later call differed from there, as each seed and request follows from what came before. So on this model a replay gives the same Messages, not the same Replies, and comparing Replies can't show that a change to the app left a Roleplay as it was; the tests, with their stand-in models, are what can. Not tried: whether a GGUF on the llama.cpp engine (the PC's 12B) repeats exactly, or whether the second run differed because the first had left the prompt in Ollama's cache. Replays were written (2026-10-29, Ollama 0.40.12) on the understanding that a seed repeats the Replies, so this may have come with a later Ollama; to run again on 0.40.22, due 2026-12-07, and if it still differs, on 0.40.12 (the owner, 2026-12-06).
