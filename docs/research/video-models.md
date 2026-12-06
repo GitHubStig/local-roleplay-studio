@@ -2,6 +2,21 @@
 
 Measurements behind clips ([ADR 0025](../adr/0025-clips-by-kind.md)); what's still to do is in [open-threads.md](../open-threads.md), "Clips". Newest first.
 
+## MiniMax H3 Idle Loops: verbs, a locked camera, and the seed (2026-12-06, Windows PC)
+
+Thirteen Idle Loops (eight, then five tries again) and a Play out at Large (5–6 s, ~4–5 min each) from Krea 2 stills of two people seen from behind, prompts written by hand, judged by twelve frames of each and key frames at full size:
+
+- **It moves what the prompt gives a verb.** "Rain falls steadily", with nothing for the people to do, moved only the water; a verb for each person and the weather ("rain pours in bright streaks … their hems flapping; he turns up his collar") moved them all.
+- **It invents camera moves.** Told "the camera stays still", two of eight pushed in (into foreground heather, down to joined hands) and back out by the end. "A locked-off tripod shot: the camera never moves, no zoom, no push-in, no cut, the framing exactly the same from first frame to last" held it in three of the four clips made with it; the fourth is the next point.
+- **The same seed repeats itself.** A clip is seeded with the Session's seed (`server/video/makeClip.ts`), so the joined-hands push-in came back nearly frame for frame under the reworded prompt; at 6 s instead of 5, a different length and so different starting noise, it was gone.
+- **People told to stay facing away did**, in all of them; a Play out told to turn them "only as far as profile" did just that.
+- **Against Wan 2.2 and LTX 2.5**, the same pictures and prompts, Idle Loops at Large, 5 s; motion measured as the mean difference between one frame and the next (ffmpeg's `tblend` and `signalstats`), and looked at frame by frame:
+  - **MiniMax H3** gives the people life (coat hems, hands into pockets, cloaks billowing), but eases in over ~0.6 s and goes nearly still for the last ~1–1.5 s (the tavern's last third), to land on the picture: a still patch of ~2 s at each seam when it loops.
+  - **Wan 2.2** (16 fps, ~250 s) moves evenly from first frame to last, so it loops without a still patch, but the people barely move (the Wolf's cloaks hang still where H3's billowed), and the tavern's whole picture brightened and dimmed again, its swell (below) seen at 5 s too.
+  - **LTX 2.5** (~117 s) twisted the Rain pair into lurching, bending figures, then froze for ~1.2 s and snapped back: not usable.
+
+  So H3 where the people should move, its lively middle used (a trailer's shot of under a second never reaches the freeze); a loop played on repeat crossfades H3's middle at the seam, rather than taking Wan's stiller people.
+
 ## MiniMax H3 sword swings: the trail comes from the picture (2026-12-05, Windows PC)
 
 For the showcase, a barbarian's sword drill as a Play out at Large (1152×768), from a Krea 2 pulp oil painting, four clips (~210–280 s each):
