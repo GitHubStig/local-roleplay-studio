@@ -6,8 +6,12 @@
  */
 import { closeUp, openApp, pause, record, typeLikeAPerson } from '../record.ts'
 
-/** What's typed: the owner's to change. */
-export const BRIEF = 'a smugglers tavern on a stormy night. i need a boat across before dawn'
+/**
+ * What's typed: the owner's to change. Naming the barkeep gave Expand two People in 3 runs of 3;
+ * without, one in a run of 3 (2026-12-07).
+ */
+export const BRIEF =
+  'a smugglers tavern on a stormy night. i need the barkeep to get me a boat across before dawn'
 
 export default async function brief(opts: { dark?: boolean }) {
   const app = await openApp('/', opts)

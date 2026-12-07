@@ -47,6 +47,7 @@ export async function openApp(
 ): Promise<Opened> {
   const browser = await chromium.launch()
   const context = await browser.newContext({
+    baseURL: BASE,
     viewport: { width: LAYOUT.width * ZOOM, height: LAYOUT.height * ZOOM },
     deviceScaleFactor: 1,
     colorScheme: opts.dark ? 'dark' : 'light',
@@ -87,14 +88,33 @@ export interface Mark {
   kind: 'key' | 'backspace' | 'click'
   /** The key typed, or what was clicked. */
   what?: string
+  /** Where a click landed, in the frame's pixels, for the edit to draw a pointer there. */
+  at?: [number, number]
 }
 
 /** The marks of the recording running now, at their wall-clock times. */
-let marking: { kind: Mark['kind']; what?: string; at: number }[] | undefined
+let marking: { kind: Mark['kind']; what?: string; where?: [number, number]; when: number }[] | undefined
 
 /** Notes a moment for a sound, in the recording running now (none: nothing). */
-export function mark(kind: Mark['kind'], what?: string): void {
-  marking?.push({ kind, what, at: Date.now() / 1000 })
+export function mark(kind: Mark['kind'], what?: string, where?: [number, number]): void {
+  marking?.push({ kind, what, where, when: Date.now() / 1000 })
+}
+
+/**
+ * Clicks `selector` as a person would, and marks it with where it landed on the frame: a headless
+ * browser draws no pointer, so the edit can draw one moving there.
+ */
+export async function clickAndMark(page: Page, selector: string, what = selector): Promise<void> {
+  const target = page.locator(selector).first()
+  const box = await target.boundingBox()
+  if (!box) throw new Error(`Nothing to click at ${selector}`)
+  const where: [number, number] = [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)]
+  await page.mouse.move(where[0], where[1], { steps: 8 })
+  await pause(page, 120)
+  await page.mouse.down()
+  mark('click', what, where)
+  await pause(page, 90)
+  await page.mouse.up()
 }
 
 /**
@@ -138,6 +158,8 @@ export async function record(
     const next = frames[i + 1]?.t ?? Math.max(ended, f.t + 1 / 60)
     list += `file '${file}'\nduration ${(next - f.t).toFixed(4)}\n`
   })
+  // ffmpeg's concat takes no duration from the last entry, so the last frame is listed again.
+  list += `file 'f${String(frames.length - 1).padStart(5, '0')}.jpg'\n`
   writeFileSync(join(dir, 'list.txt'), list)
   mkdirSync(CAPTURES, { recursive: true })
   const file = join(CAPTURES, `${name}.mp4`)
@@ -152,25 +174,34 @@ export async function record(
   const first = frames[0].t
   const timing = {
     seconds: Number((Math.max(ended, frames.at(-1)!.t) - first).toFixed(3)),
-    marks: marks.map((m): Mark => ({ t: Number((m.at - first).toFixed(3)), kind: m.kind, ...(m.what ? { what: m.what } : {}) })),
+    marks: marks.map((m): Mark => ({ t: Number((m.when - first).toFixed(3)), kind: m.kind, ...(m.what ? { what: m.what } : {}), ...(m.where ? { at: m.where } : {}) })),
   }
   writeFileSync(join(CAPTURES, `${name}.json`), JSON.stringify(timing, null, 1) + '\n')
   return { file, framesASecond: frames.length / Math.max(ended - started, 0.001) }
 }
 
 /**
- * Frames a close-up of `selector` in the recording itself: the page scaled up around it until it
- * spans `fill` of the frame's width, without laying it out again, so a close shot stays as sharp
- * as the rest (zooming the full frame in the edit would blur it). The page's transform, under the
- * CSS zoom that draws it at 2560×1440 (`openApp`): a CSS pixel of the body is ZOOM device pixels.
+ * Frames a close-up of `selector` in the recording itself: the page scaled up around it, without
+ * laying it out again, so a close shot stays as sharp as the rest (zooming the full frame in the
+ * edit would blur it). By `fill`, it spans that much of the frame's width, centred; by `scale`, a
+ * fixed enlargement, for a line as wide as the page that can only run off, with `left` putting its
+ * start that far across the frame rather than centring it. The page's transform, under the CSS
+ * zoom that draws it at 2560×1440 (`openApp`): a CSS pixel of the body is ZOOM device pixels.
  */
-export async function closeUp(page: Page, selector: string, fill = 0.7): Promise<void> {
+export async function closeUp(
+  page: Page,
+  selector: string,
+  how: number | { fill?: number; scale?: number; left?: number } = 0.7,
+): Promise<void> {
+  const { fill = 0.7, scale, left } = typeof how === 'number' ? { fill: how } : how
+  await wide(page)
   await page.locator(selector).first().evaluate(
-    (el, { fill, zoom }) => {
+    (el, { fill, scale, left, zoom }) => {
       const r = el.getBoundingClientRect()
-      const s = (innerWidth * fill) / r.width
+      const s = scale ?? (innerWidth * fill) / r.width
       const [cx, cy] = [r.x + r.width / 2, r.y + r.height / 2]
-      const tx = (innerWidth / 2 - s * cx) / zoom
+      const x = left === undefined ? innerWidth / 2 - s * cx : innerWidth * left - s * r.x
+      const tx = x / zoom
       const ty = (innerHeight / 2 - s * cy) / zoom
       // Past the page's edge, the colour behind the element rather than white: the first of it or
       // its ancestors that has one.
@@ -183,8 +214,16 @@ export async function closeUp(page: Page, selector: string, fill = 0.7): Promise
       document.body.style.transformOrigin = '0 0'
       document.body.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`
     },
-    { fill, zoom: ZOOM },
+    { fill, scale, left, zoom: ZOOM },
   )
+}
+
+/** Back to the whole page from a close-up (`closeUp`), as a page the app moves to keeps it. */
+export async function wide(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    document.body.style.transform = ''
+    document.documentElement.style.background = ''
+  })
 }
 
 /** Saves a still of the page as `<name>.png` in the captures, for a check or a screenshot. */
