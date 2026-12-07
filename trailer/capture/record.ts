@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type Browser, type CDPSession, chromium, type Page } from 'playwright-core'
+import { type Browser, type BrowserContext, type CDPSession, chromium, type Page } from 'playwright-core'
 import { HOME_SESSIONS } from './showcase.ts'
 
 /** Where captures go: gitignored, as they're large and made again from the app. */
@@ -43,13 +43,21 @@ export interface Opened {
  */
 export async function openApp(
   path: string,
-  opts: { dark?: boolean; store?: Record<string, string>; sessions?: string[] } = {},
+  opts: {
+    dark?: boolean
+    store?: Record<string, string>
+    sessions?: string[]
+    /** Device pixels a frame pixel: 2 for stills twice as sharp (the screencast ignores it). */
+    scale?: number
+    /** Requests answered in this browser (a faked Expand), set up before the page opens. */
+    routes?: (context: BrowserContext) => Promise<void>
+  } = {},
 ): Promise<Opened> {
   const browser = await chromium.launch()
   const context = await browser.newContext({
     baseURL: BASE,
     viewport: { width: LAYOUT.width * ZOOM, height: LAYOUT.height * ZOOM },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: opts.scale ?? 1,
     colorScheme: opts.dark ? 'dark' : 'light',
   })
   await context.addInitScript(
@@ -74,6 +82,7 @@ export async function openApp(
       await route.fulfill({ json: list })
     },
   )
+  await opts.routes?.(context)
   const page = await context.newPage()
   page.on('pageerror', (err) => console.error(`page error: ${err.message}`))
   await page.goto(BASE + path)
@@ -226,12 +235,39 @@ export async function wide(page: Page): Promise<void> {
   })
 }
 
-/** Saves a still of the page as `<name>.png` in the captures, for a check or a screenshot. */
-export async function still(page: Page, name: string): Promise<string> {
+/**
+ * Saves a still as `<name>.png` in the captures, for a check, a screenshot, or a page the edit's
+ * camera moves over: of the page, or of the element at `selector` alone.
+ */
+export async function still(page: Page, name: string, selector?: string): Promise<string> {
   mkdirSync(CAPTURES, { recursive: true })
   const file = join(CAPTURES, `${name}.png`)
-  await page.screenshot({ path: file })
+  if (selector) await page.locator(selector).first().screenshot({ path: file })
+  else await page.screenshot({ path: file })
   return file
+}
+
+/**
+ * Makes the window tall enough that each of `selectors`, a part that scrolls by itself, shows all
+ * of its content at once, for a still of the whole of it.
+ */
+export async function tallEnough(page: Page, selectors: string[]): Promise<void> {
+  const width = page.viewportSize()!.width
+  for (let i = 0; i < 4; i++) {
+    const short = await page.evaluate((sels) => {
+      let most = 0
+      for (const s of sels) {
+        const el = document.querySelector(s) as HTMLElement | null
+        if (el) most = Math.max(most, el.scrollHeight - el.clientHeight)
+      }
+      return most
+    }, selectors)
+    if (short <= 1) return
+    const height = page.viewportSize()!.height
+    // scrollHeight is in the zoomed page's pixels: a frame pixel is ZOOM of them.
+    await page.setViewportSize({ width, height: Math.ceil(height + short * ZOOM + 40) })
+    await pause(page, 300)
+  }
 }
 
 /** Waits `ms`, as a person's pause. */

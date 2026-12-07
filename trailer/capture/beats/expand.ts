@@ -11,20 +11,25 @@
  * browser's, gone when it closes.
  */
 import { BRIEF } from './brief.ts'
+import type { BrowserContext } from 'playwright-core'
 import { clickAndMark, closeUp, openApp, pause, record, wide } from '../record.ts'
 
 /** The Scenario the Expand lands on, and how long it seems to take. */
 const LANDS_ON = 'the-rain-soaked-tavern'
 const EXPANDING_MS = 6000
 
-export default async function expand(opts: { dark?: boolean; take?: number }) {
-  const app = await openApp('/', opts)
-  const { page } = app
-  await page.route('**/api/scenarios/expand', async (route) => {
-    const scenario = await (await page.request.get(`/api/scenarios/${LANDS_ON}`)).json()
-    await pause(page, EXPANDING_MS)
+/** Answers the Scenario page's Expand, in this browser, with the tavern after `ms`. */
+export async function landOnTheTavern(context: BrowserContext, ms = EXPANDING_MS): Promise<void> {
+  await context.route('**/api/scenarios/expand', async (route) => {
+    const scenario = await (await context.request.get(`/api/scenarios/${LANDS_ON}`)).json()
+    await new Promise((done) => setTimeout(done, ms))
     await route.fulfill({ json: { scenario, suggestions: [] } })
   })
+}
+
+export default async function expand(opts: { dark?: boolean; take?: number }) {
+  const app = await openApp('/', { ...opts, routes: (context) => landOnTheTavern(context) })
+  const { page } = app
   try {
     await page.locator('[data-brief]').fill(BRIEF)
     await closeUp(page, '[data-own-brief]', 0.75)
