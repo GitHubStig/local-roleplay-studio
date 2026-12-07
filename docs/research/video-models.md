@@ -2,6 +2,18 @@
 
 Measurements behind clips ([ADR 0025](../adr/0025-clips-by-kind.md)); what's still to do is in [open-threads.md](../open-threads.md), "Clips". Newest first.
 
+## MiniMax H3 montage clips: effect words, contact stills and turning away (2026-12-07, Windows PC)
+
+Seventeen clips for the showcase montage (twelve, then five tries again at 6 s), Play outs and two Idle Loops at Large (1152×768, ~215 s for 5 s, ~285 s for 6 s), from Krea 2 stills in eight Styles, prompts written by hand with a verb for each thing that should move and the locked-off tripod sentence, judged by twelve frames of each and key frames at full size:
+
+- **A strong effect word is drawn as a big effect.** "Explosive" put a spark burst on a punch, like a game's hit effect; "steam bursts up in thick, rolling clouds" filled an anime frame with cartoon puffs for 3 s. "Thin wisps of steam" gave steam that stayed out of the way. So ask for the size of an effect as well as the effect, and leave "explosive" out even as a word for speed ("fast, snappy" kept the speed).
+- **A still with the blow already landed can't throw it.** Martha's fist was touching the wolf's snout in the still, so told to punch, H3 had nothing to swing: once a burst stood in for the impact, once the wolf only tipped his head back. As for the sword drill, a move needs its wind-up in the still.
+- **People turn toward what they're told to look at, whatever's said about how far.** A flare behind two astronauts turned them round to face it, their helmets going empty as they turned, even when told "only as far as profile" (which held where nothing called them round, 2026-12-06). The first ~3 s, before the turn, was usable.
+- **An upright creature told to lunge became a quadruped**: the werewolf melted into a long four-legged wolf as it lunged; "standing upright on two legs, leans in … snarls" kept it upright.
+- **Writing in the picture moves**: a camcorder's garbled date stamp changed to new garbled digits every frame; erased by a masked edit first, it was gone.
+- **The locked camera held in most**, with gentle push-ins in three; the camcorder Style was the exception, a cut on the first try and a hard zoom onto the alien on the second, which suits found footage.
+- **Faces held** in every clip that kept them in view, a real person's likeness included, and the Styles (oil, ink, anime, pulp, film) didn't drift; a steel pot went see-through for about a second as it was lifted.
+
 ## MiniMax H3 Idle Loops: verbs, a locked camera, and the seed (2026-12-06, Windows PC)
 
 Thirteen Idle Loops (eight, then five tries again) and a Play out at Large (5–6 s, ~4–5 min each) from Krea 2 stills of two people seen from behind, prompts written by hand, judged by twelve frames of each and key frames at full size:
