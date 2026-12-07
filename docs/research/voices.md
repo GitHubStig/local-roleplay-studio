@@ -152,6 +152,19 @@ Checked on both machines (2026-11-24):
 
 Not known: how often a line runs on in play. Every retry is in the Session's call log (`ranOn` on the try that ran on). Check the cap again when Higgs or its sampling changes: run the bench and see that no good line comes near it.
 
+## Whispers held low on the Mac too (2026-12-07, Mac)
+
+In play (the showcase's tavern Session, Kael's voice designed at 93 Hz), one of four whispered thoughts came out a woman's voice, at 211 Hz, the owner hearing it as Elara's; its first take had run on, and the retry at a new seed was the one that drifted. Bench: that thought and one of Elara's, whispered through the app's own client (`voiceService`, `higgsText`, `maxFrames`) over seeds 1–8, plain and with `<|prosody:pitch_low|>` after the whisper, median pitch by autocorrelation over the voiced frames:
+
+| | finished | pitch |
+|---|---|---|
+| Kael, whisper | 5 of 8 (3 ran on) | 150–235 Hz, all a woman's register |
+| Kael, whisper + `pitch_low` | 6 of 8 (2 ran on) | 78–81 Hz |
+| Elara (clip 250 Hz), whisper | 8 of 8 | 222–235 Hz |
+| Elara, whisper + `pitch_low` | 8 of 8 | 198–232 Hz |
+
+So the Mac now whispers with `pitch_low` as the PC has since October (`WHISPER` in `server/voice/higgs.ts`, one tag for both). Round 7's twelve thoughts had held on the Mac without it; mlx-audio and Higgs have been upgraded since. Not heard yet by ear, only measured. Also seen: this thought ran on in 5 of 16 takes, more than the cap bench's lines did; the retry at a new seed covers it.
+
 ## Audio format (2026-10-02)
 
 Spoken lines and thoughts are saved as **MP3 at 96 kbps** (24 kHz mono, what Higgs speaks); the

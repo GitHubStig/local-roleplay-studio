@@ -10,7 +10,7 @@ import {
 } from '../../comfyui/client.ts'
 import type { ComfyFile } from '../../../shared/comfyui.ts'
 import type { SpeakRequest, VoiceEngine } from '../voice.ts'
-import { exactSecondsOf, higgsText, WHISPER } from '../higgs.ts'
+import { exactSecondsOf, higgsText } from '../higgs.ts'
 
 /**
  * Voices from a ComfyUI server with TTS Audio Suite's custom nodes (installed through ComfyUI's
@@ -98,18 +98,11 @@ const voiceWorkflow = (id: 'design' | 'speak') =>
 const nodeSeed = (seed: number) => (Math.abs(Math.trunc(seed)) % 0xffffffff) + 1
 
 /**
- * A whisper, held low: through TTS Audio Suite (PyTorch), the whispering style alone took a man's
- * voice up to a woman's pitch on every seed (198–213 Hz against 81–102 plain, 2026-10-08), unlike
- * mlx-audio's Higgs on the Mac; with `pitch_low` it stayed his (72–73 Hz).
- */
-const WHISPER_LOW = `${WHISPER}<|prosody:pitch_low|>`
-
-/**
- * The line with Higgs's tags (`higgs.ts`), its whisper held low, and without square brackets:
+ * The line with Higgs's tags (`higgs.ts`), without square brackets:
  * TTS Audio Suite reads `[Name]` as a change of speaker.
  */
 export const comfyuiText = (req: Pick<SpeakRequest, 'text' | 'pace' | 'sound' | 'whisper'>) =>
-  higgsText({ ...req, text: req.text.replace(/[[\]]/g, '') }, WHISPER_LOW)
+  higgsText({ ...req, text: req.text.replace(/[[\]]/g, '') })
 
 /** How far short of its cap's length a clip may be and still have run on: the node trims its ends. */
 const RAN_ON_LEEWAY = 0.5

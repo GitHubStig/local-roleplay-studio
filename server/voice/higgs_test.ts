@@ -14,7 +14,7 @@ Deno.test("Higgs's tags: a sound, then a whisper, then the pace", () => {
   assertEquals(higgsText({ text: 'Heavy.', sound: 'laughter' }), '<|sfx:laughter|>Heh Heavy.')
   assertEquals(
     higgsText({ text: 'Stay away from her.', whisper: true, pace: 'slow', sound: 'none' }),
-    '<|style:whispering|><|prosody:speed_slow|>Stay away from her.',
+    '<|style:whispering|><|prosody:pitch_low|><|prosody:speed_slow|>Stay away from her.',
   )
 })
 

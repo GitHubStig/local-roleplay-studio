@@ -115,7 +115,7 @@ On the Mac, through mlx-audio (the voice service, `python/voice/serve.py`); on t
 
 - **Qwen3-TTS VoiceDesign (1.7B) designs each Character's voice once**, from the Text Model's description of it in sound terms. The description asks for a natural adult voice: an adult age, a register, and none of the words that make a voice young or extreme ("high-pitched", "melodic").
 - **Higgs TTS 3 (4B) clones that voice for every line**: untagged, at steadier sampling (temperature 0.5, top-k 30), it held the voice 24 times in 24, against 6 with emotion tags. Licensed for research only, non-commercial.
-- **Lines are directed with a pace and a sound only** (a sigh, a laugh), by the Text Model at temperature 0.3, "normal" by default. Thoughts are whispered, with a pace and never a sound; on the PC the whisper also takes a low pitch tag, or the voice rises.
+- **Lines are directed with a pace and a sound only** (a sigh, a laugh), by the Text Model at temperature 0.3, "normal" by default. Thoughts are whispered, with a pace and never a sound; the whisper also takes a low pitch tag on both machines, or a man's voice rises to a woman's ([voices.md](research/voices.md#whispers-held-low-on-the-mac-too-2026-12-07-mac)).
 - **About 0.8 s per second of speech on the Mac**; ~3.7 s on the PC, where ComfyUI unloads after every job, so a line takes ~31–37 s from cold.
 - Lines are saved as **MP3 at 96 kbps**; the reference clip stays WAV.
 

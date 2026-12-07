@@ -13,10 +13,14 @@ const PACES = { slow: '<|prosody:speed_slow|>', fast: '<|prosody:speed_fast|>' }
 const PAUSE = '<|prosody:pause|>'
 
 /**
- * A Character's thought: hushed and breathy, still in their voice. Tested on twelve thoughts
- * through mlx-audio, it stayed in each Character's pitch range, unlike the emotion tags.
+ * A Character's thought: hushed and breathy, still in their voice, held low. The whispering style
+ * alone took a man's voice up to a woman's pitch: on the PC's TTS Audio Suite on every seed
+ * (198–213 Hz against 81–102 plain, 2026-10-08), and on the Mac's mlx-audio on 5 of the 5 seeds of 8
+ * that finished one of Kael's thoughts (150–235 Hz against his 93, 2026-12-07), though twelve
+ * thoughts had held there in October. With `pitch_low` it stayed his (72–73 Hz on the PC, 78–81 on
+ * the Mac), and a woman's stayed hers (198–232 Hz against 250; docs/research/voices.md).
  */
-export const WHISPER = '<|style:whispering|>'
+export const WHISPER = '<|style:whispering|><|prosody:pitch_low|>'
 
 /**
  * The line with its tags: a sound before it, then a whisper, then its pace. A slow line also
@@ -26,7 +30,6 @@ export const WHISPER = '<|style:whispering|>'
  */
 export function higgsText(
   req: Pick<SpeakRequest, 'text' | 'pace' | 'sound' | 'whisper'>,
-  whisper = WHISPER,
 ): string {
   let text = req.text
   if (req.pace === 'slow') {
@@ -38,7 +41,7 @@ export function higgsText(
   const sound = req.sound && req.sound !== 'none' ? req.sound : undefined
   const before = sound ? `<|sfx:${sound}|>${SOUNDS[sound]} ` : ''
   const pace = req.pace === 'slow' || req.pace === 'fast' ? PACES[req.pace] : ''
-  return before + (req.whisper ? whisper : '') + pace + text
+  return before + (req.whisper ? WHISPER : '') + pace + text
 }
 
 /** Higgs's audio frames a second, and the frames its codebooks' delay adds to every line. */
