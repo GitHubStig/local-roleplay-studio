@@ -4,6 +4,9 @@
     "./web"
   ],
   "nodeModulesDir": "auto",
+  "exclude": [
+    "trailer/"
+  ],
   "tasks": {
     "dev:server": "cd server && deno task dev",
     "dev:web": "cd web && deno task dev",

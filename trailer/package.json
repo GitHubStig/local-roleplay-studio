@@ -1,0 +1,14 @@
+{
+  "name": "local-roleplay-studio-trailer",
+  "private": true,
+  "type": "module",
+  "description": "The trailer: capture scripts that record the running app, and later the Remotion project that composes them (docs/showcase-plans.md)",
+  "scripts": {
+    "capture": "node capture/run.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.9.0"
+  }
+}
