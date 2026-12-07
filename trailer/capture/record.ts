@@ -62,9 +62,28 @@ export async function openApp(
   return { browser, page, close: () => browser.close() }
 }
 
+/** A moment the edit puts a sound on: a key, a backspace, a click. */
+export interface Mark {
+  /** Seconds from the video's first frame. */
+  t: number
+  kind: 'key' | 'backspace' | 'click'
+  /** The key typed, or what was clicked. */
+  what?: string
+}
+
+/** The marks of the recording running now, at their wall-clock times. */
+let marking: { kind: Mark['kind']; what?: string; at: number }[] | undefined
+
+/** Notes a moment for a sound, in the recording running now (none: nothing). */
+export function mark(kind: Mark['kind'], what?: string): void {
+  marking?.push({ kind, what, at: Date.now() / 1000 })
+}
+
 /**
- * Records `page` while `act` runs, and writes `<name>.mp4` to the captures. Returns its path and
- * how many frames Chromium sent, a second.
+ * Records `page` while `act` runs, and writes `<name>.mp4` to the captures, with `<name>.json`
+ * beside it: its length and the marks made while it ran (`mark`), each key, backspace and click,
+ * for the edit to put a sound on at any speed. Returns the video's path and how many frames
+ * Chromium sent, a second.
  */
 export async function record(
   page: Page,
@@ -80,7 +99,13 @@ export async function record(
   const size = { maxWidth: LAYOUT.width * ZOOM, maxHeight: LAYOUT.height * ZOOM }
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1, ...size })
   const started = Date.now() / 1000
-  await act()
+  const marks: NonNullable<typeof marking> = []
+  marking = marks
+  try {
+    await act()
+  } finally {
+    marking = undefined
+  }
   const ended = Date.now() / 1000
   await cdp.send('Page.stopScreencast')
   await cdp.detach()
@@ -104,6 +129,14 @@ export async function record(
   ], { stdio: 'inherit' })
   rmSync(dir, { recursive: true, force: true })
   if (ff.status !== 0) throw new Error(`${name}: ffmpeg failed`)
+  // The screencast's times and Date.now() are both the wall clock, so a mark's time in the video
+  // is its time less the first frame's.
+  const first = frames[0].t
+  const timing = {
+    seconds: Number((Math.max(ended, frames.at(-1)!.t) - first).toFixed(3)),
+    marks: marks.map((m): Mark => ({ t: Number((m.at - first).toFixed(3)), kind: m.kind, ...(m.what ? { what: m.what } : {}) })),
+  }
+  writeFileSync(join(CAPTURES, `${name}.json`), JSON.stringify(timing, null, 1) + '\n')
   return { file, framesASecond: frames.length / Math.max(ended - started, 0.001) }
 }
 
@@ -164,17 +197,20 @@ export async function typeLikeAPerson(
     if (slip) {
       for (const k of slip) {
         await page.keyboard.type(k)
+        mark('key', k)
         await pause(page, gap(mean * 0.8))
       }
       await pause(page, gap(450, 0.3))
       for (const _ of slip) {
         await page.keyboard.press('Backspace')
+        mark('backspace')
         await pause(page, gap(110, 0.25))
       }
       await pause(page, gap(200, 0.3))
     }
     const c = text[i]
     await page.keyboard.type(c)
+    mark('key', c)
     const next = text[i + 1] ?? ''
     let wait = gap(mean)
     if (QUICK_PAIRS.has((c + next).toLowerCase())) wait *= 0.55
