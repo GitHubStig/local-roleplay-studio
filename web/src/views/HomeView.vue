@@ -32,13 +32,13 @@ const sessionsWidth = computed(() => {
   if (columns < 1) return undefined
   return `${columns * CARD_REM + (columns - 1) * GAP_REM}rem`
 })
-/** What's typed in the search over Your Sessions: a part of a title, or a kind. */
+/** What's typed in the search over Your Sessions: a part of a title, a kind, or its folder's name (its id). */
 const search = ref('')
 const shownSessions = computed(() => {
   const words = search.value.trim().toLowerCase()
   if (!words) return sessions.value ?? []
   return (sessions.value ?? []).filter((s) =>
-    `${s.title} ${KIND_LABELS[s.kind]}`.toLowerCase().includes(words)
+    `${s.title} ${KIND_LABELS[s.kind]} ${s.id}`.toLowerCase().includes(words)
   )
 })
 /** Why the last Session failed to start: its Opening Frame errored. */

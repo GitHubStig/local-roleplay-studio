@@ -120,10 +120,10 @@ describe('HomeView', () => {
     expect(html.indexOf('data-brief')).toBeLessThan(html.indexOf('Your Sessions'))
   })
 
-  it('finds a Session by a part of its title, or its kind', async () => {
+  it('finds a Session by a part of its title, its kind, or its folder', async () => {
     vi.mocked(api.listSessions).mockResolvedValue([
       { ...summary('a'), title: 'The Tavern', kind: 'roleplay' },
-      { ...summary('b'), title: 'A ship', kind: 'chain' },
+      { ...summary('20261205-052317-8cc4'), title: 'A ship', kind: 'chain' },
     ])
     const { wrapper } = await mountIt()
     const titles = () => wrapper.findAll('[data-session]').map((s) => s.find('a').text())
@@ -132,6 +132,8 @@ describe('HomeView', () => {
     expect(titles()[0]).toContain('The Tavern')
     await wrapper.find('[data-session-search]').setValue('chain')
     expect(titles()[0]).toContain('A ship')
+    await wrapper.find('[data-session-search]').setValue('8cc4')
+    expect(titles()).toEqual([expect.stringContaining('A ship')])
     await wrapper.find('[data-session-search]').setValue('nothing')
     expect(wrapper.find('[data-no-match]').exists()).toBe(true)
   })
