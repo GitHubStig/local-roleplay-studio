@@ -16,6 +16,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type Browser, type CDPSession, chromium, type Page } from 'playwright-core'
+import { HOME_SESSIONS } from './showcase.ts'
 
 /** Where captures go: gitignored, as they're large and made again from the app. */
 export const CAPTURES = new URL('../assets/captures/', import.meta.url).pathname
@@ -34,10 +35,15 @@ export interface Opened {
   close(): Promise<void>
 }
 
-/** Opens the app at `path`, in light or dark, with values put in its localStorage first. */
+/**
+ * Opens the app at `path`, in light or dark, with values put in its localStorage first. Home's
+ * list of Sessions is `sessions` (the showcase's, unless told otherwise), taken from the server's
+ * own list in that order, so a capture shows them whatever else the machine has; only this browser
+ * sees it.
+ */
 export async function openApp(
   path: string,
-  opts: { dark?: boolean; store?: Record<string, string> } = {},
+  opts: { dark?: boolean; store?: Record<string, string>; sessions?: string[] } = {},
 ): Promise<Opened> {
   const browser = await chromium.launch()
   const context = await browser.newContext({
@@ -54,6 +60,18 @@ export async function openApp(
       for (const [k, v] of Object.entries(store)) localStorage.setItem(k, v)
     },
     { zoom: ZOOM, store: opts.store ?? {} },
+  )
+  const shown = opts.sessions ?? HOME_SESSIONS
+  await context.route(
+    (url) => url.pathname === '/api/sessions',
+    async (route) => {
+      if (route.request().method() !== 'GET') return route.fallback()
+      const all: { id: string }[] = await (await route.fetch()).json()
+      const list = shown.map((id) => all.find((s) => s.id === id)).filter((s) => s !== undefined)
+      const missing = shown.filter((id) => !all.some((s) => s.id === id))
+      if (missing.length) console.error(`Not on this machine, left off Home: ${missing.join(', ')}`)
+      await route.fulfill({ json: list })
+    },
   )
   const page = await context.newPage()
   page.on('pageerror', (err) => console.error(`page error: ${err.message}`))
@@ -167,6 +185,14 @@ export async function closeUp(page: Page, selector: string, fill = 0.7): Promise
     },
     { fill, zoom: ZOOM },
   )
+}
+
+/** Saves a still of the page as `<name>.png` in the captures, for a check or a screenshot. */
+export async function still(page: Page, name: string): Promise<string> {
+  mkdirSync(CAPTURES, { recursive: true })
+  const file = join(CAPTURES, `${name}.png`)
+  await page.screenshot({ path: file })
+  return file
 }
 
 /** Waits `ms`, as a person's pause. */
