@@ -2,14 +2,13 @@
  * Records the running app for the trailer: opens it in a headless Chromium, and turns what a beat
  * does into an MP4 in `trailer/assets/captures/`.
  *
- * At 2560×1440, laid out as on a 1280×720 window at a Retina screen's scale 2: a window of
- * 2560×1440 with the page zoomed 2× by CSS. Chromium's screencast sends frames in CSS pixels
- * whatever the device scale, so a scale of 2 gave 1280×720 frames; the zoom gives the full size,
- * laid out and drawn as a Retina screenshot is (compared, 2026-12-07). Playwright's own video is
- * 2560×1440 but VP8 at under 2 Mbps, too soft to fill a screen.
- *
- * The screencast sends a frame each time the page paints, so a frame is held until the next one
- * comes, and ffmpeg (needed on the PATH) writes them at a steady 60 fps.
+ * At 2560×1440: a 1280×720 window at a Retina screen's scale 2, laid out and drawn as a Mac shows
+ * it, recorded by taking screenshots one after another (about 20 a second at this size), each held
+ * until the next, written at a steady 60 fps by ffmpeg (needed on the PATH). Tried first, and
+ * dropped (2026-12-07): Playwright's own video, 2560×1440 but VP8 at under 2 Mbps, too soft; and
+ * Chromium's screencast, which sends CSS pixels whatever the scale, so a window of 2560×1440 with
+ * the page zoomed 2× by CSS, up to 60 frames a second, but the zoom doubled the app's full-height
+ * layout (100dvh), and the Roleplay page scrolled out of the window.
  */
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -24,9 +23,9 @@ export const CAPTURES = new URL('../assets/captures/', import.meta.url).pathname
 /** The app, as `deno task dev` serves it. */
 const BASE = `http://127.0.0.1:${process.env.WEB_PORT ?? 5180}`
 
-/** The window's size in CSS pixels, and the zoom that draws it at 2560×1440. */
+/** The window's size in CSS pixels, and the device scale that draws it at 2560×1440. */
 const LAYOUT = { width: 1280, height: 720 }
-const ZOOM = 2
+export const SCALE = 2
 
 export interface Opened {
   browser: Browser
@@ -47,7 +46,7 @@ export async function openApp(
     dark?: boolean
     store?: Record<string, string>
     sessions?: string[]
-    /** Device pixels a frame pixel: 2 for stills twice as sharp (the screencast ignores it). */
+    /** Device pixels a CSS pixel: SCALE (2) unless a still wants more (4: 5120 wide). */
     scale?: number
     /** Requests answered in this browser (a faked Expand), set up before the page opens. */
     routes?: (context: BrowserContext) => Promise<void>
@@ -56,20 +55,13 @@ export async function openApp(
   const browser = await chromium.launch()
   const context = await browser.newContext({
     baseURL: BASE,
-    viewport: { width: LAYOUT.width * ZOOM, height: LAYOUT.height * ZOOM },
-    deviceScaleFactor: opts.scale ?? 1,
+    viewport: LAYOUT,
+    deviceScaleFactor: opts.scale ?? SCALE,
     colorScheme: opts.dark ? 'dark' : 'light',
   })
-  await context.addInitScript(
-    ({ zoom, store }) => {
-      // The root element doesn't exist yet when this runs: zoom it as soon as the page has one.
-      document.addEventListener('DOMContentLoaded', () => {
-        document.documentElement.style.zoom = String(zoom)
-      })
-      for (const [k, v] of Object.entries(store)) localStorage.setItem(k, v)
-    },
-    { zoom: ZOOM, store: opts.store ?? {} },
-  )
+  await context.addInitScript((store) => {
+    for (const [k, v] of Object.entries(store)) localStorage.setItem(k, v)
+  }, opts.store ?? {})
   const shown = opts.sessions ?? HOME_SESSIONS
   await context.route(
     (url) => url.pathname === '/api/sessions',
@@ -115,22 +107,21 @@ export function mark(kind: Mark['kind'], what?: string, where?: [number, number]
  */
 export async function clickAndMark(page: Page, selector: string, what = selector): Promise<void> {
   const target = page.locator(selector).first()
+  // Playwright's own hover and click, which wait for it to be there and clickable: a press at
+  // worked-out coordinates missed Begin on the Roleplay page (2026-12-07).
+  await target.hover()
+  await pause(page, 150)
   const box = await target.boundingBox()
   if (!box) throw new Error(`Nothing to click at ${selector}`)
-  const where: [number, number] = [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)]
-  await page.mouse.move(where[0], where[1], { steps: 8 })
-  await pause(page, 120)
-  await page.mouse.down()
-  mark('click', what, where)
-  await pause(page, 90)
-  await page.mouse.up()
+  mark('click', what, [Math.round((box.x + box.width / 2) * SCALE), Math.round((box.y + box.height / 2) * SCALE)])
+  await target.click()
 }
 
 /**
  * Records `page` while `act` runs, and writes `<name>.mp4` to the captures, with `<name>.json`
  * beside it: its length and the marks made while it ran (`mark`), each key, backspace and click,
- * for the edit to put a sound on at any speed. Returns the video's path and how many frames
- * Chromium sent, a second.
+ * for the edit to put a sound on at any speed. Returns the video's path and how many frames it
+ * took, a second.
  */
 export async function record(
   page: Page,
@@ -138,37 +129,49 @@ export async function record(
   act: () => Promise<void>,
 ): Promise<{ file: string; framesASecond: number }> {
   const cdp: CDPSession = await page.context().newCDPSession(page)
-  const frames: { t: number; data: string }[] = []
-  cdp.on('Page.screencastFrame', (f) => {
-    frames.push({ t: f.metadata.timestamp ?? Date.now() / 1000, data: f.data })
-    void cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {})
-  })
-  const size = { maxWidth: LAYOUT.width * ZOOM, maxHeight: LAYOUT.height * ZOOM }
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1, ...size })
+  // Each frame written as it's taken, keeping only its time: held in memory, a few minutes at
+  // 2560×1440 ran Node out of memory (2026-12-07).
+  const dir = mkdtempSync(join(tmpdir(), `capture-${name}-`))
+  const frames: number[] = []
+  const clip = { x: 0, y: 0, ...LAYOUT, scale: SCALE }
+  let acting = true
+  const taking = (async () => {
+    while (acting) {
+      const shot = await cdp
+        .send('Page.captureScreenshot', { format: 'jpeg', quality: 92, optimizeForSpeed: true, clip })
+        .catch(() => undefined)
+      if (!shot) continue
+      writeFileSync(join(dir, frameFile(frames.length)), Buffer.from(shot.data, 'base64'))
+      frames.push(Date.now() / 1000)
+    }
+  })()
   const started = Date.now() / 1000
   const marks: NonNullable<typeof marking> = []
   marking = marks
   try {
     await act()
+  } catch (err) {
+    acting = false
+    await taking
+    rmSync(dir, { recursive: true, force: true })
+    throw err
   } finally {
     marking = undefined
   }
+  acting = false
+  await taking
   const ended = Date.now() / 1000
-  await cdp.send('Page.stopScreencast')
   await cdp.detach()
   if (frames.length === 0) throw new Error(`${name}: no frames came`)
 
   // Each frame held until the next; the last until the act ended.
-  const dir = mkdtempSync(join(tmpdir(), `capture-${name}-`))
   let list = ''
-  frames.forEach((f, i) => {
-    const file = `f${String(i).padStart(5, '0')}.jpg`
-    writeFileSync(join(dir, file), Buffer.from(f.data, 'base64'))
-    const next = frames[i + 1]?.t ?? Math.max(ended, f.t + 1 / 60)
-    list += `file '${file}'\nduration ${(next - f.t).toFixed(4)}\n`
+  frames.forEach((t, i) => {
+    const next = frames[i + 1] ?? Math.max(ended, t + 1 / 60)
+    list += `file '${frameFile(i)}'\nduration ${(next - t).toFixed(4)}\n`
   })
   // ffmpeg's concat takes no duration from the last entry, so the last frame is listed again.
-  list += `file 'f${String(frames.length - 1).padStart(5, '0')}.jpg'\n`
+  list += `file '${frameFile(frames.length - 1)}'\n`
   writeFileSync(join(dir, 'list.txt'), list)
   mkdirSync(CAPTURES, { recursive: true })
   const file = join(CAPTURES, `${name}.mp4`)
@@ -178,11 +181,11 @@ export async function record(
   ], { stdio: 'inherit' })
   rmSync(dir, { recursive: true, force: true })
   if (ff.status !== 0) throw new Error(`${name}: ffmpeg failed`)
-  // The screencast's times and Date.now() are both the wall clock, so a mark's time in the video
-  // is its time less the first frame's.
-  const first = frames[0].t
+  // A frame's time and a mark's are both the wall clock, so a mark's time in the video is its time
+  // less the first frame's.
+  const first = frames[0]
   const timing = {
-    seconds: Number((Math.max(ended, frames.at(-1)!.t) - first).toFixed(3)),
+    seconds: Number((Math.max(ended, frames.at(-1)!) - first).toFixed(3)),
     marks: marks.map((m): Mark => ({ t: Number((m.when - first).toFixed(3)), kind: m.kind, ...(m.what ? { what: m.what } : {}), ...(m.where ? { at: m.where } : {}) })),
   }
   writeFileSync(join(CAPTURES, `${name}.json`), JSON.stringify(timing, null, 1) + '\n')
@@ -194,8 +197,8 @@ export async function record(
  * laying it out again, so a close shot stays as sharp as the rest (zooming the full frame in the
  * edit would blur it). By `fill`, it spans that much of the frame's width, centred; by `scale`, a
  * fixed enlargement, for a line as wide as the page that can only run off, with `left` putting its
- * start that far across the frame rather than centring it. The page's transform, under the CSS
- * zoom that draws it at 2560×1440 (`openApp`): a CSS pixel of the body is ZOOM device pixels.
+ * start that far across the frame rather than centring it. In the page's own pixels, as the
+ * device scale draws them (`openApp`).
  */
 export async function closeUp(
   page: Page,
@@ -205,17 +208,17 @@ export async function closeUp(
   const { fill = 0.7, scale, left } = typeof how === 'number' ? { fill: how } : how
   await wide(page)
   await page.locator(selector).first().evaluate(
-    (el, { fill, scale, left, zoom }) => {
+    (el, { fill, scale, left }) => {
       const r = el.getBoundingClientRect()
       const s = scale ?? (innerWidth * fill) / r.width
       const [cx, cy] = [r.x + r.width / 2, r.y + r.height / 2]
       const x = left === undefined ? innerWidth / 2 - s * cx : innerWidth * left - s * r.x
-      const tx = x / zoom
-      const ty = (innerHeight / 2 - s * cy) / zoom
-      // Past the page's edge, the colour behind the element rather than white: the first of it or
-      // its ancestors that has one.
+      const tx = x
+      const ty = innerHeight / 2 - s * cy
+      // Past the page's edge, the colour behind the element rather than white: the first of its
+      // ancestors that has one (not its own: a chip or a box is lighter than the page).
       let behind = 'transparent'
-      for (let e: Element | null = el; e && behind === 'transparent'; e = e.parentElement) {
+      for (let e = el.parentElement; e && behind === 'transparent'; e = e.parentElement) {
         const c = getComputedStyle(e).backgroundColor
         if (c !== 'transparent' && c !== 'rgba(0, 0, 0, 0)') behind = c
       }
@@ -223,7 +226,7 @@ export async function closeUp(
       document.body.style.transformOrigin = '0 0'
       document.body.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`
     },
-    { fill, scale, left, zoom: ZOOM },
+    { fill, scale, left },
   )
 }
 
@@ -264,11 +267,13 @@ export async function tallEnough(page: Page, selectors: string[]): Promise<void>
     }, selectors)
     if (short <= 1) return
     const height = page.viewportSize()!.height
-    // scrollHeight is in the zoomed page's pixels: a frame pixel is ZOOM of them.
-    await page.setViewportSize({ width, height: Math.ceil(height + short * ZOOM + 40) })
+    await page.setViewportSize({ width, height: Math.ceil(height + short + 20) })
     await pause(page, 300)
   }
 }
+
+/** A frame's file in a capture's working folder. */
+const frameFile = (i: number) => `f${String(i).padStart(6, '0')}.jpg`
 
 /** Waits `ms`, as a person's pause. */
 export const pause = (page: Page, ms: number) => page.waitForTimeout(ms)

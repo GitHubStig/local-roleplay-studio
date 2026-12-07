@@ -1,7 +1,7 @@
 /**
  * "The story" and "The People", after Expanding: the tavern's Scenario page as stills, not video,
  * as nothing on it moves; the edit's camera slides over them (down the story to the Opening and
- * Place, across the People, up to Start Roleplay). At device scale 2, 5120 px wide, so a push in of
+ * Place, across the People, up to Start Roleplay). At device scale 4, 5120 px wide, so a push in of
  * 2–3× stays sharp, and each column whole, though it scrolls on the page: the story, the People
  * (every Person), and the bar with Start Roleplay, plus the whole page as it first shows.
  */
@@ -16,7 +16,7 @@ export default async function story(opts: { dark?: boolean }) {
   const suffix = opts.dark ? '-dark' : ''
   const app = await openApp(`/scenario?brief=${encodeURIComponent(BRIEF)}`, {
     ...opts,
-    scale: 2,
+    scale: 4,
     routes: (context) => landOnTheTavern(context, 0),
   })
   const { page } = app
