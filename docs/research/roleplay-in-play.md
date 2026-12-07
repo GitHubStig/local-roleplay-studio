@@ -58,6 +58,12 @@ The Character's system message holds every Person in full (`character.md`, `othe
 
 For a redesign: what each Person knows of the others, apart from who they are.
 
+## The Art Agent doesn't see the Truths
+
+The Art Agent is given the Look and the story (`art-frame.md`), so a rule in the Truths about how someone looks never reaches the pictures; it goes by the name the Reply uses. In Lights Out at Eight the tiger is a living tiger or a toy (two People, Reggie and Stuffed Reggie), and the Truth that he's one or the other left the living tiger in pictures with the babysitter, once both at once (4 Frames of 32; 2026-12-07). What a Scenario can do: say it in the Looks, which the Art Agent does see ("Reggie as a toy, whenever he lies limp and button-eyed"), which brought it to 1 Frame of 32.
+
+For a redesign: the Art Agent given the Truths, or a Person's forms kept as one Person with states.
+
 ## The judge reads a Truth too widely
 
 Tranquility Base's "the light wasn't made by anyone from Earth" stopped "I see a crashed spacecraft"; the camp's "back by the next night, whatever kills them" stopped Jess beheading Ezra (2026-12-01, 2026-12-02). Rewording the Truth to say outright what it allows fixed each; if more turn up, the judge's prompt wants a bench.

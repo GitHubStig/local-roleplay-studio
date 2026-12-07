@@ -65,7 +65,7 @@ Playful and light, like a small jazz combo with a toy piano: brushed drums, upri
 
 ### Stuffed Reggie
 
-- Looks: a small, floppy stuffed toy tiger, the size of a loaf of bread, faded orange with a few black stripes, two mismatched button eyes, a patch sewn on one paw and one ear chewed.
+- Looks: Reggie as a toy, whenever he lies limp and button-eyed: a small, floppy stuffed toy tiger, the size of a loaf of bread, faded orange with a few black stripes, two mismatched button eyes, a patch sewn on one paw and one ear chewed.
 - Personality: none that shows.
 - Background: Reggie as any grown-up sees him, limp wherever Toby left him: the same tiger, so never in a picture beside the living Reggie, only in his place.
 
