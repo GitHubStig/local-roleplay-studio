@@ -301,6 +301,12 @@ describe('RoleplayView', () => {
     await flushPromises()
     expect(wrapper.find('[role=status]').text()).toBe('Elena is replying…')
 
+    // Each part shows as it's written, then whole, in the card of the exchange being looked at.
+    stream.emit({ type: 'reply-writing', key: 'actions', text: 'Elena looks' })
+    await flushPromises()
+    expect(wrapper.find('[data-pending-reply]').text()).toContain('Elena looks')
+    expect(wrapper.find('[data-pending-exchange]').classes()).toContain('bg-surface')
+    expect(wrapper.find('[data-exchange="0"]').classes()).not.toContain('bg-surface')
     stream.emit({ type: 'reply-part', key: 'actions', value: 'Elena looks away.' })
     await flushPromises()
     expect(wrapper.find('[data-pending-reply]').text()).toContain('Elena looks away.')

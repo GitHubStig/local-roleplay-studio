@@ -127,6 +127,7 @@ export async function beginRoleplay(
     (onThinking) =>
       deps.roleplayModel.reply(messages, signal, {
         thinking: onThinking,
+        writing: (key, text) => emit({ type: 'reply-writing', key, text }),
         field: (key, value) => emit({ type: 'reply-part', key, value }),
       }),
     signal,
@@ -204,6 +205,7 @@ export async function sendMessage(
     (onThinking) =>
       deps.roleplayModel.reply(messages, signal, {
         thinking: onThinking,
+        writing: (key, text) => emit({ type: 'reply-writing', key, text }),
         field: (key, value) => emit({ type: 'reply-part', key, value }),
       }),
     signal,

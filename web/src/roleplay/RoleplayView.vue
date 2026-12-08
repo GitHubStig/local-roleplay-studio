@@ -460,7 +460,13 @@ function onEvent(event: RoleplayEvent) {
       pending.value = { ...p, phase: event.phase }
       break
     case 'thinking':
-      pending.value = { ...p, thinking: (event.restart ? '' : p.thinking ?? '') + event.text }
+      // A retry starts over: its thinking, and the Reply the failed try had half written.
+      pending.value = event.restart
+        ? { ...p, thinking: event.text, reply: {} }
+        : { ...p, thinking: (p.thinking ?? '') + event.text }
+      break
+    case 'reply-writing':
+      pending.value = { ...p, reply: { ...p.reply, [event.key]: event.text } }
       break
     case 'reply-part':
       pending.value = { ...p, reply: { ...p.reply, [event.key]: event.value } }
@@ -1010,7 +1016,9 @@ const pickFromAll = (index: number) => pickFromStrip(index)
                   class="flex cursor-pointer flex-col gap-2 rounded-xl px-3 py-2 transition-shadow duration-500"
                   :class="{
                     'ring-2 ring-info': highlighted === frame.index,
-                    'bg-surface': selectedIndex === frame.index && highlighted !== frame.index && begun,
+                    // While a Reply comes in, its card is the one: the exchange in progress has it.
+                    'bg-surface': selectedIndex === frame.index && highlighted !== frame.index && begun &&
+                      !(replying && picked === null),
                   }"
                   :aria-current="selectedIndex === frame.index"
                   :data-exchange="frame.index"
@@ -1137,26 +1145,30 @@ const pickFromAll = (index: number) => pickFromStrip(index)
 
               <!-- The exchange in progress. -->
               <template v-if="pending && replying">
-                <li v-if="pending.message" class="flex flex-col items-end gap-1 pl-[12%]" data-pending-message>
-                  <span class="text-xs text-muted">{{ personaName }}</span>
-                  <p class="max-w-prose whitespace-pre-wrap rounded-lg bg-fg/80 px-3 py-2 text-canvas">
-                    {{ pending.message }}
-                  </p>
-                </li>
-                <li class="flex flex-col gap-1.5 pr-[12%] opacity-80" data-pending-reply>
-                  <span class="text-xs text-muted">{{ characterName }}</span>
-                  <p v-if="pending.reply.internal" class="max-w-prose text-sm italic text-muted">
-                    {{ pending.reply.internal }}
-                  </p>
-                  <p v-if="pending.reply.actions" class="max-w-prose italic">{{ pending.reply.actions }}</p>
-                  <p v-if="pending.reply.dialogue" class="max-w-prose text-lg">“{{ pending.reply.dialogue }}”</p>
-                  <p
-                    v-if="!pending.reply.actions && !pending.reply.dialogue"
-                    class="max-w-prose whitespace-pre-wrap text-sm text-muted"
-                  >
-                    <span class="animate-pulse">…</span>
-                    <template v-if="pending.thinking"> {{ pending.thinking }}</template>
-                  </p>
+                <!-- Drawn as the saved exchange will be, in the card of the one being looked at, its words
+                     coming in as they're written. -->
+                <li class="flex flex-col gap-2 rounded-xl bg-surface px-3 py-2" data-pending-exchange>
+                  <div v-if="pending.message" class="flex flex-col items-end gap-1 pl-[12%]" data-pending-message>
+                    <span class="text-xs text-muted">{{ personaName }}</span>
+                    <p class="max-w-prose whitespace-pre-wrap rounded-2xl rounded-br-md bg-fg px-3 py-2 text-canvas">
+                      {{ pending.message }}
+                    </p>
+                  </div>
+                  <div class="flex flex-col gap-1.5 pr-[12%]" data-pending-reply>
+                    <span class="text-xs text-muted">{{ characterName }}</span>
+                    <p v-if="pending.reply.internal" class="max-w-prose text-sm italic text-muted">
+                      {{ pending.reply.internal }}
+                    </p>
+                    <p v-if="pending.reply.actions" class="max-w-prose italic">{{ pending.reply.actions }}</p>
+                    <p v-if="pending.reply.dialogue" class="max-w-prose text-lg">“{{ pending.reply.dialogue }}”</p>
+                    <p
+                      v-if="!pending.reply.actions && !pending.reply.dialogue"
+                      class="max-w-prose whitespace-pre-wrap text-sm text-muted"
+                    >
+                      <span class="animate-pulse">…</span>
+                      <template v-if="pending.thinking"> {{ pending.thinking }}</template>
+                    </p>
+                  </div>
                 </li>
               </template>
             </ol>

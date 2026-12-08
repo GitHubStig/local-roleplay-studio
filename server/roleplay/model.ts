@@ -27,9 +27,11 @@ import { deliverySchema, parseDelivery, voiceSchema } from './voice.ts'
 import { parseVerdict, type Verdict, verdictSchema } from './judge.ts'
 import type { Delivery } from '../../shared/voice.ts'
 
-/** A reply's fields as each one completes, and the model's reasoning as it streams. */
+/** A reply's fields as they're written and as each one completes, and the model's reasoning as it streams. */
 export interface ReplyHandlers {
   thinking?: (chunk: string) => void
+  /** A field as far as it's written: the text so far, each time it grows. */
+  writing?: (key: keyof Reply, soFar: string) => void
   field?: (key: keyof Reply, value: string) => void
 }
 
@@ -263,6 +265,11 @@ export function chatRoleplayModel(chat: Chat, opts: RoleplayModelOptions = {}): 
           text: (key, value) => {
             if ((REPLY_FIELDS as readonly string[]).includes(key)) {
               on.field?.(key as keyof Reply, value.trim())
+            }
+          },
+          writing: (key, soFar) => {
+            if ((REPLY_FIELDS as readonly string[]).includes(key)) {
+              on.writing?.(key as keyof Reply, soFar.trimStart())
             }
           },
         })

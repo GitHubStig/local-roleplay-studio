@@ -79,6 +79,8 @@ export type RoleplayEvent =
   | ProgressEvent
   /** The Cast, once written. */
   | { type: 'cast'; cast: Cast; session: RoleplaySession }
+  /** One field of the reply as far as the model has written it, each time it grows. */
+  | { type: 'reply-writing'; key: keyof Reply; text: string }
   /** One field of the reply, the moment the model finishes writing it. */
   | { type: 'reply-part'; key: keyof Reply; value: string }
   | { type: 'replied'; frame: RoleplayFrame; session: RoleplaySession }

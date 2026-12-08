@@ -5,14 +5,19 @@ export interface JsonStreamHandlers {
   element?: (key: string, index: number, value: unknown) => void
   /** A string value of the top-level object has finished, e.g. a Roleplay reply's field. */
   text?: (key: string, value: string) => void
+  /**
+   * A string value of the top-level object as far as it's written, after each chunk that adds to
+   * it: a Roleplay reply's field shown as the Text Model writes it, not only once it's whole.
+   */
+  writing?: (key: string, soFar: string) => void
 }
 
 /**
  * Reads a JSON object as it streams in, and reports each top-level container value, and each
  * container element of a top-level array, the moment it is complete. It lets a long reply (a
  * Storyboard's Look, Beats and Frames) be shown piece by piece while the Text Model still writes.
- * Containers are reported through `value`, top-level strings through `text`; numbers and other
- * plain values are left to the final parse.
+ * Containers are reported through `value`, top-level strings through `text` (and, while they're
+ * written, `writing`); numbers and other plain values are left to the final parse.
  */
 export class JsonStreamReader {
   #text = ''
@@ -26,6 +31,8 @@ export class JsonStreamReader {
   #afterColon = false
   #stack: { open: '{' | '['; key: string; start: number }[] = []
   #counts = new Map<string, number>()
+  /** What `writing` last reported, so a chunk that adds nothing to the text reports nothing. */
+  #written = ''
   #on: JsonStreamHandlers
 
   constructor(on: JsonStreamHandlers) {
@@ -52,6 +59,7 @@ export class JsonStreamReader {
       if (c === '"') {
         this.#inString = true
         this.#stringStart = this.#pos
+        this.#written = ''
       } else if (this.#stack.length === 1 && (c === ':' || c === ',')) {
         this.#afterColon = c === ':'
       } else if (c === '{' || c === '[') {
@@ -72,5 +80,24 @@ export class JsonStreamReader {
         }
       }
     }
+    if (this.#inString && this.#afterColon && this.#stack.length === 1) this.#reportWriting()
+  }
+
+  /** Reports the top-level string being written, up to its last whole character. */
+  #reportWriting(): void {
+    if (!this.#on.writing) return
+    // An escape cut off by the chunk waits for the next: a lone backslash, or \u short of its digits.
+    let raw = this.#text.slice(this.#stringStart + 1)
+    if (this.#escaped) raw = raw.slice(0, -1)
+    else raw = raw.replace(/(?<!\\)((?:\\\\)*)\\u[0-9a-fA-F]{0,3}$/, '$1')
+    let soFar: string
+    try {
+      soFar = JSON.parse(`"${raw}"`)
+    } catch {
+      return
+    }
+    if (soFar === this.#written) return
+    this.#written = soFar
+    this.#on.writing(this.#lastKey, soFar)
   }
 }

@@ -48,3 +48,34 @@ Deno.test('JsonStreamReader reports top-level strings through text, one characte
     assertEquals(seen, [['internal', 'Late \\again.'], ['actions', 'She looks "up".']])
   }
 })
+
+Deno.test('JsonStreamReader reports a top-level string as it is written, a chunk at a time', () => {
+  const content = JSON.stringify({ internal: 'Late \\again.', actions: 'Caf\u00e9 "up".', n: 3 })
+  const written = (chunks: string[]) => {
+    const seen: [string, string][] = []
+    const reader = new JsonStreamReader({ writing: (key, soFar) => seen.push([key, soFar]) })
+    for (const chunk of chunks) reader.feed(chunk)
+    return seen
+  }
+  // A character at a time: each report one longer than the last, never a key, ending on the field whole.
+  const each = written([...content])
+  assertEquals([...new Set(each.map(([key]) => key))], ['internal', 'actions'])
+  assertEquals(each.filter(([key]) => key === 'internal').at(-1), ['internal', 'Late \\again.'])
+  assertEquals(each.filter(([key]) => key === 'actions').at(-1), ['actions', 'Caf\u00e9 "up".'])
+  // In chunks: what each has written by its end, when that's inside a field; an escape cut in two
+  // ("\\" split after its first backslash) waits for its second half.
+  const at = content.indexOf('again') - 1
+  assertEquals(
+    written([
+      content.slice(0, 16),
+      content.slice(16, at),
+      content.slice(at, 44),
+      content.slice(44),
+    ]),
+    [
+      ['internal', 'Lat'],
+      ['internal', 'Late '],
+      ['actions', 'Caf\u00e9 '],
+    ],
+  )
+})
