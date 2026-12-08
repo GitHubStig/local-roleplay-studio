@@ -1,15 +1,20 @@
 /**
  * Act 2's last beats, on the main story at Frame 6, Kael's "Careful with the grip, mistress…": his
- * Thoughts, then his voice, the first sound besides typing; then the music switched on in the page.
+ * Thought whispered, then his line, the first sound besides typing; then the music switched on.
  *
- *   voice       the Thoughts heard whispered (Listen beside them), then the line
- *   voice-line  the Thoughts read only, then the line
- *   music       the page's Music switch flipped on, close, its Cue playing
+ *   voice   close on his Reply: the Thought's Listen pressed, and after "Stronger than she looks.
+ *           This one." the line's Listen, which stops the Thought (the page has one player), as a
+ *           player would; the line plays on past "Now stay quiet.", where the edit ends it
+ *   music   the page's Music switch flipped on, close, at Frame 3, so it plays the first Cue
  *
- * Chromium records no sound: each Listen and the switch are marked (`<name>.json`), for the edit to
- * lay the Frame's own clips under them from 0b66's folder (its note names them; the line cut at
- * ~7.3 s, after "Now stay quiet.", the owner, 2026-12-07). A clone of 0b66 taken back to Frame 6,
- * with its spoken lines, so the strip and the transcript are the main story's.
+ * Chromium records no sound: each Listen's click, and when its clip started playing (`plays`), are
+ * marked (`<name>.json`), for the edit to lay the Frame's own clips there from 0b66's folder and
+ * draw the pointer on the clicks. The speaker icons are the page's own, lit while their clip plays,
+ * so they agree with the sound. The edit also cuts the Thought's 1.3 s pause between "looks." and
+ * "This one." (the close-up doesn't change over it). The sound decided (the owner, 2026-12-08):
+ * the Thought to "This one.", then the line to "Now stay quiet."; the whole Thought made the beat
+ * too long. A clone of 0b66 taken back to Frame 6, with its spoken lines, so the strip and the
+ * transcript are the main story's.
  */
 import type { Page } from 'playwright-core'
 import { cloneMain, mainStory, renderAgain } from '../mainStory.ts'
@@ -17,15 +22,30 @@ import { clear, clickAndMark, closeUp, mark, openApp, pause, record, wide } from
 
 /** Kael's "Careful with the grip, mistress…": Frame 6, as the app counts them. */
 const FRAME = 5
+/**
+ * Where the Music switch is flipped: Frame 3, the last under the first Cue (its fiddle and cello,
+ * the owner's pick, 2026-12-08), as Frame 6's is another (driving, with a squeezebox).
+ */
+const MUSIC_FRAME = 2
 
-/** Clicks a Listen, marks when its clip (`file`) starts playing, and waits for it to end. */
-async function listen(page: Page, selector: string, what: string, file: string): Promise<void> {
+/**
+ * Where Kael's Thought (`thought-5-7c66376b.mp3`) is cut: after "This one.", by Whisper's word
+ * times (2026-12-08): "Stronger than she looks." 0–1.54 s, "This one." 3.00–3.92 s.
+ */
+const THOUGHT_ENDS = 3.95
+/** From the Thought's end to the line's first word, with the pause cut. */
+const BETWEEN = 0.6
+
+/**
+ * Clicks a Listen and marks when its clip (`file`) starts playing; returns when that was, by the
+ * clock.
+ */
+async function listen(page: Page, selector: string, what: string, file: string): Promise<number> {
   const button = page.locator(selector).first()
   await clickAndMark(page, selector, what)
-  await clear(page)
   await button.and(page.locator('[aria-label="Stop"]')).waitFor({ timeout: 30_000 })
   mark('plays', file)
-  await button.and(page.locator('[aria-label="Listen"]')).waitFor({ timeout: 60_000 })
+  return Date.now()
 }
 
 export default async function voice(opts: { dark?: boolean; rehearse?: boolean }) {
@@ -50,24 +70,30 @@ export default async function voice(opts: { dark?: boolean; rehearse?: boolean }
     await pause(page, 1500)
 
     const made = []
-    for (const [name, thought] of [['voice', true], ['voice-line', false]] as const) {
-      await closeUp(page, reply, 0.85)
-      await pause(page, 800)
-      made.push({
-        ...await record(page, `${name}${suffix}`, async () => {
-          await pause(page, 2500)
-          if (thought) {
-            await listen(page, `${reply} [data-listen-thought]`, 'Listen to the Thoughts', frame.thoughtSpeech!.file)
-            await pause(page, 900)
-          }
-          await listen(page, `${reply} [data-listen]`, 'Listen', frame.speech!.file)
-          await pause(page, 1500)
-        }),
-        note: `the clips: ${thought ? `${frame.thoughtSpeech?.file}, then ` : ''}${frame.speech?.file}`,
-      })
-    }
+    await closeUp(page, reply, 0.85)
+    await pause(page, 800)
+    const thought = `${reply} [data-listen-thought]`
+    const line = `${reply} [data-listen]`
+    made.push({
+      ...await record(page, `voice${suffix}`, async () => {
+        await pause(page, 2500)
+        const started = await listen(page, thought, 'Listen to the Thought', frame.thoughtSpeech!.file)
+        // The line's Listen pressed so its first word comes BETWEEN after "This one.", less the
+        // pointer's hover before the click and the moment a clip takes to start after it (0.35 s
+        // in all, 2026-12-08).
+        await pause(page, Math.max(0, (THOUGHT_ENDS + BETWEEN - 0.35) * 1000 - (Date.now() - started)))
+        await listen(page, line, 'Listen', frame.speech!.file)
+        await page.locator(thought).and(page.locator('[aria-label="Listen"]')).waitFor()
+        await page.locator(line).and(page.locator('[aria-label="Listen"]')).waitFor({ timeout: 60_000 })
+        await pause(page, 1500)
+      }),
+      note: `the clips: ${frame.thoughtSpeech?.file} (to ${THOUGHT_ENDS} s), then ${frame.speech?.file}`,
+    })
 
     await wide(page)
+    await page.locator(`[data-tile="${MUSIC_FRAME}"]`).click()
+    await page.locator(`[data-exchange="${MUSIC_FRAME}"][aria-current="true"]`).waitFor()
+    await clear(page)
     await closeUp(page, '[data-music-player]', { scale: 3 })
     await pause(page, 800)
     let file: string | null = null
