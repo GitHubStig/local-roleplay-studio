@@ -64,10 +64,12 @@ beforeEach(() => {
 })
 
 describe("LookForm's reference sheets", () => {
-  it('ticks each Subject before its name, and says when one has no sheet', async () => {
+  it('ticks each Subject before its name, and says only when one has no sheet', async () => {
     const { wrapper, saved } = shown()
     const ticks = wrapper.findAll<HTMLInputElement>('[data-sheet-tick]')
     expect(ticks.map((t) => t.element.checked)).toEqual([true, false])
+    // A ticked one says nothing after its name: its tick and its sheet say it.
+    expect(wrapper.findAll('[data-subject] summary')[0].text()).not.toContain('sheet')
     expect(wrapper.findAll('[data-subject] summary')[1].text()).toContain(
       'no sheet: the face is left as rendered',
     )

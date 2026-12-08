@@ -204,8 +204,10 @@ defineExpose({ flush })
               @change="tick(subject.name, ($event.target as HTMLInputElement).checked)"
             >
           </template>
-          <template v-if="sheets && sheetOf(subject.name)" #after-name>
-            · {{ sheetOf(subject.name)!.ticked ? 'reference sheet' : 'no sheet: the face is left as rendered' }}
+          <!-- Said only when unticked: a ticked one's tick and its sheet below say it, and "· reference
+               sheet" after every name was the same words five times (the owner, 2026-12-08). -->
+          <template v-if="sheets && sheetOf(subject.name) && !sheetOf(subject.name)!.ticked" #after-name>
+            · no sheet: the face is left as rendered
           </template>
           <SubjectSheet
             v-if="sheets && sheetOf(subject.name) && (sheetOf(subject.name)!.ticked || !sheets.settled)"
