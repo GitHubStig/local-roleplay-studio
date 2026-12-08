@@ -300,6 +300,30 @@ export async function clear(page: Page): Promise<void> {
   await page.mouse.move(width - 1, height - 1)
 }
 
+/**
+ * Hides what's at `selectors` in this browser, for a clean take (the owner, 2026-12-08: "Clean, not
+ * literal": what a viewer would stop to read or wonder about breaks the immersion). Hidden, not
+ * removed, so nothing moves, but for `collapse`; kept across the page's own navigation and a reload.
+ */
+export async function declutter(page: Page, selectors: string[], collapse: string[] = []): Promise<void> {
+  if (!selectors.length && !collapse.length) return
+  // `collapse`: taken out of the layout, so what's around closes up (a block whose gap would show).
+  const css = [
+    selectors.length ? `${selectors.join(',\n')} { visibility: hidden !important; }` : '',
+    collapse.length ? `${collapse.join(',\n')} { display: none !important; }` : '',
+  ].join('\n')
+  await page.context().addInitScript((css) => {
+    const add = () => {
+      const style = document.createElement('style')
+      style.textContent = css
+      document.head.append(style)
+    }
+    if (document.head) add()
+    else document.addEventListener('DOMContentLoaded', add)
+  }, css)
+  await page.addStyleTag({ content: css })
+}
+
 /** A frame's file in a capture's working folder. */
 const frameFile = (i: number) => `f${String(i).padStart(6, '0')}.jpg`
 
