@@ -1,7 +1,8 @@
 /**
  * A sound on each key, backspace and click of a capture, at the frame that shows it whatever its
- * speed: from `assets/sounds/` (`key-1.wav`, `key-2.wav`… taken in turn, `backspace.wav`,
- * `click.wav`), recorded from real things (the plan's stage 8). Silent until they're there.
+ * speed: from `assets/sounds/` (`key-01.wav`, `key-02.wav`… taken in turn, `backspace.wav` (a key
+ * if there's none), `click.wav`), recordings of real things (the plan's stage 8: CC0 recordings
+ * from Freesound, found through Openverse, cut into single keystrokes). Silent until they're there.
  */
 import { Audio, getStaticFiles, Sequence, staticFile, useVideoConfig } from 'remotion'
 import type { Marks } from './marks.ts'
@@ -11,8 +12,9 @@ export function Sounds({ marks, pieces }: { marks: Marks | undefined; pieces: Pi
   const { fps } = useVideoConfig()
   const files = getStaticFiles().map((f) => f.name)
   const keys = files.filter((f) => /^sounds\/key-\d+\.wav$/.test(f)).sort()
+  const named = (kind: string) => files.find((f) => f === `sounds/${kind}.wav`)
   const fileFor = (kind: string, i: number) =>
-    kind === 'key' ? keys[i % Math.max(keys.length, 1)] : files.find((f) => f === `sounds/${kind}.wav`)
+    kind === 'key' || (kind === 'backspace' && !named(kind)) ? keys[i % Math.max(keys.length, 1)] : named(kind)
   if (!marks) return null
   return (
     <>
@@ -28,4 +30,13 @@ export function Sounds({ marks, pieces }: { marks: Marks | undefined; pieces: Pi
       })}
     </>
   )
+}
+
+/**
+ * A room's quiet under an act, looped (the plan's stage 8: someone at home, before the music), from
+ * `assets/sounds/room.wav`, at `volume`. Silent until it's there.
+ */
+export function RoomTone({ volume = 0.35 }: { volume?: number }) {
+  if (!getStaticFiles().some((f) => f.name === 'sounds/room.wav')) return null
+  return <Audio src={staticFile('sounds/room.wav')} loop volume={volume} />
 }

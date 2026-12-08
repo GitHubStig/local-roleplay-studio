@@ -11,6 +11,7 @@ import { story } from './beats/Story.tsx'
 import { who } from './beats/Who.tsx'
 import { whoStart } from './beats/WhoStart.tsx'
 import { LOOK, ScreenLook, vignetteAt } from './ScreenLook.tsx'
+import { RoomTone } from './Sounds.tsx'
 import { FPS, frames } from './video.ts'
 
 /** Act 1, quiet: only typing, from the caret to the first picture. */
@@ -33,14 +34,22 @@ function beatAt(beats: Beat[], frame: number): { beat: Beat; seconds: number } {
   return { beat: last, seconds: last.seconds }
 }
 
-export function Act({ beats, look = LOOK }: { beats: Beat[]; look?: typeof LOOK }) {
+export function Act({ beats, look = LOOK, room = false }: { beats: Beat[]; look?: typeof LOOK; room?: boolean }) {
   const { beat, seconds } = beatAt(beats, useCurrentFrame())
   return (
     <ScreenLook look={look} vignette={vignetteAt(beat.vignette, seconds)}>
       <AbsoluteFill>
+        {room && <RoomTone />}
         <Series>
           {beats.map((b) => (
-            <Series.Sequence key={b.id} durationInFrames={frames(b.seconds)} name={b.id}>
+            <Series.Sequence
+              key={b.id}
+              durationInFrames={frames(b.seconds)}
+              name={b.id}
+              style={{
+                scale: 1.119
+              }}
+            >
               <b.Component />
             </Series.Sequence>
           ))}

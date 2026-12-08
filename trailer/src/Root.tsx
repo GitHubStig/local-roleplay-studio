@@ -14,16 +14,16 @@ const size = { fps: FPS, width: WIDTH, height: HEIGHT }
 export function Root() {
   return (
     <>
-      <Composition id='Act1' component={() => <Act beats={ACT_1} />} durationInFrames={actSeconds(ACT_1)} {...size} />
+      <Composition id='Act1' component={() => <Act beats={ACT_1} room />} durationInFrames={actSeconds(ACT_1)} {...size} />
       <Composition
         id='Act1-pan'
-        component={() => <Act beats={ACT_1_PAN} />}
+        component={() => <Act beats={ACT_1_PAN} room />}
         durationInFrames={actSeconds(ACT_1_PAN)}
         {...size}
       />
       <Composition
         id='Act1-blur-vignette'
-        component={() => <Act beats={ACT_1} look={{ ...LOOK, vignetteAs: 'blur' }} />}
+        component={() => <Act beats={ACT_1} look={{ ...LOOK, vignetteAs: 'blur' }} room />}
         durationInFrames={actSeconds(ACT_1)}
         {...size}
       />
