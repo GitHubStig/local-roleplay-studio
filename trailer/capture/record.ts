@@ -167,7 +167,12 @@ export async function record(
       const shot = await cdp
         .send('Page.captureScreenshot', { format: 'jpeg', quality: 92, optimizeForSpeed: true, clip })
         .catch(() => undefined)
-      if (!shot) continue
+      // None while the page loads: a moment before the next try, as trying again at once starved the
+      // beat being recorded of its timers, and a run hung for ten minutes with no frames (2026-12-08).
+      if (!shot) {
+        await new Promise((done) => setTimeout(done, 50))
+        continue
+      }
       writeFileSync(join(dir, frameFile(frames.length)), Buffer.from(shot.data, 'base64'))
       frames.push(Date.now() / 1000)
       if (gapMs) await new Promise((done) => setTimeout(done, gapMs))
@@ -276,7 +281,13 @@ export async function wide(page: Page): Promise<void> {
 export async function still(page: Page, name: string, selector?: string): Promise<string> {
   mkdirSync(CAPTURES, { recursive: true })
   const file = join(CAPTURES, `${name}.png`)
-  if (selector) await page.locator(selector).first().screenshot({ path: file })
+  // The element's place on the page, not the element itself: Playwright waits for an element to be
+  // still before its screenshot, and the Look & Cast drawer's never was (timed out twice, 2026-12-08).
+  if (selector) {
+    const box = await page.locator(selector).first().boundingBox()
+    if (!box) throw new Error(`Nothing to take a still of at ${selector}`)
+    await page.screenshot({ path: file, clip: box, animations: 'disabled' })
+  }
   else await page.screenshot({ path: file })
   return file
 }
