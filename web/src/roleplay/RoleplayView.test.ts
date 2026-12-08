@@ -1120,7 +1120,8 @@ describe('RoleplayView', () => {
       'Render · Rendering… step 2 of 4 · 1 waiting',
     )
     expect(wrapper.find('[data-jobs-progress] span').attributes('style')).toContain('width: 50%')
-    expect(wrapper.find('[data-not-pictured]').text()).toContain('Frame 1 is being pictured')
+    // The line says so; the picture's place says nothing more.
+    expect(wrapper.find('[data-not-pictured]').text()).not.toContain('Frame 1')
     expect(wrapper.find('[data-picture-it]').exists()).toBe(false)
     // Clicked, it lists each.
     await wrapper.find('[data-jobs-line]').trigger('click')

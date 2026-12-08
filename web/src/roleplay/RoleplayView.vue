@@ -969,9 +969,10 @@ const pickFromAll = (index: number) => pickFromStrip(index)
                 @clips="toggleDrawer('clip')"
               >
                 <template #empty>
-                  <span class="text-muted">
-                    <template v-if="workingOn(selectedFrame.index)">{{ frameName(selectedFrame.index) }} is being pictured</template>
-                    <template v-else-if="selectedFrame.image?.blocked">{{ frameName(selectedFrame.index) }}'s Image Prompt crosses a limit ({{ selectedFrame.image?.blocked }})</template>
+                  <!-- Nothing said while it's being pictured: its edge sweeps and its line of work says so
+                       (the owner, 2026-12-08: the same news said three ways was too wordy). -->
+                  <span v-if="!workingOn(selectedFrame.index)" class="text-muted">
+                    <template v-if="selectedFrame.image?.blocked">{{ frameName(selectedFrame.index) }}'s Image Prompt crosses a limit ({{ selectedFrame.image?.blocked }})</template>
                     <template v-else>{{ frameName(selectedFrame.index) }} isn't pictured</template>
                   </span>
                   <button

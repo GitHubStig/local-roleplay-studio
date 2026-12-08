@@ -535,9 +535,9 @@ const pickFromAll = (index: number) => pick(index)
               <template #empty>
                 <span class="text-muted" data-empty>
                   <template v-if="onPending">{{ phaseLabel }}</template>
-                  <template v-else-if="shown && workOn(shown.index)">{{ frameName(shown.index) }} is being rendered</template>
-                  <template v-else-if="shown">{{ frameName(shown.index) }} isn't rendered</template>
-                  <template v-else>No picture yet</template>
+                  <!-- Nothing said while it's being rendered: its edge sweeps and its line of work says so. -->
+                  <template v-else-if="shown && !workOn(shown.index)">{{ frameName(shown.index) }} isn't rendered</template>
+                  <template v-else-if="!shown">No picture yet</template>
                 </span>
                 <button
                   v-if="shown && !workOn(shown.index) && featureOn('images')"

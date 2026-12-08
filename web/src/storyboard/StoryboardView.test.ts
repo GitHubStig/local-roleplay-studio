@@ -362,8 +362,9 @@ describe('StoryboardView', () => {
       'queued',
       undefined,
     ])
-    // Queued once: its place says so, with no button to queue it again.
-    expect(wrapper.find('[data-empty]').text()).toBe('Frame 2 is being rendered')
+    // Queued once: its edge and its line of work say so, its place says nothing more, with no
+    // button to queue it again.
+    expect(wrapper.find('[data-empty]').text()).toBe('')
     expect(wrapper.find('[data-render-it]').exists()).toBe(false)
   })
 

@@ -950,8 +950,8 @@ const pickFromAll = (index: number) => pick(index)
                     <template v-if="writingHere">Writing its sentences…</template>
                     <template v-else-if="!currentWritten">{{ waitingToWrite(current) ? 'Waiting to be written' : 'Not written yet' }}</template>
                     <template v-else-if="current.image?.blocked">Crosses a limit ({{ current.image?.blocked }}): edit its sentences first</template>
-                    <template v-else-if="workOn(current.index)">{{ frameName(current.index) }} is being rendered</template>
-                    <template v-else>Not rendered yet</template>
+                    <!-- Nothing said while it's being rendered: its edge sweeps and its line of work says so. -->
+                    <template v-else-if="!workOn(current.index)">Not rendered yet</template>
                   </span>
                   <button
                     v-if="imagesOn && currentWritten && !current.image?.blocked && !workOn(current.index)"
