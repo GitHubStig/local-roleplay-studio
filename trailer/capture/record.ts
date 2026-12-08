@@ -26,6 +26,11 @@ const BASE = `http://127.0.0.1:${process.env.WEB_PORT ?? 5180}`
 /** The window's size in CSS pixels, and the device scale that draws it at 2560×1440. */
 const LAYOUT = { width: 1280, height: 720 }
 export const SCALE = 2
+/** A video's width in pixels, whatever the window's: 2560 (a smaller window is drawn denser). */
+const VIDEO_WIDTH = LAYOUT.width * SCALE
+
+/** Frame pixels a CSS pixel, in this page's window: 2 at 1280 wide, more in a smaller one. */
+export const frameScale = (page: Page) => VIDEO_WIDTH / page.viewportSize()!.width
 
 export interface Opened {
   browser: Browser
@@ -133,7 +138,8 @@ export async function clickAndMark(page: Page, selector: string, what = selector
   await pause(page, 150)
   const box = await target.boundingBox()
   if (!box) throw new Error(`Nothing to click at ${selector}`)
-  mark('click', what, [Math.round((box.x + box.width / 2) * SCALE), Math.round((box.y + box.height / 2) * SCALE)])
+  const s = frameScale(page)
+  mark('click', what, [Math.round((box.x + box.width / 2) * s), Math.round((box.y + box.height / 2) * s)])
   await target.click()
 }
 
@@ -153,7 +159,8 @@ export async function record(
   // 2560×1440 ran Node out of memory (2026-12-07).
   const dir = mkdtempSync(join(tmpdir(), `capture-${name}-`))
   const frames: number[] = []
-  const clip = { x: 0, y: 0, ...LAYOUT, scale: SCALE }
+  // The window as it is (a smaller one for a bigger layout, as the Storyboard's grid), at 2560 wide.
+  const clip = { x: 0, y: 0, ...page.viewportSize()!, scale: frameScale(page) }
   let acting = true
   const taking = (async () => {
     while (acting) {
