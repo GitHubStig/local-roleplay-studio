@@ -7,14 +7,14 @@
  */
 import { BRIEF } from './brief.ts'
 import { landOnTheTavern } from './expand.ts'
-import { kaelPlays } from './who.ts'
-import { openApp, still, tallEnough } from '../record.ts'
+import { kaelPlays, SCENARIO_CLUTTER } from './who.ts'
+import { declutter, openApp, still, tallEnough } from '../record.ts'
 
 const STORY = 'section[aria-label="The story"]'
 const PEOPLE = 'section[aria-label="People"]'
 
-export default async function story(opts: { dark?: boolean }) {
-  const suffix = opts.dark ? '-dark' : ''
+export default async function story(opts: { dark?: boolean; clean?: boolean }) {
+  const suffix = `${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}`
   const app = await openApp(`/scenario?brief=${encodeURIComponent(BRIEF)}`, {
     ...opts,
     scale: 4,
@@ -23,6 +23,7 @@ export default async function story(opts: { dark?: boolean }) {
   const { page } = app
   try {
     await page.locator(PEOPLE).waitFor()
+    if (opts.clean) await declutter(page, SCENARIO_CLUTTER)
     // As the page is before `who` flips Elara to "you play".
     await kaelPlays(page)
     await page.mouse.move(0, 0)

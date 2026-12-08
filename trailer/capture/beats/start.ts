@@ -8,25 +8,35 @@
  * to its Cast by the app's Restart, begun from a cold Text Model, writes 0b66's opening Reply word
  * for word (3 runs of 3, 2026-12-08; run back to back, without unloading, it did in 3 of 10, as
  * Ollama reused the run before's prompt: `mainStory.ts`), and the picture renders on the PC's
- * ComfyUI as 0b66's when its Image Prompt is; the note says whether both were. `--clean` hides what
- * says the same news again (`CLUTTER`). The clone and the click's own Session are deleted after.
+ * ComfyUI as 0b66's when its Image Prompt is; the note says whether both were. `--clean` hides
+ * the picture's label and Prompt (`CLUTTER`). The clone and the click's own Session are deleted after.
  */
 import { copyFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { BRIEF } from './brief.ts'
 import { landOnTheTavern } from './expand.ts'
+import { SCENARIO_CLUTTER } from './who.ts'
 import { cloneMain, coldTextModel, idle, type Main, mainStory, pictureFile, sameAsMain } from '../mainStory.ts'
-import { CAPTURES, clickAndMark, closeUp, declutter, openApp, pause, record } from '../record.ts'
+import { CAPTURES, clickAndMark, closeUp, declutter, openApp, pause, record, sayInstead } from '../record.ts'
 
 /**
- * What a clean take hides while the opening is written and pictured (the owner, 2026-12-08): the
- * picture's label and Prompt, its line of work ("Render by Qwen-Image 2.1 Turbo · ComfyUI ·
- * Render…") and progress bar, the sweep round its edge and the strip's tile, "Frame 1 is being
- * written" in the empty frame (its dashed outline stays, for the picture to form in), and "Kael is
- * starting the scene…" by the title.
+ * What a clean take hides while the opening is written and pictured: the picture's label and
+ * Prompt, "Frame 1 is being written" in the empty frame, and "Kael is starting the scene…" by the
+ * title. It keeps the work's own signs, the progress line along the frame's top and the line of
+ * work, which says only "Rendering…" by its spinner (the owner, 2026-12-08: with all of them hidden
+ * nothing showed the picture was being made; the Image Model, the backend and the steps it names
+ * are more than a viewer needs). The sweep round the frame is drawn by the edit (`FADE`).
  */
-const CLUTTER = ['span[role="status"].animate-pulse', '[data-picture-label]', '[data-open-prompt]', '[data-frame-jobs-line]', '[data-jobs-line]', '[data-jobs-progress]']
-const FADE = ['.render-sweep::after', '.render-sweep::before', '[data-not-pictured] > div']
+const CLUTTER = ['span[role="status"].animate-pulse', '[data-picture-label]', '[data-open-prompt]']
+/**
+ * The sweep round the frame, drawn by the edit instead (`Sweep.tsx`): the app's turns every 1.6 s,
+ * and sped up with the waits it raced (the owner, 2026-12-08).
+ */
+const FADE = ['[data-not-pictured] > div', '.render-sweep::after']
+/** The line of work's caret, which opens its list of jobs: taken out, so the pill closes up. */
+const COLLAPSE = ['[data-jobs-line] > [data-icon="chevron-down"]']
+/** The line of work as only "Rendering…" by its spinner, the progress line above it kept. */
+const SAYS = [{ selector: '[data-jobs-line] > span.truncate', text: 'Rendering…' }]
 
 export default async function start(opts: { dark?: boolean; rehearse?: boolean; clean?: boolean }) {
   const suffix = `${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}${opts.rehearse ? '-rehearsal' : ''}`
@@ -53,6 +63,7 @@ export default async function start(opts: { dark?: boolean; rehearse?: boolean; 
   try {
     const { page } = scenario
     await page.locator('[data-start]').waitFor()
+    if (opts.clean) await declutter(page, SCENARIO_CLUTTER)
     await page.mouse.move(0, 0)
     await closeUp(page, '[data-start-bar]', { scale: 2.2, left: 0.25 })
     made.push(
@@ -71,6 +82,9 @@ export default async function start(opts: { dark?: boolean; rehearse?: boolean; 
     await scenario.close()
   }
 
+  // `START_PART=click` records only the click, leaving a take of the opening as it is.
+  if (process.env.START_PART === 'click') return made
+
   // The opening, live: a clone of the main story taken back to its Cast (the app's Restart), Begin
   // pressed from a cold Text Model, Kael's Reply streaming in and his picture forming from nothing.
   const app = await openApp('/', { ...opts, store: { 'roleplay-render-replies': opts.rehearse ? '0' : '1' } })
@@ -81,7 +95,10 @@ export default async function start(opts: { dark?: boolean; rehearse?: boolean; 
     clone = await cloneMain(page, main, 0, { speech: false })
     const restarted = await page.request.post(`/api/sessions/${clone}/restart`, { data: {} })
     if (!restarted.ok()) throw new Error(`Restart: ${restarted.status()} ${await restarted.text()}`)
-    if (opts.clean) await declutter(page, CLUTTER, [], FADE)
+    if (opts.clean) {
+      await declutter(page, CLUTTER, COLLAPSE, FADE)
+      await sayInstead(page, SAYS)
+    }
     await page.goto(`/roleplay/${clone}`)
     await page.locator('[data-begin]').waitFor()
     // The Look & Cast drawer opens itself for the Cast's review: closed, as the player would.

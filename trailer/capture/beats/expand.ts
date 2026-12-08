@@ -10,9 +10,9 @@
  * page, its spinner and its words are the app's own. Nothing is saved: the draft is this
  * browser's, gone when it closes.
  */
-import { BRIEF } from './brief.ts'
+import { BELOW_THE_BRIEF, BRIEF } from './brief.ts'
 import type { BrowserContext } from 'playwright-core'
-import { clickAndMark, closeUp, openApp, pause, record, wide } from '../record.ts'
+import { clickAndMark, closeUp, declutter, openApp, pause, record, sayInstead, wide } from '../record.ts'
 
 /** The Scenario the Expand lands on, and how long it seems to take. */
 const LANDS_ON = 'the-rain-soaked-tavern'
@@ -27,13 +27,18 @@ export async function landOnTheTavern(context: BrowserContext, ms = EXPANDING_MS
   })
 }
 
-export default async function expand(opts: { dark?: boolean; take?: number }) {
+export default async function expand(opts: { dark?: boolean; take?: number; clean?: boolean }) {
   const app = await openApp('/', { ...opts, routes: (context) => landOnTheTavern(context) })
   const { page } = app
   try {
+    if (opts.clean) {
+      await declutter(page, BELOW_THE_BRIEF)
+      // The app's line names the Text Model and what it's doing; the trailer says only this.
+      await sayInstead(page, [{ selector: '[data-expand-status] > span.text-muted', text: 'Expanding…' }])
+    }
     await page.locator('[data-brief]').fill(BRIEF)
     await closeUp(page, '[data-own-brief]', 0.75)
-    const name = `expand${opts.dark ? '-dark' : ''}${opts.take ? `-${opts.take}` : ''}`
+    const name = `expand${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}${opts.take ? `-${opts.take}` : ''}`
     const made = await record(page, name, async () => {
       await pause(page, 1200)
       await clickAndMark(page, '[data-open-brief]', 'Open')

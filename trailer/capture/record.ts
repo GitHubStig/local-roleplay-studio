@@ -264,18 +264,27 @@ export async function record(
  * fixed enlargement, for a line as wide as the page that can only run off, with `left` putting its
  * start that far across the frame rather than centring it, and `top` its top that far down (for
  * an element taller than the frame, whose middle would be off it). In the page's own pixels, as the
- * device scale draws them (`openApp`).
+ * device scale draws them (`openApp`). `glideMs` moves there from the close-up shown now, eased, as
+ * a camera pans in the recording itself (and waits for it), rather than cutting.
  */
 export async function closeUp(
   page: Page,
   selector: string,
   how: number | { fill?: number; scale?: number; left?: number; top?: number } = 0.7,
+  glideMs = 0,
 ): Promise<void> {
   const { fill = 0.7, scale, left, top } = typeof how === 'number' ? { fill: how } : how
-  await wide(page)
+  if (!glideMs) await wide(page)
   await page.locator(selector).first().evaluate(
-    (el, { fill, scale, left, top }) => {
+    (el, { fill, scale, left, top, glideMs }) => {
+      // Measured as the page lays it out, without the close-up shown now (put back before a frame is
+      // drawn, so a glide starts from it).
+      const now = document.body.style.transform
+      document.body.style.transition = 'none'
+      document.body.style.transform = ''
       const r = el.getBoundingClientRect()
+      document.body.style.transform = now
+      void document.body.offsetWidth
       const s = scale ?? (innerWidth * fill) / r.width
       const [cx, cy] = [r.x + r.width / 2, r.y + r.height / 2]
       const x = left === undefined ? innerWidth / 2 - s * cx : innerWidth * left - s * r.x
@@ -290,10 +299,12 @@ export async function closeUp(
       }
       document.documentElement.style.background = behind
       document.body.style.transformOrigin = '0 0'
+      if (glideMs) document.body.style.transition = `transform ${glideMs}ms cubic-bezier(0.65, 0, 0.35, 1)`
       document.body.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`
     },
-    { fill, scale, left, top },
+    { fill, scale, left, top, glideMs },
   )
+  if (glideMs) await page.waitForTimeout(glideMs + 100)
 }
 
 /** Back to the whole page from a close-up (`closeUp`), as a page the app moves to keeps it. */
@@ -378,6 +389,30 @@ export async function declutter(page: Page, selectors: string[], collapse: strin
     else document.addEventListener('DOMContentLoaded', add)
   }, css)
   await page.addStyleTag({ content: css })
+}
+
+/**
+ * Puts `text` in place of what each element matching a selector says, in this browser only, as the
+ * app changes it: a mock, for a line that says more than a viewer needs (the owner, 2026-12-08:
+ * "Rendering…" rather than the Image Model, the backend and the steps). Set up before the page
+ * opens, or on the page open now.
+ */
+export async function sayInstead(page: Page, lines: { selector: string; text: string }[]): Promise<void> {
+  const watch = (lines: { selector: string; text: string }[]) => {
+    const apply = () => {
+      for (const { selector, text } of lines) {
+        for (const el of document.querySelectorAll(selector)) if (el.textContent !== text) el.textContent = text
+      }
+    }
+    const start = () => {
+      apply()
+      new MutationObserver(apply).observe(document.body, { childList: true, subtree: true, characterData: true })
+    }
+    if (document.body) start()
+    else document.addEventListener('DOMContentLoaded', start)
+  }
+  await page.context().addInitScript(watch, lines)
+  await page.evaluate(watch, lines)
 }
 
 /** A frame's file in a capture's working folder. */

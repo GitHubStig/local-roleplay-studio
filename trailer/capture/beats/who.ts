@@ -10,7 +10,13 @@
 import { BRIEF } from './brief.ts'
 import { landOnTheTavern } from './expand.ts'
 import type { Page } from 'playwright-core'
-import { closeUp, mark, openApp, pause, record, SCALE } from '../record.ts'
+import { closeUp, declutter, mark, openApp, pause, record, SCALE } from '../record.ts'
+
+/**
+ * The Scenario page's Save menu, out of the clean takes of the page (the owner, 2026-12-08): a
+ * player's tool, not what the beat shows.
+ */
+export const SCENARIO_CLUTTER = ['[data-save-menu-button]']
 
 /**
  * Makes Kael the player and Elara the Character, as `who` sets up off screen before flipping her
@@ -21,7 +27,7 @@ export async function kaelPlays(page: Page): Promise<void> {
   await page.locator('[data-role="elara"]').selectOption('character')
 }
 
-export default async function who(opts: { dark?: boolean }) {
+export default async function who(opts: { dark?: boolean; clean?: boolean }) {
   const app = await openApp(`/scenario?brief=${encodeURIComponent(BRIEF)}`, {
     ...opts,
     routes: (context) => landOnTheTavern(context, 0),
@@ -31,6 +37,7 @@ export default async function who(opts: { dark?: boolean }) {
     const kael = page.locator('[data-role="kael"]')
     const elara = page.locator('[data-role="elara"]')
     await kael.waitFor()
+    if (opts.clean) await declutter(page, SCENARIO_CLUTTER)
     await kaelPlays(page)
     // Her row near the top of the People column (which scrolls on its own), as Kael's sits when
     // the page opens, so the header and Start Roleplay stay in the shot.
@@ -42,7 +49,7 @@ export default async function who(opts: { dark?: boolean }) {
     })
     await page.mouse.move(0, 0)
     await closeUp(page, '[data-role="elara"]', { scale: 2.4, left: 0.3 })
-    return await record(page, `who${opts.dark ? '-dark' : ''}`, async () => {
+    return await record(page, `who${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}`, async () => {
       await pause(page, 1500)
       const box = (await elara.boundingBox())!
       mark('click', 'you play', [Math.round((box.x + box.width / 2) * SCALE), Math.round((box.y + box.height / 2) * SCALE)])

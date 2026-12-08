@@ -1,7 +1,8 @@
 /**
  * Act 1 opens in silence: a very close, slightly tilted shot of the caret blinking on Home, all around
  * it out of focus; then the Brief typed, the focus following the caret and widening, the screen
- * turning flat and the camera pulling back until the whole box shows (`brief.mp4`).
+ * turning flat and the camera pulling back until the whole box shows (`brief-clean.mp4`: Home's
+ * Scenarios below the box left out).
  */
 import { AbsoluteFill, interpolate } from 'remotion'
 import { Camera, type View } from '../camera.tsx'
@@ -42,7 +43,7 @@ function typedBy(marks: Mark[], t: number): number {
 }
 
 function Brief() {
-  const marks = useMarks('brief')
+  const marks = useMarks('brief-clean')
   const typingStart = CARET
   const typingEnd = piecesSeconds(PIECES)
   const view = (s: number): View => {
@@ -76,7 +77,7 @@ function Brief() {
   return (
     <AbsoluteFill>
       <Camera view={view}>
-        <Capture name='brief' pieces={PIECES} />
+        <Capture name='brief-clean' pieces={PIECES} />
       </Camera>
       <Sounds marks={marks} pieces={PIECES} />
     </AbsoluteFill>
