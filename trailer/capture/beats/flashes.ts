@@ -10,6 +10,9 @@
  *   flash-prompt-edit     its Image Prompt edited by hand (on a clone, not saved)
  *   flash-theme     light to dark and back by the rail's theme button, on Home
  *   flash-theme-chain  the same on the Night Market Chain
+ *   flash-music     the tavern's Cues pressed in turn, close on the Music drawer
+ *   flash-music-score  its Score's palette, the instruments chosen
+ *   flash-play-…    play anyone: Red, Fenris, the Guest, Duchess, each held on a Frame of its own side
  *   flash-compare   the landscape Chain's (affe) Compare, every one of its 11 Image Models shown,
  *                   panned across
  *   flash-scores    the same Session's style scores
@@ -28,6 +31,14 @@ const NIGHT_MARKET = '20261204-134931-a799'
 const LANDSCAPE = '20261014-055900-affe'
 /** A horizon pair (Night Market), drawn facing us and turned round by a Camera move, From behind. */
 const PAIR = '20261206-100046-9ff5'
+/** The main story, the tavern as Elara: its Score and five Cues. */
+const TAVERN = '20261204-120425-0b66'
+/** The Music drawer's own clutter: counts, timings, the hindsight run, the Reply quoted again, the
+ * reading of it, and the buttons to direct again or make a new take. */
+const MUSIC = [
+  '[data-cue-counts]', '[data-hindsight]', '[data-direct]', '[data-line]', '[data-reading]',
+  '[data-cue-track-timings]', '[data-direct-timings]', '[data-cue-take]', '[data-score-timings]',
+]
 
 /** Opens the picture to edit, starting from its front-facing original: FLUX.3 Klein Edit hasn't
  * edited it, and a model's first edit starts from the Original. Nothing is sent. */
@@ -76,10 +87,30 @@ async function promptOf(page: Page, index: number): Promise<void> {
   await closeUp(page, '[data-prompt-panel]', 0.6)
 }
 
-/** What the picture shows on every page: its label ("Frame 5 of 5") and its Prompt button. */
-const PICTURE = ['[data-picture-label]', '[data-open-prompt]']
+/** What the picture shows on every page: its label ("Frame 5 of 5"), its Prompt button, and
+ * "Edited" on one with an edit picked. */
+const PICTURE = ['[data-picture-label]', '[data-open-prompt]', '[data-edited]']
 /** All Frames' own: the models' chips (the columns say it again), Export, the columns' handles. */
 const ALL_FRAMES = ['[data-model-chips]', '[data-all-frames] [data-export]', '[data-move-column]', '[data-toggle-prompts]']
+
+/**
+ * Play anyone (stage 7): a Roleplay of the same story from another side, held on a Frame of it, its
+ * Message box naming who you play ("What Fenris says or does…"). Frames picked from each Session's
+ * pictures, the player's character in them (2026-12-08; cheap to change).
+ */
+function playAs(who: string, session: string, frame: number): Flash {
+  return {
+    name: `flash-play-${who}`,
+    path: `/roleplay/${session}`,
+    // The box's line kept, as it names who you play; its buttons hidden.
+    clutter: [...PICTURE, '[data-floating-box] button'],
+    setUp: async (page) => {
+      await page.locator(`[data-tile="${frame - 1}"]`).click()
+      await page.locator(`[data-exchange="${frame - 1}"][aria-current="true"]`).waitFor()
+    },
+    act: (page) => pause(page, 2500),
+  }
+}
 
 const FLASHES: Flash[] = [
   {
@@ -246,6 +277,53 @@ const FLASHES: Flash[] = [
       await pause(page, 1500)
     },
   },
+  {
+    // The music changing with the story: the tavern's five Cues pressed in turn, close on the Music
+    // drawer, each with its mood and instruments. On a clone, as the drawer can direct and steer.
+    name: 'flash-music',
+    path: '/roleplay/:id',
+    clone: TAVERN,
+    // The Reply's text beside the drawer, and the box to steer a Cue.
+    clutter: ['[data-transcript]', '[data-floating-box]'],
+    collapse: [...MUSIC, '[data-cue-steer]', '[data-keep-steer]'],
+    setUp: async (page) => {
+      await page.locator('[data-open-music]').click()
+      await page.locator('[data-cue-strip] [data-cue]').first().waitFor()
+      await page.locator('[data-cue-strip] [data-cue]').first().click()
+    },
+    act: async (page) => {
+      const cues = page.locator('[data-cue-strip] [data-cue]')
+      await closeUp(page, '[data-cues]', { scale: 2, left: 0.19, top: 0.06 })
+      await pause(page, 1500)
+      for (let i = 1; i < (await cues.count()); i++) {
+        await cues.nth(i).dispatchEvent('click')
+        mark('click', `Cue ${i + 1}`)
+        await closeUp(page, '[data-cues]', { scale: 2, left: 0.19, top: 0.06 })
+        await pause(page, 1600)
+      }
+    },
+  },
+  {
+    // The Score's own palette: the instruments chosen for the whole story.
+    name: 'flash-music-score',
+    path: '/roleplay/:id',
+    clone: TAVERN,
+    clutter: [],
+    collapse: [...MUSIC, '[data-score-avoid]', '[data-score-tempo]'],
+    setUp: async (page) => {
+      await page.locator('[data-open-music]').click()
+      await page.locator('[data-score]').waitFor()
+      await page.locator('[data-score]').scrollIntoViewIfNeeded()
+    },
+    act: async (page) => {
+      await closeUp(page, '[data-score]', 0.5)
+      await pause(page, 3500)
+    },
+  },
+  playAs('red', '20261205-011148-c935', 4),
+  playAs('fenris', '20261201-091630-7983', 5),
+  playAs('guest', '20261205-011236-be47', 5),
+  playAs('duchess', '20261205-005928-c736', 4),
   {
     name: 'flash-compare',
     path: `/sessions/${LANDSCAPE}`,

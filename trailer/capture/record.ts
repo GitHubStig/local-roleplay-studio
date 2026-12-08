@@ -220,24 +220,25 @@ export async function record(
  * laying it out again, so a close shot stays as sharp as the rest (zooming the full frame in the
  * edit would blur it). By `fill`, it spans that much of the frame's width, centred; by `scale`, a
  * fixed enlargement, for a line as wide as the page that can only run off, with `left` putting its
- * start that far across the frame rather than centring it. In the page's own pixels, as the
+ * start that far across the frame rather than centring it, and `top` its top that far down (for
+ * an element taller than the frame, whose middle would be off it). In the page's own pixels, as the
  * device scale draws them (`openApp`).
  */
 export async function closeUp(
   page: Page,
   selector: string,
-  how: number | { fill?: number; scale?: number; left?: number } = 0.7,
+  how: number | { fill?: number; scale?: number; left?: number; top?: number } = 0.7,
 ): Promise<void> {
-  const { fill = 0.7, scale, left } = typeof how === 'number' ? { fill: how } : how
+  const { fill = 0.7, scale, left, top } = typeof how === 'number' ? { fill: how } : how
   await wide(page)
   await page.locator(selector).first().evaluate(
-    (el, { fill, scale, left }) => {
+    (el, { fill, scale, left, top }) => {
       const r = el.getBoundingClientRect()
       const s = scale ?? (innerWidth * fill) / r.width
       const [cx, cy] = [r.x + r.width / 2, r.y + r.height / 2]
       const x = left === undefined ? innerWidth / 2 - s * cx : innerWidth * left - s * r.x
       const tx = x
-      const ty = innerHeight / 2 - s * cy
+      const ty = top === undefined ? innerHeight / 2 - s * cy : innerHeight * top - s * r.y
       // Past the page's edge, the colour behind the element rather than white: the first of its
       // ancestors that has one (not its own: a chip or a box is lighter than the page).
       let behind = 'transparent'
@@ -249,7 +250,7 @@ export async function closeUp(
       document.body.style.transformOrigin = '0 0'
       document.body.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`
     },
-    { fill, scale, left },
+    { fill, scale, left, top },
   )
 }
 
