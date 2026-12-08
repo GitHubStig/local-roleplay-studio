@@ -41,11 +41,12 @@ export default async function sheets(opts: { dark?: boolean; clean?: boolean }) 
     if (opts.clean) {
       // And each sheet's Redo and Change…, a Person's Remove and the fold carets.
       // The tick and the caret taken out of the line, not just hidden, so each name starts at the
-      // left, in line with its identity below (hidden, they left it indented; the owner, 2026-12-08).
+      // left, in line with its identity below (hidden, they left it indented; the owner, 2026-12-08);
+      // and Redo and Change…'s row, so the gap under a sheet is the gap under a name.
       await declutter(page, [
         '[data-subject] > summary > span.min-w-0.truncate.text-muted',
-        '[data-sheet-redo]', '[data-sheet-change]', '[data-subject] > summary > button[aria-label^="Remove"]',
-      ], ['[data-look-sheets]', '[data-sheet-tick]', '[data-subject] .fold-caret'])
+        '[data-subject] > summary > button[aria-label^="Remove"]',
+      ], ['[data-look-sheets]', '[data-sheet-tick]', '[data-subject] .fold-caret', '[data-sheet] > div:has(> [data-sheet-redo])'])
     }
     // Opened before recording: a page loading gives no screenshots.
     await page.goto(`/roleplay/${id}`)
