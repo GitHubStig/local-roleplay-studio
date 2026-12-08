@@ -1,17 +1,19 @@
 /**
  * Captures beats of the trailer from the running app (`deno task dev` at the repo's root first):
  *
- *   npm run capture -- <beat>… [--dark] [--takes N]     e.g. npm run capture -- expand --takes 4
+ *   npm run capture -- <beat>… [--dark] [--takes N] [--rehearse]     e.g. npm run capture -- expand --takes 4
  *   npm run capture -- all [--dark]
  *
  * Each beat is a file in `beats/`, writing one or more `assets/captures/<beat>…[-dark][-take].mp4`.
  * `--takes` records a beat that comes out differently each time (a real Expand) N times, for the
- * owner to pick the take.
+ * owner to pick the take. `--rehearse` runs a beat that renders without rendering, to check its
+ * timing and layout while the image backend is busy: what it writes is named `…-rehearsal`.
  */
 import { readdirSync } from 'node:fs'
 
 const args = process.argv.slice(2)
 const dark = args.includes('--dark')
+const rehearse = args.includes('--rehearse')
 const takesAt = args.indexOf('--takes')
 const takes = takesAt >= 0 ? Number(args[takesAt + 1]) : 0
 const all = readdirSync(new URL('./beats/', import.meta.url)).map((f) => f.replace(/\.ts$/, ''))
@@ -24,7 +26,7 @@ if (beats.length === 0 || beats.some((b) => !all.includes(b))) {
 for (const beat of beats) {
   const { default: capture } = await import(`./beats/${beat}.ts`)
   for (const take of takes ? Array.from({ length: takes }, (_, i) => i + 1) : [undefined]) {
-    const made: { file: string; framesASecond: number; note?: string }[] = [await capture({ dark, take })].flat()
+    const made: { file: string; framesASecond: number; note?: string }[] = [await capture({ dark, take, rehearse })].flat()
     for (const { file, framesASecond, note } of made) {
       console.log(`${beat}: ${file} (${framesASecond.toFixed(1)} frames a second from Chromium)${note ? `: ${note}` : ''}`)
     }

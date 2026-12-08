@@ -82,11 +82,14 @@ export async function openApp(
   return { browser, page, close: () => browser.close() }
 }
 
-/** A moment the edit puts a sound on: a key, a backspace, a click. */
+/**
+ * A moment the edit puts a sound on: a key, a backspace, a click, or a clip the page starts playing
+ * (a Listen's line), which can come a moment after its click.
+ */
 export interface Mark {
   /** Seconds from the video's first frame. */
   t: number
-  kind: 'key' | 'backspace' | 'click'
+  kind: 'key' | 'backspace' | 'click' | 'plays'
   /** The key typed, or what was clicked. */
   what?: string
   /** Where a click landed, in the frame's pixels, for the edit to draw a pointer there. */
@@ -270,6 +273,16 @@ export async function tallEnough(page: Page, selectors: string[]): Promise<void>
     await page.setViewportSize({ width, height: Math.ceil(height + short + 20) })
     await pause(page, 300)
   }
+}
+
+/**
+ * Moves the pointer out of the way, to the window's bottom right corner: on the page's background
+ * there, wide or close, where the top left can be over a picture once a close-up scales the page,
+ * which showed its toolbar (2026-12-07).
+ */
+export async function clear(page: Page): Promise<void> {
+  const { width, height } = page.viewportSize()!
+  await page.mouse.move(width - 1, height - 1)
 }
 
 /** A frame's file in a capture's working folder. */

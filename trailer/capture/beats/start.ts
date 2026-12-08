@@ -8,34 +8,18 @@
  * API, the page didn't know of the job and showed no picture forming), which forms from a blur as any render does and,
  * with the same Image Prompt, seed and Image Model, comes out as 0b66's, byte for byte (checked).
  * A live Begin couldn't be: on a restarted clone, the Reply came out as 0b66's in 3 runs of 10 and
- * the picture in 1 (the Text Model and the Art Agent aren't repeatable enough, 2026-12-07; the
- * owner picked this over faking the stream). So the Reply is already there as the picture forms;
+ * the picture in 1, run back to back (the owner picked this over faking the stream, 2026-12-07);
+ * the cause, found later, was Ollama's prompt cache: from a cold Text Model they repeat
+ * (`mainStory.ts`). So the Reply is already there as the picture forms;
  * the edit can bring its parts in one by one, as the app shows them. The clone and the click's
  * own Session are deleted after.
  */
-import { createHash } from 'node:crypto'
-import { copyFileSync, readFileSync } from 'node:fs'
+import { copyFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Page } from 'playwright-core'
 import { BRIEF } from './brief.ts'
 import { landOnTheTavern } from './expand.ts'
+import { cloneMain, idle, mainStory, pictureFile, renderAgain, sameAsMain } from '../mainStory.ts'
 import { CAPTURES, clickAndMark, closeUp, openApp, pause, record } from '../record.ts'
-
-const MAIN = '20261204-120425-0b66'
-/** The app's Sessions, where the pictures are compared. */
-const SESSIONS = new URL('../../../sessions/', import.meta.url).pathname
-
-const hashOf = (file: string) => createHash('md5').update(readFileSync(file)).digest('hex')
-
-/** Waits until none of the Session's jobs is queued or running. */
-async function idle(page: Page, id: string): Promise<void> {
-  for (let i = 0; i < 900; i++) {
-    const jobs: { status: string }[] = await (await page.request.get(`/api/sessions/${id}/jobs`)).json()
-    if (!jobs.some((j) => j.status === 'queued' || j.status === 'running')) return
-    await pause(page, 1000)
-  }
-  throw new Error(`${id} stayed busy`)
-}
 
 export default async function start(opts: { dark?: boolean }) {
   const suffix = opts.dark ? '-dark' : ''
@@ -85,30 +69,9 @@ export default async function start(opts: { dark?: boolean }) {
   const { page } = app
   let clone: string | undefined
   try {
-    const main = await (await page.request.get(`/api/sessions/${MAIN}`)).json()
-    // Left out of the clone, as a story just begun has neither: the face-pass versions (0b66 uses
-    // its renders, so a picture would be labelled "Without the face pass") and the spoken lines
-    // (each with its speaker and delivery, "with a sigh").
-    const leftOut = {
-      imageModels: [], upscales: false, edits: false, beforeFaces: true, chosenOnly: false,
-      calls: false, threeD: [], sound: ['speech'], clips: {},
-    }
-    clone = (await (await page.request.post(`/api/sessions/${MAIN}/clone`, { data: { leftOut } })).json()).id
-    if (!clone) throw new Error('The clone failed')
-    // A clone is titled "… (copy)", which the page shows: the main story's own title.
-    await page.request.patch(`/api/sessions/${clone}`, { data: { title: main.title } })
-    // No face pass after the render, as 0b66's Frames use their renders (the owner, 2026-12-04).
-    await page.request.put(`/api/sessions/${clone}/auto-faces`, { data: { on: false } })
-    const latest = main.frames.length - 1
-    const undone = await page.request.delete(`/api/sessions/${clone}/roleplay/frames/1?latest=${latest}`)
-    if (!undone.ok()) throw new Error(`Undo: ${undone.status()} ${await undone.text()}`)
-    await idle(page, clone)
-    // Rendered once off camera: 0b66's picture is its render, kept beside a face-pass version it
-    // doesn't use, so it's labelled "Without the face pass" until a render without one replaces it
-    // (the same picture, as the prompt, seed and model are).
-    await page.request.post(`/api/sessions/${clone}/jobs`, { data: { kind: 'render', frameIndex: 0 } })
-    await pause(page, 1000)
-    await idle(page, clone)
+    const main = await mainStory(page)
+    clone = await cloneMain(page, main, 0, { speech: false })
+    await renderAgain(page, clone, 0)
     await page.goto(`/roleplay/${clone}`)
     await page.locator('[data-open-cast]').waitFor()
     await page.mouse.move(0, 0)
@@ -127,11 +90,10 @@ export default async function start(opts: { dark?: boolean }) {
         await pause(page, 2500)
       }),
     )
+    const { picture: same } = await sameAsMain(page, main, clone, 0)
     const s = await (await page.request.get(`/api/sessions/${clone}`)).json()
     const mine = s.frames[0].pictures.find((p: { imageModel: string }) => p.imageModel === s.settings.imageModel)
-    const theirs = main.frames[0].pictures.find((p: { imageModel: string }) => p.imageModel === main.settings.imageModel)
-    const same = hashOf(join(SESSIONS, clone, mine.file)) === hashOf(join(SESSIONS, MAIN, theirs.file))
-    copyFileSync(join(SESSIONS, clone, mine.file), join(CAPTURES, `start-picture${suffix}.png`))
+    copyFileSync(pictureFile(clone, mine.file), join(CAPTURES, `start-picture${suffix}.png`))
     const note = `the picture ${same ? 'is' : "isn't"} 0b66's, ${s.frames.length} Frame`
     return made.map((m) => ({ ...m, note }))
   } finally {

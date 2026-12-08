@@ -7,7 +7,7 @@
  */
 import { BRIEF } from './brief.ts'
 import { landOnTheTavern } from './expand.ts'
-import { closeUp, mark, openApp, pause, record } from '../record.ts'
+import { closeUp, mark, openApp, pause, record, SCALE } from '../record.ts'
 
 export default async function who(opts: { dark?: boolean }) {
   const app = await openApp(`/scenario?brief=${encodeURIComponent(BRIEF)}`, {
@@ -23,7 +23,7 @@ export default async function who(opts: { dark?: boolean }) {
     return await record(page, `who${opts.dark ? '-dark' : ''}`, async () => {
       await pause(page, 1500)
       const box = (await kael.boundingBox())!
-      mark('click', 'you play', [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)])
+      mark('click', 'you play', [Math.round((box.x + box.width / 2) * SCALE), Math.round((box.y + box.height / 2) * SCALE)])
       await kael.selectOption('player')
       await page.locator('[data-role="elara"]').selectOption('character')
       await pause(page, 2000)
