@@ -121,7 +121,9 @@ export default async function clips(opts: { dark?: boolean; clean?: boolean }) {
     // take kept the menu's close-up, so the clip never showed playing on the picture (2026-12-08).
     await wide(page)
     const already = await madeKinds()
-    const onCamera = ['play-out', ...OFF_CAMERA].find((k) => !already.includes(k))
+    // `CLIPS_REDO=<kind>` makes a kind again on camera (Redo clip; the one it replaces stays in the
+    // Session's folder, unused).
+    const onCamera = process.env.CLIPS_REDO ?? ['play-out', ...OFF_CAMERA].find((k) => !already.includes(k))
     if (onCamera) made.push(
       await record(page, `clip-make${suffix}`, async () => {
         await pause(page, 800)
