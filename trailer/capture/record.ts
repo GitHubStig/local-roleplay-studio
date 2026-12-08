@@ -20,6 +20,16 @@ import { HOME_SESSIONS } from './showcase.ts'
 /** Where captures go: gitignored, as they're large and made again from the app. */
 export const CAPTURES = new URL('../assets/captures/', import.meta.url).pathname
 
+/**
+ * How long each step took and by which model ("Text 3.7 s by gemma-4-26b… · Image 17.7 s by Krea 2
+ * + LoRA · ComfyUI"), wherever the app says it: out of every clean take (the owner, 2026-12-08:
+ * welcome when watching speed, not in the trailer).
+ */
+export const TIMINGS = [
+  '[data-timings]', '[data-reply-timings]', '[data-picture-timings]', '[data-render-timings]',
+  '[data-direct-timings]', '[data-score-timings]', '[data-cue-track-timings]',
+]
+
 /** The app, as `deno task dev` serves it. */
 const BASE = `http://127.0.0.1:${process.env.WEB_PORT ?? 5180}`
 
@@ -64,6 +74,8 @@ export async function openApp(
      * seconds (2026-12-08).
      */
     gpu?: boolean
+    /** A clean take: the timings taken out wherever they show (`TIMINGS`). */
+    clean?: boolean
   } = {},
 ): Promise<Opened> {
   const browser = await chromium.launch(
@@ -92,6 +104,17 @@ export async function openApp(
     },
   )
   await opts.routes?.(context)
+  if (opts.clean) {
+    await context.addInitScript((css) => {
+      const add = () => {
+        const style = document.createElement('style')
+        style.textContent = css
+        document.head.append(style)
+      }
+      if (document.head) add()
+      else document.addEventListener('DOMContentLoaded', add)
+    }, `${TIMINGS.join(',\n')} { display: none !important; }`)
+  }
   const page = await context.newPage()
   page.on('pageerror', (err) => console.error(`page error: ${err.message}`))
   await page.goto(BASE + path)
