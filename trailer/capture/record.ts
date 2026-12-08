@@ -59,9 +59,16 @@ export async function openApp(
     viewport?: { width: number; height: number }
     /** A phone's touch screen, which can't hover (what hovering shows is always there). */
     touch?: boolean
+    /**
+     * The Mac's GPU (Metal) for WebGL, as the 3D viewers draw: in software, a screenshot of one took
+     * seconds (2026-12-08).
+     */
+    gpu?: boolean
   } = {},
 ): Promise<Opened> {
-  const browser = await chromium.launch()
+  const browser = await chromium.launch(
+    opts.gpu ? { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader=false'] } : {},
+  )
   const context = await browser.newContext({
     baseURL: BASE,
     viewport: opts.viewport ?? LAYOUT,
