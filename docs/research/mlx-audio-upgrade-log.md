@@ -2,6 +2,21 @@
 
 Newest first. The procedure is in [mlx-audio-upgrade.md](../mlx-audio-upgrade.md). mlx-audio runs the voice service (`python/voice/serve.py`) on the Apple Silicon Mac only; the Windows PC speaks through ComfyUI.
 
+## 0.6.10 — Mac, 2026-12-08
+
+From 0.6.9. Only mlx-audio moved in the lock: mlx stays 0.32.4, transformers 5.20.2 and torch 2.15.0 (now on Python 3.15). Its Python range and required dependencies are unchanged. The one `pyproject` change caps `opentelemetry-api` in the `server` and `all` extras, which aren't installed. Read for the voice service:
+
+- **Encodec** (#1269): fixes to its Metal LSTM and batched decode. Only Bark, Vocos and Spark import it; neither Higgs nor Qwen3-TTS does.
+- **Higgs** (speaking) and **Qwen3-TTS** (designing): nothing changed.
+- The rest add Cohere Transcribe 2 and Nano (speech recognition), make the mlx-audio server leave `lang_code` to the model (#1278), and fix Maya-2's normalizer and Chatterbox Turbo. `serve.py` uses none of them.
+
+The same check as for 0.6.9, run on both versions through the service's own HTTP routes (port 8799, with `serve.py` beside each lock): one voice designed from a fixed description (seed 7) and four lines cloned from 0.6.9's clip (seed 3: plain, slow with a sigh and a pause, fast, and a whispered thought), with tavern-style text, the app's tags (`higgsText`) and its frame cap (`maxFrames`):
+
+- **Everything is byte for byte the same**, the designed voice and all four cloned lines. A Character's saved voice sounds exactly as before.
+- **The same time**: 2.5–4.8 s a line on both, 2.1 s to design (2.6). Memory polled from `/health` peaked at 4.6 GB designing and 9.7 GB speaking (7.7 and 10.3 on 0.6.9, with identical outputs). None of the four lines ran on.
+- The same two known warnings (transformers on the `qwen3_tts` type, the leaked semaphore at shutdown), none new.
+- Not run: the app itself (step 6). `serve.py` is unchanged and the service's outputs are identical.
+
 ## 0.6.9 — Mac, 2026-12-01
 
 From 0.6.8. Only mlx-audio moved in the lock: mlx stays 0.32.4, transformers 5.20.2 and torch 2.14.1. Its Python range and required dependencies are unchanged; the new `v2a` extra (PyAV, for video-to-audio with HunyuanVideo-Foley) isn't installed. Read for the voice service:
