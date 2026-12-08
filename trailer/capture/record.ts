@@ -329,12 +329,14 @@ export async function clear(page: Page): Promise<void> {
  * literal": what a viewer would stop to read or wonder about breaks the immersion). Hidden, not
  * removed, so nothing moves, but for `collapse`; kept across the page's own navigation and a reload.
  */
-export async function declutter(page: Page, selectors: string[], collapse: string[] = []): Promise<void> {
-  if (!selectors.length && !collapse.length) return
+export async function declutter(page: Page, selectors: string[], collapse: string[] = [], fade: string[] = []): Promise<void> {
+  if (!selectors.length && !collapse.length && !fade.length) return
   // `collapse`: taken out of the layout, so what's around closes up (a block whose gap would show).
+  // `fade`: see-through but there, for what the beat still clicks (a hidden button can't be).
   const css = [
     selectors.length ? `${selectors.join(',\n')} { visibility: hidden !important; }` : '',
     collapse.length ? `${collapse.join(',\n')} { display: none !important; }` : '',
+    fade.length ? `${fade.join(',\n')} { opacity: 0 !important; }` : '',
   ].join('\n')
   await page.context().addInitScript((css) => {
     const add = () => {
