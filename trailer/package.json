@@ -2,13 +2,23 @@
   "name": "local-roleplay-studio-trailer",
   "private": true,
   "type": "module",
-  "description": "The trailer: capture scripts that record the running app, and later the Remotion project that composes them (docs/showcase-plans.md)",
+  "description": "The trailer: capture scripts that record the running app, and the Remotion project that composes them (docs/showcase-plans.md)",
   "scripts": {
-    "capture": "node capture/run.ts"
+    "capture": "node capture/run.ts",
+    "studio": "remotion studio",
+    "render": "remotion render",
+    "check": "tsc -p ."
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/react": "^19.3.3",
     "playwright-core": "^1.65.2",
     "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.549"
   }
 }

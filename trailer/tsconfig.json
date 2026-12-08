@@ -9,7 +9,15 @@
     "verbatimModuleSyntax": true,
     "noEmit": true,
     "strict": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ],
+    "jsx": "react-jsx",
+    "skipLibCheck": true
   },
-  "include": ["capture"]
+  "include": [
+    "capture",
+    "src",
+    "remotion.config.ts"
+  ]
 }
