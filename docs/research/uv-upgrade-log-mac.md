@@ -1,5 +1,11 @@
 # uv upgrade log: Apple Silicon Mac
 
+## 2026-12-08 — uv 0.13.13
+
+On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.12 to 0.13.13 with `uv self update 0.13.13`. The [release notes](https://github.com/astral-sh/uv/releases/tag/0.13.13) bring no new managed Python builds and nothing these scripts use (new Pyodide targets, a better hint for an undeclared index in a PEP 723 script, preview proxy-index features, and fixes to `exclude-newer` and authentication), so Python stays at 3.15.2, 3.14.10 and 3.13.18.
+
+All six checked-in lockfiles passed `uv lock --script … --check`, and none changed. `--help` passed for all six with `--offline`. With weights already cached, SHARP made its 1,179,648-splat scene (66 MB) from `docs/bench/backends/seed7-mac.webp` (4.3 s load, 6.3 s make), and the style embedder returned CSD and CLIP vectors for that image and one caption (4.6 s load, 0.4 s embed). TripoSplat, LiTo, heads and voice inference weren't run: their environments are the ones 0.13.12 built and checked on 2026-12-02, unchanged.
+
 ## 2026-12-02 — Clearing uv's cache
 
 On the Mac (Apple silicon, 48 GB), uv's cache measured 33 GB by `du`, but uv installs here as APFS clones, which share their blocks with the cache's copy, so `du` counts them more than once. Reading each file's clone family and private size (`getattrlist`, `ATTR_CMNEXT_CLONEID` and `ATTR_CMNEXT_PRIVATESIZE`) showed `uv cache prune` would free 13.6 GB. As on the PC, though, Comfy Desktop's bundled uv 0.12.9 shares the cache (`wheels-v6`, `simple-v24`, `sdists-v9`, `git-v0`, `interpreter-v4`, which prune removes as old buckets), and prune would also have removed the six scripts' current environments, about 1.1 GB of whose packages it would have had to download again.
