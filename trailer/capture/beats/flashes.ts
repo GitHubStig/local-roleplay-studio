@@ -6,6 +6,10 @@
  *   flash-chain-changes  the same, close on its Action and What changed
  *   flash-camera    the Camera menu: From behind picked on a horizon pair's original (not sent)
  *   flash-camera-compare  that pair's versions side by side: facing us, then turned round
+ *   flash-prompt-changes  the Chain's Image Prompt between Frames, words added and removed
+ *   flash-prompt-edit     its Image Prompt edited by hand (on a clone, not saved)
+ *   flash-theme     light to dark and back by the rail's theme button, on Home
+ *   flash-theme-chain  the same on the Night Market Chain
  *   flash-compare   the landscape Chain's (affe) Compare, every one of its 11 Image Models shown,
  *                   panned across
  *   flash-scores    the same Session's style scores
@@ -18,7 +22,7 @@
  * `FLASHES=chain,scores npm run capture -- flashes` records only those.
  */
 import type { Page } from 'playwright-core'
-import { clear, clickAndMark, closeUp, declutter, mark, openApp, pause, record, SCALE } from '../record.ts'
+import { clear, clickAndMark, closeUp, declutter, mark, openApp, pause, record, SCALE, typeLikeAPerson } from '../record.ts'
 
 const NIGHT_MARKET = '20261204-134931-a799'
 const LANDSCAPE = '20261014-055900-affe'
@@ -37,7 +41,10 @@ async function editTheOriginal(page: Page): Promise<void> {
 
 interface Flash {
   name: string
+  /** Where it opens; `:id` is the clone's, with `clone`. */
   path: string
+  /** A Session cloned first (renamed back to its title, deleted after), for a flash that edits. */
+  clone?: string
   /** Values put in this browser's localStorage first. */
   store?: Record<string, string>
   /** Hidden in both takes. */
@@ -55,6 +62,18 @@ interface Flash {
 async function allFrames(page: Page, mode: string): Promise<void> {
   await page.locator('[data-all-frames-button]').click()
   await page.locator(`[data-all-frames] [data-mode="${mode}"]`).click()
+}
+
+/** A clone that keeps everything. */
+const KEEP_ALL = {
+  imageModels: [], upscales: false, edits: false, beforeFaces: false, chosenOnly: false,
+  calls: false, threeD: [], sound: [], clips: {},
+}
+
+/** Shows Frame `index` of a Chain, the Prompt drawer open on it, and frames the drawer close. */
+async function promptOf(page: Page, index: number): Promise<void> {
+  await page.locator(`[data-tile="${index}"]`).dispatchEvent('click')
+  await closeUp(page, '[data-prompt-panel]', 0.6)
 }
 
 /** What the picture shows on every page: its label ("Frame 5 of 5") and its Prompt button. */
@@ -144,6 +163,90 @@ const FLASHES: Flash[] = [
     },
   },
   {
+    // The Chain's Image Prompt between Frames: the words added highlighted, the ones removed struck
+    // through, Frame 2 to 5. On a clone, as its drawer edits.
+    name: 'flash-prompt-changes',
+    path: '/sessions/:id',
+    clone: NIGHT_MARKET,
+    clutter: [],
+    collapse: ['[data-prompt-panel] > .mb-1', '[data-timings]', '[data-prompt-panel] div:has(> label > [data-show-removed])'],
+    setUp: async (page) => {
+      await page.locator('[data-tile="1"]').click()
+      await page.locator('[data-open-prompt]').first().click()
+      await page.locator('[data-prompt]').waitFor()
+    },
+    act: async (page) => {
+      await promptOf(page, 1)
+      await pause(page, 1500)
+      for (let i = 2; i < 5; i++) {
+        await promptOf(page, i)
+        mark('click', `Frame ${i + 1}`)
+        await pause(page, 1800)
+      }
+    },
+  },
+  {
+    // The Image Prompt edited by hand: Edit, and a few words typed onto its end (not saved).
+    name: 'flash-prompt-edit',
+    path: '/sessions/:id',
+    clone: NIGHT_MARKET,
+    clutter: [],
+    collapse: ['[data-prompt-panel] > .mb-1 > p', '[data-timings]', '[data-prompt-editor] > p.text-xs'],
+    setUp: async (page) => {
+      await page.locator('[data-open-prompt]').first().click()
+      await page.locator('[data-edit-prompt]').waitFor()
+    },
+    act: async (page) => {
+      await closeUp(page, '[data-prompt-panel]', 0.6)
+      await pause(page, 1200)
+      await page.locator('[data-edit-prompt]').dispatchEvent('click')
+      const box = page.locator('[data-prompt-editor] textarea')
+      await box.waitFor()
+      await closeUp(page, '[data-prompt-panel]', 0.6)
+      mark('click', 'Edit')
+      await pause(page, 900)
+      await box.focus()
+      await box.evaluate((el: HTMLTextAreaElement) => {
+        el.selectionStart = el.selectionEnd = el.value.length
+        el.scrollTop = el.scrollHeight
+      })
+      await typeLikeAPerson(page, ' Snow begins to fall.', { seed: 4 })
+      await pause(page, 1500)
+    },
+  },
+  {
+    // Light to dark and back, by the rail's own theme button (Light, Dark, then System: light here).
+    name: 'flash-theme',
+    path: '/',
+    // Light to start: a fresh browser is on System, whose first step is Light, which looks the same.
+    store: { theme: 'light' },
+    clutter: [],
+    act: async (page) => {
+      await pause(page, 1500)
+      await clickAndMark(page, '[data-theme-button]', 'Dark')
+      await clear(page)
+      await pause(page, 2000)
+      await clickAndMark(page, '[data-theme-button]', 'Light')
+      await clear(page)
+      await pause(page, 1500)
+    },
+  },
+  {
+    name: 'flash-theme-chain',
+    path: `/sessions/${NIGHT_MARKET}`,
+    store: { theme: 'light' },
+    clutter: [...PICTURE],
+    act: async (page) => {
+      await pause(page, 1500)
+      await clickAndMark(page, '[data-theme-button]', 'Dark')
+      await clear(page)
+      await pause(page, 2000)
+      await clickAndMark(page, '[data-theme-button]', 'Light')
+      await clear(page)
+      await pause(page, 1500)
+    },
+  },
+  {
     name: 'flash-compare',
     path: `/sessions/${LANDSCAPE}`,
     // Every model's column shown: none hidden in this browser.
@@ -228,9 +331,17 @@ export default async function flashes(opts: { dark?: boolean; clean?: boolean })
   const only = process.env.FLASHES?.split(',').map((f) => `flash-${f.trim()}`)
   const made = []
   for (const flash of FLASHES.filter((f) => !only || only.includes(f.name))) {
-    const app = await openApp(flash.path, { ...opts, store: flash.store })
+    const app = await openApp('/', { ...opts, store: flash.store })
     const { page } = app
+    let clone: string | undefined
     try {
+      if (flash.clone) {
+        const original = await (await page.request.get(`/api/sessions/${flash.clone}`)).json()
+        clone = (await (await page.request.post(`/api/sessions/${flash.clone}/clone`, { data: { leftOut: KEEP_ALL } })).json()).id
+        await page.request.patch(`/api/sessions/${clone}`, { data: { title: original.title } })
+      }
+      await page.goto(flash.path.replace(':id', clone ?? ''))
+      await page.waitForLoadState('networkidle')
       // Set up first: a control hidden can't be pressed (Compare's Hide prompts wasn't).
       await flash.setUp?.(page)
       await declutter(page, [...(flash.always ?? []), ...(opts.clean ? flash.clutter : [])], opts.clean ? flash.collapse : [])
@@ -238,6 +349,7 @@ export default async function flashes(opts: { dark?: boolean; clean?: boolean })
       await pause(page, 1200)
       made.push(await record(page, `${flash.name}${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}`, () => flash.act(page)))
     } finally {
+      if (clone) await page.request.delete(`/api/sessions/${clone}`).catch(() => {})
       await app.close()
     }
   }

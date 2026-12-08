@@ -50,13 +50,18 @@ export async function openApp(
     scale?: number
     /** Requests answered in this browser (a faked Expand), set up before the page opens. */
     routes?: (context: BrowserContext) => Promise<void>
+    /** The window in CSS pixels, if not 1280×720 (a phone's, 390×844). */
+    viewport?: { width: number; height: number }
+    /** A phone's touch screen, which can't hover (what hovering shows is always there). */
+    touch?: boolean
   } = {},
 ): Promise<Opened> {
   const browser = await chromium.launch()
   const context = await browser.newContext({
     baseURL: BASE,
-    viewport: LAYOUT,
+    viewport: opts.viewport ?? LAYOUT,
     deviceScaleFactor: opts.scale ?? SCALE,
+    ...(opts.touch && { hasTouch: true, isMobile: true }),
     colorScheme: opts.dark ? 'dark' : 'light',
   })
   await context.addInitScript((store) => {
