@@ -74,6 +74,18 @@ quantized matrices (`experts.switch_glu.gate_proj`, `up_proj`, `down_proj`); Oll
 the original layout (`experts.gate_up_proj`, `experts.down_proj`), which only an `ollama create -q`
 from the full-precision weights writes (2026-10-05).
 
+**Qwen4 35B-A3B's MLX uploads are in the same split layout** (2026-12-08, read from their `config.json` and `model.safetensors.index.json`, nothing run). Both [orcarouter/Qwen4-35B-A3B-abliterated-MLX](https://huggingface.co/orcarouter/Qwen4-35B-A3B-abliterated-MLX) (gated; 34 and 43 GB folders, mixed 4–8-bit affine) and [nokeepai/Qwen4-35B-A3B-Unbound-MLX-8bit](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-MLX-8bit) (59.9 GB, 8-bit affine with 208 per-layer overrides) and its [6-bit sibling](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-MLX-6bit) (46.0 GB of weights, also with 208 overrides) store each layer's experts as `mlp.switch_mlp.gate_proj`, `up_proj` and `down_proj`, so they are expected to fail as above. `ollama pull hf.co/…` takes GGUFs only, so an MLX repo would need `hf download` and `ollama create`. A tag on ollama.com shows its engine in the registry manifest (`registry.ollama.ai/v2/<name>/manifests/<tag>`) with no download: one `application/vnd.ollama.image.model` layer is a GGUF, and many `application/vnd.ollama.image.tensor` layers are an MLX build (1,184 for `orcarouter/Qwen3.8-27B-Uncensored:mlx-4bit`). `orcarouter/Qwen4-35B-A3B-abliterated`'s three tags (`latest`, `mix-31g`, `mix-33g`, 30.9–33.1 GB) were all GGUFs then.
+
+**Qwen4 35B-A3B's n-gram table can stay on disk** (2026-12-08, read from safetensors and GGUF headers, nothing run). Qwen4 carries a per-layer embedding ("PLE") n-gram table of about 20.5 billion entries, read a few rows per token, so a runtime can leave it on the SSD; oMLX reportedly does, llama.cpp has a flag for it, and no source confirmed Ollama does ([Hugging Face blog](https://huggingface.co/blog/qwen4), [libre-software.net](https://libre-software.net/ai/qwen4-35b-a3b-mac-studio-m5-ultra/)). What stays in memory if it does:
+
+| Upload | All of it | Table | The rest |
+|---|---|---|---|
+| nokeepai MLX 6-bit | 46.0 GB | 16.7 GB | 29.3 GB |
+| [nokeepai MLX 4-bit](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-MLX-4bit) | 32.1 GB | 11.5 GB | 20.6 GB |
+| [alauzalbert/Qwen4-35B-A3B-Unbound](https://ollama.com/alauzalbert/Qwen4-35B-A3B-Unbound) (Ollama, GGUF) | 37.3 GB | 14.1 GB | 23.2 GB |
+
+The alauzalbert build is the one that could run in Ollama now: a GGUF (llama.cpp engine, architecture `qwen4exp`) in two files, a 23.2 GB Q4_K_M model (experts mostly Q4_K, attention Q8_0, imatrix-quantized) and a 14.1 GB file holding only the table (`per_layer_token_embd.weight`, Q5_0). Not yet checked: that Ollama 0.40.21 loads `qwen4exp`, and whether it keeps the table file on disk (about 23 GB in memory) or loads it (about 37 GB, which leaves little beside an image model on the Mac). Pull it and compare `ollama ps` with the free memory under a long prompt.
+
 ## Loading and speed, Mac against PC (2026-10-16)
 
 A raw timing of Ollama, outside the app, to choose which machine to test text-only features on. Both used Ollama 0.40.5 and the same script, which unloads every model, then sends one cold request and warm ones through `/api/chat` (`num_ctx` 16384, temperature 0, seed 42, at most 300 tokens out, Thinking off). The short prompt is the tavern Scenario with a request for the innkeeper's opening line (672 tokens). The long one repeats the Scenario to 8,218 tokens, about a 30-Frame Roleplay's history. One run each. The machines ran different models (the Mac's 12B wasn't run), so this compares each machine's best Text Model, not one model on two machines.
