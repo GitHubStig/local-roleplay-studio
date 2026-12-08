@@ -7,7 +7,8 @@ import { PICTURE_RATIO } from './pictureRatio'
  * picture (`picture` slot) beside what goes with it (`side`: a Roleplay's story, a Chain's Action,
  * a Storyboard's Beat), and the floating text box over its foot (`box`). On a wide screen the
  * picture grows to the height there is and the side keeps a book-page width beside it, the two
- * centred; on a phone they stack, and on a phone on its side (`short:`) they're side by side again. The picture's shape (`SessionPicture` sets it once loaded,
+ * centred, the side giving way to at most 45% of the stage where there isn't room for both (a drawer
+ * open on a laptop's window left the picture 136px wide beside a 608px story, 2026-12-08); on a phone they stack, and on a phone on its side (`short:`) they're side by side again. The picture's shape (`SessionPicture` sets it once loaded,
  * `ratio` until then) sizes both.
  */
 const props = withDefaults(defineProps<{
@@ -45,7 +46,7 @@ provide(PICTURE_RATIO, ratio)
       </section>
       <div
         class="flex min-h-0 flex-1 flex-col"
-        :class="{ 'short:w-[45%] short:flex-none lg:w-(--side) lg:flex-none': pictured && $slots.picture }"
+        :class="{ 'short:w-[45%] short:flex-none lg:w-[min(var(--side),45%)] lg:flex-none': pictured && $slots.picture }"
         data-stage-side
       >
         <slot name="side" />
