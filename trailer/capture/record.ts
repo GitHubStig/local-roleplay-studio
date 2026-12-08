@@ -96,6 +96,18 @@ export interface Mark {
   at?: [number, number]
 }
 
+/** The gap between frames of the recording running now: 0, as fast as Chromium gives them. */
+let gapMs = 0
+
+/**
+ * Slows the recording running now to a frame every `ms` (0: back to as fast as it can), as a
+ * timelapse of a long wait the edit speeds up: about 20 frames a second at 2560×1440 for ten minutes
+ * of renders would be some 12,000 frames, 3 GB on disk.
+ */
+export function pace(ms: number): void {
+  gapMs = ms
+}
+
 /** The marks of the recording running now, at their wall-clock times. */
 let marking: { kind: Mark['kind']; what?: string; where?: [number, number]; when: number }[] | undefined
 
@@ -146,8 +158,10 @@ export async function record(
       if (!shot) continue
       writeFileSync(join(dir, frameFile(frames.length)), Buffer.from(shot.data, 'base64'))
       frames.push(Date.now() / 1000)
+      if (gapMs) await new Promise((done) => setTimeout(done, gapMs))
     }
   })()
+  gapMs = 0
   const started = Date.now() / 1000
   const marks: NonNullable<typeof marking> = []
   marking = marks
@@ -160,6 +174,7 @@ export async function record(
     throw err
   } finally {
     marking = undefined
+    gapMs = 0
   }
   acting = false
   await taking

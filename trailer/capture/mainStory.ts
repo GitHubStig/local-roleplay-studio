@@ -61,11 +61,16 @@ export async function idle(page: Page, id: string): Promise<void> {
  * A clone of the main story, titled as it is, with no face pass after a render (0b66's Frames use
  * their renders, the owner, 2026-12-04), taken back by Undo so `last` is its latest Frame. Left out:
  * the face-pass versions, and with `speech: false` the spoken lines too (a story just begun has
- * none; the act 1 beats left them out).
+ * none; the act 1 beats left them out), and with `leaveOutModels` those Image Models' pictures.
  */
-export async function cloneMain(page: Page, main: Main, last: number, opts: { speech: boolean }): Promise<string> {
+export async function cloneMain(
+  page: Page,
+  main: Main,
+  last: number,
+  opts: { speech: boolean; leaveOutModels?: string[] },
+): Promise<string> {
   const leftOut = {
-    imageModels: [], upscales: false, edits: false, beforeFaces: true, chosenOnly: false,
+    imageModels: opts.leaveOutModels ?? [], upscales: false, edits: false, beforeFaces: true, chosenOnly: false,
     calls: false, threeD: [], sound: opts.speech ? [] : ['speech'], clips: {},
   }
   const clone: string | undefined = (await (await page.request.post(`/api/sessions/${MAIN}/clone`, { data: { leftOut } })).json()).id
