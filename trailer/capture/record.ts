@@ -428,6 +428,33 @@ export async function sayInstead(page: Page, lines: { selector: string; text: st
   await page.evaluate(watch, lines)
 }
 
+/**
+ * Puts `to` in place of `from` wherever a piece of text has it, in this browser only, as the app
+ * changes it: for words inside a line that says more (the app's "Krea 2 + LoRA" as "Krea 2", the
+ * plan's name; the PC's address in the Queue), where `sayInstead` would replace the whole line and
+ * what's inside it. Set up before the page opens, or on the page open now.
+ */
+export async function renameText(page: Page, names: { from: string; to: string }[]): Promise<void> {
+  const watch = (names: { from: string; to: string }[]) => {
+    const apply = () => {
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        let text = n.nodeValue ?? ''
+        for (const { from, to } of names) text = text.split(from).join(to)
+        if (text !== n.nodeValue) n.nodeValue = text
+      }
+    }
+    const start = () => {
+      apply()
+      new MutationObserver(apply).observe(document.body, { childList: true, subtree: true, characterData: true })
+    }
+    if (document.body) start()
+    else document.addEventListener('DOMContentLoaded', start)
+  }
+  await page.context().addInitScript(watch, names)
+  await page.evaluate(watch, names)
+}
+
 /** A frame's file in a capture's working folder. */
 const frameFile = (i: number) => `f${String(i).padStart(6, '0')}.jpg`
 

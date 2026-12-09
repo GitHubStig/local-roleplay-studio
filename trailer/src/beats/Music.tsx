@@ -45,7 +45,7 @@ const SWITCH_VIEW: View = { x: 4100, y: 720, zoom: 1 }
  * the frame's: the header and the strip of Frames in, as act 2's stage framing cut them at the sides.
  */
 const PAGE_ZOOM = 2560 / 5000
-const PAGE_END: View = { x: 2680, y: 720 / PAGE_ZOOM, zoom: PAGE_ZOOM }
+export const PAGE_END: View = { x: 2680, y: 720 / PAGE_ZOOM, zoom: PAGE_ZOOM }
 
 const KEYS: Key[] = [
   { t: 0, ...SPOKEN_VIEW },
@@ -68,11 +68,11 @@ const HEADER_IN = 0.3
  * measured 2026-12-09), so the act would end before it swells: it starts 3.6 s in, the swell just
  * after the click (nothing on screen says where a Cue is).
  */
-const CUE = { file: 'music/music-cue-d8fd89e9-d7d78468.flac', from: 3.6 }
+export const CUE = { file: 'music/music-cue-d8fd89e9-d7d78468.flac', from: 3.6 }
 const FADE_IN = 1
 const FADE_OUT = 1.5
 /** Under Kael's voice before it (−22 to −30 dB a half second), rather than over it. */
-const LEVEL = 0.75
+export const LEVEL = 0.75
 
 function CueSound({ seconds }: { seconds: number }) {
   const { fps } = useVideoConfig()
@@ -123,6 +123,9 @@ const VIGNETTE = [
   { t: CLICK + 1.3, x: 50, y: 16, w: 80, h: 55 },
   { t: CLICK + 3.4 },
 ]
+
+/** Where in the Cue's file act 2 ends, for act 3 to carry it on from (until the trailer's own piece, stage 8). */
+export const CUE_PLAYED_TO = CUE.from + piecesSeconds(PIECES) - shownAt(PIECES, PLAYS)!
 
 export const music: Beat = {
   id: 'Act2-Music',

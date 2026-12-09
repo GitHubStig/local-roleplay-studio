@@ -40,6 +40,11 @@ export function Pointer({ at, clickAt, from, to, size = 56 }: {
     extrapolateRight: 'clamp',
   })
   if (opacity === 0) return null
+  return <Arrow x={x} y={y} size={size} press={press} opacity={opacity} />
+}
+
+/** The arrow itself, its tip at (x, y), pressed down to `press` of its size. */
+function Arrow({ x, y, size, press, opacity }: { x: number; y: number; size: number; press: number; opacity: number }) {
   return (
     <svg
       viewBox='0 0 14 21'
@@ -58,4 +63,47 @@ export function Pointer({ at, clickAt, from, to, size = 56 }: {
       <path d='M1 1 L1 17.5 L5 13.8 L7.8 20 L10.6 18.8 L7.9 12.7 L13 12.7 Z' fill='#111' stroke='#fff' strokeWidth='1.3' strokeLinejoin='round' />
     </svg>
   )
+}
+
+/**
+ * The pointer through several clicks in one shot (act 3's settings: the button, the picker, Render
+ * all, the picker, Render all), one arrow going from each to the next, rather than one gliding in
+ * and out for each, which would show two at once where the clicks come close.
+ */
+export function PointerPath({ clicks, from, to, size = 56 }: {
+  /** Each click: where it lands, in the capture's pixels, and when, in seconds into the shot. */
+  clicks: { at: Point; clickAt: number }[]
+  from: Point
+  to: Point
+  size?: number
+}) {
+  const s = useCurrentFrame() / useVideoConfig().fps
+  if (!clicks.length) return null
+  const glide = { easing: Easing.inOut(Easing.cubic), extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const
+  const first = clicks[0].clickAt
+  const last = clicks[clicks.length - 1].clickAt
+  // The leg it's on: in from `from`, between two clicks, or off to `to`.
+  let [a, b, t]: [Point, Point, number] = [from, clicks[0].at, interpolate(s, [first - 0.9, first - 0.12], [0, 1], glide)]
+  for (let i = 0; i < clicks.length; i++) {
+    const c = clicks[i]
+    if (s < c.clickAt + 0.15) break
+    const next = clicks[i + 1]
+    ;[a, b, t] = next
+      ? [c.at, next.at, interpolate(s, [c.clickAt + 0.15, Math.max(c.clickAt + 0.3, next.clickAt - 0.12)], [0, 1], glide)]
+      : [c.at, to, interpolate(s, [c.clickAt + 0.3, c.clickAt + 1.1], [0, 1], glide)]
+  }
+  const bow = Math.sin(t * Math.PI) * 0.08 * Math.hypot(b[0] - a[0], b[1] - a[1])
+  const x = a[0] + (b[0] - a[0]) * t
+  const y = a[1] + (b[1] - a[1]) * t - bow
+  const press = Math.min(
+    ...clicks.map((c) =>
+      interpolate(s, [c.clickAt - 0.04, c.clickAt, c.clickAt + 0.1], [1, 0.84, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+    ),
+  )
+  const opacity = interpolate(s, [first - 0.9, first - 0.75, last + 0.9, last + 1.1], [0, 1, 1, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  })
+  if (opacity === 0) return null
+  return <Arrow x={x} y={y} size={size} press={press} opacity={opacity} />
 }

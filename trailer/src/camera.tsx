@@ -26,8 +26,13 @@ export interface View {
   fy?: number
 }
 
-/** A view at `t` seconds into the shot, eased into from the key before. */
-export type Key = View & { t: number; ease?: EasingFunction }
+/**
+ * A view at `t` seconds into the shot, eased into from the key before. With `edges`, the move eases
+ * the view's edges rather than its centre and zoom, so an edge the two views share stays put: a push
+ * in from the whole window to a corner keeps the page's top in shot (eased by centre and zoom, the
+ * top slipped out midway, act 3, 2026-12-09). Only the position and zoom; the rest as without it.
+ */
+export type Key = View & { t: number; ease?: EasingFunction; edges?: boolean }
 
 const SMOOTH = Easing.inOut(Easing.cubic)
 
@@ -39,10 +44,9 @@ export function viewAt(keys: Key[], t: number): View {
   const [a, b] = [keys[i - 1], keys[i]]
   const p = interpolate(t, [a.t, b.t], [0, 1], { easing: b.ease ?? SMOOTH })
   const mix = (u: number | undefined, v: number | undefined, d: number) => (u ?? d) + ((v ?? d) - (u ?? d)) * p
+  const place = b.edges ? byEdges(a, b, p) : { x: mix(a.x, b.x, 0), y: mix(a.y, b.y, 0), zoom: mix(a.zoom, b.zoom, 1) }
   return {
-    x: mix(a.x, b.x, 0),
-    y: mix(a.y, b.y, 0),
-    zoom: mix(a.zoom, b.zoom, 1),
+    ...place,
     rotX: mix(a.rotX, b.rotX, 0),
     rotY: mix(a.rotY, b.rotY, 0),
     blur: mix(a.blur, b.blur, 0),
@@ -51,6 +55,17 @@ export function viewAt(keys: Key[], t: number): View {
     fx: mix(a.fx ?? a.x, b.fx ?? b.x, 0),
     fy: mix(a.fy ?? a.y, b.fy ?? b.y, 0),
   }
+}
+
+/** Between two views by their left, right and top edges, `p` of the way: the zoom from the width. */
+function byEdges(a: View, b: View, p: number): Pick<View, 'x' | 'y' | 'zoom'> {
+  const edges = (v: View) => ({ left: v.x - WIDTH / 2 / v.zoom, right: v.x + WIDTH / 2 / v.zoom, top: v.y - HEIGHT / 2 / v.zoom })
+  const [u, v] = [edges(a), edges(b)]
+  const left = u.left + (v.left - u.left) * p
+  const right = u.right + (v.right - u.right) * p
+  const top = u.top + (v.top - u.top) * p
+  const zoom = WIDTH / (right - left)
+  return { x: (left + right) / 2, y: top + HEIGHT / 2 / zoom, zoom }
 }
 
 /**

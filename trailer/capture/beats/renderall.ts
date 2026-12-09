@@ -19,11 +19,31 @@
  * (its note says whether they did; MOSS-Image's did, Krea 2's on mflux came out the same pictures
  * but not byte for byte, 2026-12-08). Heavy: Krea 2 needs ~34 GB on the Mac at ~100 s a Frame, so the
  * Text Model is unloaded first (ask the owner before a real run).
+ *
+ * `--clean` (2026-12-09): wide (5120 across, device scale 4) and clean, as act 2's takes, opening on
+ * the page as act 2 ends it (Frame 6, the transcript at its end, the Music on) so the edit's camera
+ * pushes in on the settings rather than the recording. Hidden: the clean list (`clean.ts`); the
+ * Text Model's row, the steps and the line under each switch; the Queue's "Full page" and its footer
+ * (finished jobs, Dismiss, Cancel all), Dismiss not pressed (2026-12-09; the take of that day pressed
+ * it, and the edit covers the footer); in Compare, the chip row with Export,
+ * the column handles, "· this Session's", "Prompts ›" and the stars. "Krea 2 + LoRA" reads "Krea 2",
+ * and the machines in the Queue's rows "This Mac" and "The PC" (the takes of 2026-12-09 say "This
+ * machine": taken before the owner named it). The rail's badge shows, counting the renders up
+ * (the clean list hides it): the rail comes into the trailer here, with the Queue (the owner,
+ * 2026-12-09: each part of the page shown as its feature comes in, and kept).
+ *
+ * `RENDERALL_SETTINGS=1` with `--clean` (2026-12-09): the settings alone (`render-all-settings-clean`),
+ * their switches (Render replies, Speak replies, Score as you play, Faces after each render) taken
+ * out too, as the trailer hasn't come to them (the owner), for the edit to cut from to the full
+ * take's Queue. Render all is pressed for real (the line under the picker goes as the jobs queue),
+ * and the jobs cancelled at once: Krea 2's as soon as it's pressed, MOSS-Image's once the panel has
+ * closed (cancelled while it's open, its line would come back on camera). No Compare.
  */
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { cloneMain, coldTextModel, idle, type Main, MAIN, mainStory, pictureFile, renderAgain } from '../mainStory.ts'
-import { clear, clickAndMark, closeUp, mark, openApp, pace, pause, record, SCALE, wide } from '../record.ts'
+import { cleanRoleplay } from '../clean.ts'
+import { clear, clickAndMark, closeUp, declutter, frameScale, mark, openApp, pace, pause, record, renameText, wide } from '../record.ts'
 
 /** The main story's latest Frame here: Frame 6, as act 2 left it. */
 const LAST = 5
@@ -42,12 +62,29 @@ interface Queue {
 
 const hashOf = (file: string) => createHash('md5').update(readFileSync(file)).digest('hex')
 
-export default async function renderAll(opts: { dark?: boolean; rehearse?: boolean }) {
-  const suffix = `${opts.dark ? '-dark' : ''}${opts.rehearse ? '-rehearsal' : ''}`
+/** What the clean take hides in the Session's settings and the Queue, besides the clean list. */
+const SETTINGS = [
+  '[data-session-settings] [data-pop-panel] label:has([data-text-model])',
+  '[data-image-steps]',
+  '[data-session-settings] [data-pop-panel] span.flex-col > span.text-sm',
+]
+/** The settings' switches, for the settings-only take: the trailer hasn't come to them yet. */
+const SWITCHES = '[data-session-settings] [data-pop-panel] div.flex.flex-col.gap-3.border-t'
+/** The Queue's "Full page", and its footer whole: Dismiss is pointless in the video (the owner, 2026-12-09). */
+const QUEUE = ['[data-full-queue]', '[data-queue-panel] footer']
+/** And in Compare: hidden, then taken out so the rest closes up. */
+const COMPARE = ['[data-toggle-prompts]', '[data-star]', '[data-thumbnail]']
+const COMPARE_OUT = ['[data-model-chips]', '[data-move-column]', '[data-model-column] span.font-normal.text-muted']
+
+export default async function renderAll(opts: { dark?: boolean; rehearse?: boolean; clean?: boolean }) {
+  const suffix = `${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}${opts.rehearse ? '-rehearsal' : ''}`
+  const wideTake = opts.clean ? { width: 5120 } : {}
+  const settingsOnly = opts.clean && process.env.RENDERALL_SETTINGS === '1'
   let clone: string | undefined
   // Render replies on, as act 2's browser had it, so the settings panel shows the same switches.
   const app = await openApp('/', {
     ...opts,
+    ...(opts.clean && { scale: 4 }),
     store: { 'roleplay-render-replies': '1' },
     // The Queue as the clone's alone (and so is what its Dismiss can reach).
     routes: async (context) => {
@@ -73,27 +110,58 @@ export default async function renderAll(opts: { dark?: boolean; rehearse?: boole
     if (!opts.rehearse) await renderAgain(page, clone, LAST)
     // Room on the Mac for Krea 2: the Text Model isn't needed while it renders.
     await coldTextModel(main.settings.textModel)
+    if (opts.clean) {
+      await cleanRoleplay(page)
+      await declutter(page, QUEUE, settingsOnly ? [...SETTINGS, SWITCHES] : SETTINGS)
+      // The rail's count back, over the clean list's hiding it (a later rule of the same weight).
+      await page.context().addInitScript(() => {
+        const add = () => {
+          const style = document.createElement('style')
+          style.textContent = '[data-queue-count] { visibility: visible !important; }'
+          document.head.append(style)
+        }
+        if (document.head) add()
+        else document.addEventListener('DOMContentLoaded', add)
+      })
+      const machines: { key: string }[] = (await (await page.request.get('/api/queue')).json()).machines
+      await renameText(page, [
+        { from: 'Krea 2 + LoRA', to: 'Krea 2' },
+        // The server's machine as the Mac it is (the owner, 2026-12-09), beside "The PC".
+        { from: 'This machine', to: 'This Mac' },
+        ...machines.filter((m) => m.key !== 'here').map((m) => ({ from: m.key, to: 'The PC' })),
+      ])
+    }
     await page.goto(`/roleplay/${clone}`)
     await page.locator(`[data-exchange="${LAST}"]`).waitFor()
     await page.locator(`[data-tile="${LAST}"]`).click()
     await page.locator(`[data-exchange="${LAST}"][aria-current="true"]`).waitFor()
     await clear(page)
     await pause(page, 1000)
+    if (opts.clean) {
+      // The page as act 2 ends it: the transcript at its end, and the Music on (its Cue isn't
+      // recorded; the edit's music carries on).
+      await page.locator('[data-transcript]').evaluate((el) => (el.scrollTop = el.scrollHeight))
+      await page.locator('[data-music-toggle]').click()
+      await page.locator('[data-music-toggle][aria-pressed="true"]').waitFor()
+      await clear(page)
+      await pause(page, 1000)
+    }
 
-    const made = await record(page, `render-all${suffix}`, async () => {
+    const made = await record(page, `render-all${settingsOnly ? '-settings' : ''}${suffix}`, async () => {
       await pause(page, 1500)
       await clickAndMark(page, '[data-session-settings-button]', 'This Roleplay')
       const panel = '[data-session-settings] [data-pop-panel]'
       await page.locator(panel).waitFor()
       await clear(page)
-      await closeUp(page, panel, 0.5)
+      if (!opts.clean) await closeUp(page, panel, 0.5)
       for (const model of MODELS) {
         await pause(page, 1200)
         // A native select: Chromium draws its list outside the page, so the choice changes and the
         // edit's pointer clicks it.
         const picker = page.locator('[data-image-model]')
         const box = (await picker.boundingBox())!
-        mark('click', model.label, [Math.round((box.x + box.width / 2) * SCALE), Math.round((box.y + box.height / 2) * SCALE)])
+        const s = frameScale(page)
+        mark('click', model.label, [Math.round((box.x + box.width / 2) * s), Math.round((box.y + box.height / 2) * s)])
         await picker.selectOption(model.value)
         await page.locator('[data-image-model-to-render]', { hasText: model.label }).waitFor()
         await pause(page, 1500)
@@ -101,12 +169,19 @@ export default async function renderAll(opts: { dark?: boolean; rehearse?: boole
           await clickAndMark(page, '[data-image-model-render-all]', `Render all with ${model.label}`)
           await clear(page)
           await page.locator('[data-image-model-to-render]').waitFor({ state: 'detached' })
+          // Krea 2's jobs gone before the Mac loads it; MOSS-Image's after the panel closes.
+          if (settingsOnly && model.id !== MODELS.at(-1)!.id) await page.request.delete(`/api/sessions/${clone}/jobs`)
         }
         await pause(page, 1000)
       }
       await wide(page)
       await page.keyboard.press('Escape')
       await page.locator(panel).waitFor({ state: 'detached' })
+      if (settingsOnly) {
+        await page.request.delete(`/api/sessions/${clone}/jobs`)
+        await pause(page, 1500)
+        return
+      }
       await pause(page, 1200)
       await clickAndMark(page, '[data-nav-queue]', 'Queue')
       await clear(page)
@@ -118,15 +193,19 @@ export default async function renderAll(opts: { dark?: boolean; rehearse?: boole
         await idle(page, clone!)
         pace(0)
         await pause(page, 2000)
-        await clickAndMark(page, '[data-queue-dismiss]', 'Dismiss')
-        await clear(page)
-        await pause(page, 2000)
+        if (!opts.clean) {
+          await clickAndMark(page, '[data-queue-dismiss]', 'Dismiss')
+          await clear(page)
+          await pause(page, 2000)
+        }
       }
-      await clickAndMark(page, '[data-nav-queue]', 'Queue')
+      // Closed by its ✕ (the owner, 2026-12-09); the take of that day clicked the rail.
+      await clickAndMark(page, '[data-queue-panel] header button[aria-label="Close"]', 'Queue')
       await clear(page)
       await page.locator('[data-queue-panel]').waitFor({ state: 'detached' })
       await pause(page, 1500)
-    })
+    }, wideTake)
+    if (settingsOnly) return [made]
 
     // Off camera: the Session back on its own model, Compare open with Krea 2's column second and
     // the prompts hidden.
@@ -151,6 +230,8 @@ export default async function renderAll(opts: { dark?: boolean; rehearse?: boole
     }
     const toggle = page.locator('[data-toggle-prompts]')
     if ((await toggle.innerText()).includes('Hide')) await toggle.click()
+    // After the toggle's click: hidden, it can't be clicked.
+    if (opts.clean) await declutter(page, COMPARE, COMPARE_OUT)
     await page.locator('body').click({ position: { x: 1, y: 1 } }).catch(() => {})
     await clear(page)
     await pause(page, 1500)
@@ -165,7 +246,7 @@ export default async function renderAll(opts: { dark?: boolean; rehearse?: boole
       }
       await clear(page)
       await pause(page, 2000)
-    })
+    }, wideTake)
 
     // Which of the renders are 0b66's own: Frames 2, 4 and 5 have pictures by both models there.
     const s: Main = await (await page.request.get(`/api/sessions/${clone}`)).json()

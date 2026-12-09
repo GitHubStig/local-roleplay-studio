@@ -9,6 +9,15 @@ export interface Size {
   height: number
 }
 
+/**
+ * The fastest a piece plays from its capture: the studio's preview plays a video element at most 16×
+ * (act 3's renders at 200× stopped it, 2026-12-09). A faster piece plays from a file of its own, sped
+ * up by `capture/speedup.ts`, at 1×.
+ */
+const MOST = 16
+/** That file's name: `render-all-clean@16.4-621.4x200`. */
+export const spedUpName = (name: string, p: Piece) => `${name}@${p.from}-${p.to}x${p.rate}`
+
 export function Capture({ name, pieces, size = { width: WIDTH, height: HEIGHT } }: { name: string; pieces: Piece[]; size?: Size }) {
   const { fps } = useVideoConfig()
   let start = 0
@@ -20,9 +29,9 @@ export function Capture({ name, pieces, size = { width: WIDTH, height: HEIGHT } 
         return (
           <Sequence key={i} from={from} durationInFrames={Math.round(start * fps) - from} layout='none'>
             <OffthreadVideo
-              src={staticFile(`captures/${name}.mp4`)}
-              trimBefore={Math.round(p.from * fps)}
-              playbackRate={p.rate ?? 1}
+              {...((p.rate ?? 1) > MOST
+                ? { src: staticFile(`captures/${spedUpName(name, p)}.mp4`) }
+                : { src: staticFile(`captures/${name}.mp4`), trimBefore: Math.round(p.from * fps), playbackRate: p.rate ?? 1 })}
               muted
               style={{ position: 'absolute', left: 0, top: 0, ...size }}
             />

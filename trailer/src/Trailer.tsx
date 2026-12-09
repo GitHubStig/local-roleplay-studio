@@ -8,6 +8,7 @@ import { brief } from './beats/Brief.tsx'
 import { expand } from './beats/Expand.tsx'
 import { message, suggest, suggestTwice } from './beats/Message.tsx'
 import { music } from './beats/Music.tsx'
+import { renderAll } from './beats/RenderAll.tsx'
 import { scroll } from './beats/Scroll.tsx'
 import { begins } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
@@ -38,6 +39,9 @@ export const ACT_2_SPOKEN: Beat[] = [message, suggest, scroll, voiceSpoken, musi
  * 2026-12-09), and the voice spoken, the owner's preference: to compare.
  */
 export const ACT_2_SUGGEST_TWICE: Beat[] = [message, suggestTwice, scroll, voiceSpoken, music]
+
+/** Act 3, the tools, faster and faster: Render all across two machines, then Compare. Begun 2026-12-09. */
+export const ACT_3: Beat[] = [renderAll]
 
 export const actSeconds = (beats: Beat[]) => beats.reduce((sum, b) => sum + frames(b.seconds), 0)
 
