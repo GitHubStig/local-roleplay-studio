@@ -63,6 +63,7 @@ import { jobForming, sweepOf } from '../jobs'
 import { useSessionScreen } from '../composables/useSessionScreen'
 import { saveLine, useAutosave } from '../composables/useAutosave'
 import SaveStatus from '../components/SaveStatus.vue'
+import BarDivider from '../components/BarDivider.vue'
 import { sessionPath } from '../sessionPath'
 
 const props = defineProps<{ id: string }>()
@@ -701,16 +702,18 @@ const pickFromAll = (index: number) => pick(index)
           >
             Render all<span v-if="toRender.length" data-render-count> ({{ toRender.length }})</span>
           </button>
+          <BarDivider v-if="imagesOn" />
           <button
             type="button"
-            class="rounded-md px-2 py-1 hover:bg-surface hover:text-fg"
+            class="flex items-center gap-1.5 rounded-md px-2 py-1 hover:bg-surface hover:text-fg"
             :class="{ 'bg-surface text-fg': drawer === 'look' }"
             title="The Look: who the Frames show, and the art style"
             data-open-look
             @click="toggleDrawer('look')"
           >
-            Look
+            <Icon name="cast" /><span class="max-sm:sr-only">Look</span>
           </button>
+          <BarDivider />
         </template>
         <SessionSettings
           :to-render="waitForText ? null : toRender.length"

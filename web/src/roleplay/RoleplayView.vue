@@ -35,6 +35,7 @@ import { useImageModels } from '../composables/useSettingsOptions'
 import UndirectedNote from './UndirectedNote.vue'
 import MusicTab from './MusicTab.vue'
 import { useMusicPlayer } from './useMusicPlayer'
+import BarDivider from '../components/BarDivider.vue'
 import { canSpeak, deliveryWords, partKey, useListening } from './useListening'
 import { CAST_SECTION_IDS, type CastField, castSectionsOf, isList, LIST_NOUNS } from './castSections'
 import CastFieldBox from './CastFieldBox.vue'
@@ -896,17 +897,19 @@ const pickFromAll = (index: number) => pickFromStrip(index)
           >
             <span class="max-sm:hidden">Music</span><Icon name="music" class="sm:hidden" /><span class="sr-only sm:hidden">Music</span>
           </button>
+          <BarDivider />
         </template>
         <button
           type="button"
-          class="rounded-md px-2 py-1 whitespace-nowrap hover:bg-surface hover:text-fg"
+          class="flex items-center gap-1.5 rounded-md px-2 py-1 whitespace-nowrap hover:bg-surface hover:text-fg"
           :class="{ 'bg-surface text-fg': drawer === 'cast' }"
           title="The Look, the Cast and the voice"
           data-open-cast
           @click="toggleDrawer('cast')"
         >
-          <span class="max-sm:hidden">Look & Cast</span><Icon name="cast" class="sm:hidden" /><span class="sr-only sm:hidden">Look & Cast</span>
+          <Icon name="cast" /><span class="max-sm:sr-only">Look & Cast</span>
         </button>
+        <BarDivider />
         <SessionSettings
           :to-render="toRender.length"
           @render-all="renderAll"
