@@ -5,6 +5,7 @@
  * light and dark, play anyone, the music. Each plays its take at its pace, but for waits and slow
  * scrolls, sped up: act 3 is trimmed later by speeding more of a beat up (its pieces).
  */
+import { clipMake, clipsGrid } from './Clips.tsx'
 import { featureBeat } from './Feature.tsx'
 
 /** A take played whole: its length (its `.json`), less a moment at its end. */
@@ -162,5 +163,5 @@ export const FEATURES = [
   chain, camera, models, sessions, settings,
   theme, themeChain, themeRoleplay, themeStoryboard, themeSettings, themeSessions,
   playRed, playFenris, playGuest, playDuchess, storyboard, sheets, modern, modernCompare, upscale,
-  sharpCave, sharpTunnel, music,
+  sharpCave, sharpTunnel, clipMake, clipsGrid, music,
 ]

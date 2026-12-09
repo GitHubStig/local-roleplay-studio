@@ -7,6 +7,7 @@
  * `followClicks` is there for a beat that wants it). Each beat can play its take in pieces, to
  * speed a segment up when act 3 is trimmed.
  */
+import type { ComponentType } from 'react'
 import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useVideoConfig } from 'remotion'
 import { Camera, type Key, type View } from '../camera.tsx'
 import { Capture } from '../Capture.tsx'
@@ -120,7 +121,7 @@ function runsOf<T extends { clickAt: number }>(clicks: T[]): T[][] {
   return runs
 }
 
-export function featureBeat({ id, take, pieces, keys, music }: {
+export function featureBeat({ id, take, pieces, keys, music, InShot }: {
   id: string
   /** The take's name, without "-clean". */
   take: string
@@ -130,6 +131,9 @@ export function featureBeat({ id, take, pieces, keys, music }: {
   keys?: (clicks: { at: [number, number]; clickAt: number }[], seconds: number) => Key[]
   /** The music its page played laid under it (`PlayedMusic`). */
   music?: boolean
+  /** Drawn over the take in its own pixels, under the pointer: a clip laid over where the page plays
+   * it, as a take's few screenshots a second play a video in jumps. */
+  InShot?: ComponentType<{ pieces: Piece[] }>
 }, seconds: number): Beat {
   const name = `${take}-clean`
   const played = pieces ?? [{ from: 0, to: seconds }]
@@ -141,6 +145,7 @@ export function featureBeat({ id, take, pieces, keys, music }: {
       <AbsoluteFill>
         <Camera keys={keys ? keys(clicks, length) : [{ t: 0, ...WHOLE }]} width={TAKE.width} height={TAKE.height}>
           <Capture name={name} pieces={played} size={TAKE} />
+          {InShot && <InShot pieces={played} />}
           {runsOf(clicks).map((run, i) => {
             const [first, last] = [run[0].at, run[run.length - 1].at]
             return (

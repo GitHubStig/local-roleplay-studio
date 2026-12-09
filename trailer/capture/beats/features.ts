@@ -29,6 +29,10 @@
  *                     (the PC's ComfyUI), then down through all five
  *   feature-upscale   from Home into the Kestrel, Frame 5, Upscale (SeedVR2, the PC), then the picture
  *                     opened, pinched in on Ruth's eyes, down to her mouth, Upscaled off and on
+ *   feature-clip-menu the tavern with its clips (a clone, MiniMax H3's left out), Frame 11 picked,
+ *                     the Clip panel, its four kinds pressed, the video model picked through three
+ *   feature-clip-make the same, then Play out's prompt written and the clip made (MiniMax H3 at
+ *                     Large, the PC) and played over the picture; the clone kept
  *   feature-play-…    play anyone: from Home into Red's, Fenris's, the Guest's, Duchess's story,
  *                     to a Frame of its own side
  *
@@ -85,6 +89,12 @@ interface Feature {
   collapse?: string[]
   /** See-through in the clean take, for what it still clicks (a hidden control can't be). */
   fade?: string[]
+  /** Words put in place of others in the clean take, besides render-all's names. */
+  rename?: { from: string; to: string }[]
+  /** CSS added in the clean take. */
+  css?: string
+  /** The clone kept after the take, for what it made (its id logged). */
+  keepClone?: boolean
   /** Off camera, once the page is open: only what a player would have done before (nothing seen). */
   setUp?: (page: Page) => Promise<void>
   /** On camera: the lead-up and the feature. `id` is the clone's, or the Session's. */
@@ -286,6 +296,128 @@ async function pinch(page: Page, selector: string, point: number[], what: string
   }
   await page.keyboard.up('Control')
   mark('moment', `pinched ${what}`)
+}
+
+/** The storm, Frame 11 as the app counts them, where the four kinds of clip were made (2026-12-08). */
+const CLIP_FRAME = 10
+const CLIP_MODEL = 'minimax-h3'
+/** The Clip panel. */
+const CLIP_PANEL = '[data-drawer-panel="clip"]'
+
+/**
+ * The four kinds of clip (stage 7), on a clone of the tavern with its clips (`62bc`), MiniMax H3's
+ * left out so the panel starts fresh. From the page on its latest Frame: Frame 11 picked on camera
+ * (the storm), the picture's Clip button, the four kinds pressed in turn, and the video model picked
+ * through its three (LTX 2.5, Wan 2.2, MiniMax H3) from the select's menu, drawn. `make` goes on:
+ * Play out (or `CLIP_KIND`) pressed, Write prompt (the Text Model, its wait marked), Make clip
+ * (MiniMax H3 at Large on the PC, ~3½ minutes, a timelapse marked for the edit), and the clip played
+ * over the picture. Large is set through the API for the take and put back after. The clone is kept
+ * after a make (its id in the run's log), deleted after the menu alone.
+ */
+function clipFeature(make: boolean): Feature {
+  const kind = process.env.CLIP_KIND ?? 'play-out'
+  let sizesBefore: Record<string, string> | undefined
+  return {
+    name: make ? 'feature-clip-make' : 'feature-clip-menu',
+    path: '/roleplay/:id',
+    clone: CLIPS_TAVERN,
+    leftOut: { clips: { [CLIP_MODEL]: ['lead-in', 'idle-loop', 'play-out', 'into-next'] } },
+    keepClone: make,
+    clutter: [...PICTURE, `${CLIP_PANEL} [data-clip-by] > span`],
+    // Each kind's how-to and Into Next's warning; the prompt's Change box, a clip's Change it and
+    // Compare, as they only fix one.
+    collapse: [
+      `${CLIP_PANEL} [data-frame-clips] > p.text-xs.text-muted`, `${CLIP_PANEL} [data-into-next-warning]`,
+      `${CLIP_PANEL} [data-clip-change]`, `${CLIP_PANEL} [data-clip-wrong]`, `${CLIP_PANEL} [data-compare-clips]`,
+    ],
+    // The empty prompt's how-to.
+    css: `${CLIP_PANEL} [data-clip-prompt]::placeholder { color: transparent; }`,
+    // The models by their names alone, as the plan has them, without "(turbo)" or the size.
+    rename: [
+      { from: 'MiniMax H3 (turbo)', to: 'MiniMax H3' }, { from: 'Wan 2.2 14B', to: 'Wan 2.2' },
+      { from: ' · Large', to: '' }, { from: ' · Small', to: '' },
+    ],
+    setUp: async (page) => {
+      if (!make) return
+      const settings = await (await page.request.get('/api/settings')).json()
+      sizesBefore = settings.videoSizes
+      const put = await page.request.put('/api/settings', {
+        data: { ...settings, videoSizes: { ...settings.videoSizes, [CLIP_MODEL]: 'large' } },
+      })
+      if (!put.ok()) throw new Error(`Settings: ${put.status()} ${await put.text()}`)
+      await page.reload()
+      await page.waitForLoadState('networkidle')
+    },
+    act: async (page, id) => {
+      await pause(page, 1500)
+      await clickAndMark(page, `[data-tile="${CLIP_FRAME}"]`, `Frame ${CLIP_FRAME + 1}`)
+      await page.locator(`[data-exchange="${CLIP_FRAME}"][aria-current="true"]`).waitFor()
+      await clear(page)
+      await pause(page, 1500)
+      await page.locator('[data-picture-image]').first().hover()
+      await pause(page, 500)
+      await clickAndMark(page, '[data-clip-menu-button]', 'Clip')
+      await page.locator(`${CLIP_PANEL} [data-make-clip]`).waitFor()
+      await clear(page)
+      await pause(page, 1500)
+      for (const k of ['lead-in', 'idle-loop', 'play-out', 'into-next']) {
+        await clickAndMark(page, `${CLIP_PANEL} [data-clip-kind="${k}"]`, k)
+        await pause(page, 1300)
+      }
+      // The video model through its three, each from the select's menu, drawn; MiniMax H3 last.
+      const select = `${CLIP_PANEL} [data-clip-model]`
+      const options = await page.locator(`${select} option`).evaluateAll((os) =>
+        os.map((o) => ({ value: (o as HTMLOptionElement).value, label: (o as HTMLOptionElement).label }))
+      )
+      for (const o of [...options.filter((o) => o.value !== CLIP_MODEL), ...options.filter((o) => o.value === CLIP_MODEL)]) {
+        await pickFromMenu(page, select, o.label)
+        await pause(page, 1300)
+      }
+      // 5 s, if switching models stepped it down.
+      if (await page.locator(`${CLIP_PANEL} [data-clip-seconds]`).inputValue() !== '5') {
+        await pickFromMenu(page, `${CLIP_PANEL} [data-clip-seconds]`, '5 s')
+        await pause(page, 1000)
+      }
+      if (!make) {
+        await clickAndMark(page, `${CLIP_PANEL} [data-clip-kind="${kind}"]`, kind)
+        await pause(page, 2000)
+        return
+      }
+      await clickAndMark(page, `${CLIP_PANEL} [data-clip-kind="${kind}"]`, kind)
+      await pause(page, 1300)
+      await clickAndMark(page, `${CLIP_PANEL} [data-write-clip-prompt]`, 'Write prompt')
+      mark('moment', 'writing')
+      await page.waitForFunction((panel) => {
+        const box = document.querySelector(`${panel} [data-clip-prompt]`) as HTMLTextAreaElement | null
+        return !!box && box.value.trim().length > 20 && !box.classList.contains('render-sweep')
+      }, CLIP_PANEL, { timeout: 180_000 })
+      mark('moment', 'written')
+      await clear(page)
+      await pause(page, 2500)
+      await clickAndMark(page, `${CLIP_PANEL} [data-make-clip]`, 'Make clip')
+      await clear(page)
+      await pause(page, 1000)
+      // MiniMax H3 as a timelapse, four frames a second, to the clip: marked for the edit.
+      mark('moment', 'making')
+      pace(250)
+      await pause(page, 1000)
+      await idle(page, id)
+      pace(0)
+      mark('moment', 'made')
+      await pause(page, 1500)
+      await clickAndMark(page, `${CLIP_PANEL} [data-clip="${kind}"] [data-play-clip]`, 'Play')
+      await clear(page)
+      await pause(page, 5000 + 2000)
+    },
+    tearDown: async (page) => {
+      if (!make) return
+      const now = await (await page.request.get('/api/settings')).json()
+      const sizes = { ...now.videoSizes }
+      if (sizesBefore?.[CLIP_MODEL]) sizes[CLIP_MODEL] = sizesBefore[CLIP_MODEL]
+      else delete sizes[CLIP_MODEL]
+      await page.request.put('/api/settings', { data: { ...now, videoSizes: sizes } })
+    },
+  }
 }
 
 /** Light to dark and back by the rail's theme button, on the page at `path`. */
@@ -708,6 +840,8 @@ const FEATURES: Feature[] = [
       await pause(page, 800)
     },
   },
+  clipFeature(false),
+  clipFeature(true),
   playAs('red', RED, 4),
   playAs('fenris', '20261201-091630-7983', 5),
   playAs('guest', '20261205-011236-be47', 5),
@@ -753,6 +887,7 @@ export default async function features(opts: { dark?: boolean; clean?: boolean }
         opts.clean ? [...(feature.collapse ?? []), ...SESSION_PAGE_OUT] : [],
         opts.clean ? feature.fade ?? [] : [],
       )
+      if (opts.clean && feature.css) await page.addStyleTag({ content: feature.css })
       if (opts.clean) {
         const machines: { key: string }[] = (await (await page.request.get('/api/queue')).json()).machines
         await renameText(page, [
@@ -760,6 +895,7 @@ export default async function features(opts: { dark?: boolean; clean?: boolean }
           { from: 'This machine', to: 'This Mac' },
           { from: 'this machine', to: 'this Mac' },
           ...machines.filter((m) => m.key !== 'here').map((m) => ({ from: m.key, to: 'The PC' })),
+          ...(feature.rename ?? []),
         ])
       }
       await clear(page)
@@ -768,7 +904,8 @@ export default async function features(opts: { dark?: boolean; clean?: boolean }
       made.push(await record(page, name, () => feature.act(page, clone ?? feature.clone ?? ''), { width: WIDE.width }))
     } finally {
       await feature.tearDown?.(page).catch((err) => console.error(`${feature.name}: tear-down: ${err}`))
-      if (clone) await page.request.delete(`/api/sessions/${clone}`).catch(() => {})
+      if (clone && feature.keepClone) console.log(`${feature.name}: the clone kept: ${clone}`)
+      else if (clone) await page.request.delete(`/api/sessions/${clone}`).catch(() => {})
       await app.close()
     }
   }

@@ -1,0 +1,140 @@
+/**
+ * The four kinds of clip as a 2×2 grid (stage 7): the storm's Frame 11 of the main story, each kind
+ * made by MiniMax H3 at Large on the PC (2026-12-08, `capture/beats/clips.ts`; the clips copied
+ * beside the captures, 1152×768, 24 fps, 5 s, with the storm's own sound). All four play together,
+ * on the app's page colour, each sound at a quarter so the four mix to about one. Named under each
+ * (the kind, as the Clip panel says it) or not, for the cut to choose.
+ */
+import { AbsoluteFill, Freeze, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { type Piece, shownAt } from '../timeline.ts'
+import { featureBeat } from './Feature.tsx'
+import { HEIGHT, PAGE, WIDTH } from '../video.ts'
+import type { Beat } from './beat.ts'
+
+/** In reading order: before the picture, the picture alive, after it, and on into the next. */
+const KINDS = [
+  { file: 'clip-lead-in', name: 'Lead In' },
+  { file: 'clip-idle-loop', name: 'Idle Loop' },
+  { file: 'clip-play-out', name: 'Play out' },
+  { file: 'clip-into-next', name: 'Into Next' },
+]
+const SECONDS = 5
+const GAP = 40
+/** Room under each clip for its name, when named. */
+const NAME_ROOM = 64
+/** The app's text colour in light. */
+const FG = '#3a2817'
+
+function grid(named: boolean) {
+  const room = named ? NAME_ROOM : 0
+  const height = (HEIGHT - GAP * 3 - room * 2) / 2
+  const width = (height * 3) / 2
+  const left = (WIDTH - width * 2 - GAP) / 2
+  return KINDS.map((k, i) => ({
+    ...k,
+    left: left + (i % 2) * (width + GAP),
+    top: GAP + Math.floor(i / 2) * (height + room + GAP),
+    width,
+    height,
+  }))
+}
+
+function Grid({ named }: { named: boolean }) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  // In over a few frames, each a beat after the last, so the eye goes round them in order.
+  return (
+    <AbsoluteFill style={{ background: PAGE }}>
+      {grid(named).map((c, i) => {
+        const shown = interpolate(frame / fps, [i * 0.12, i * 0.12 + 0.3], [0, 1], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })
+        return (
+          <div key={c.file} style={{ position: 'absolute', left: c.left, top: c.top, width: c.width, opacity: shown }}>
+            <OffthreadVideo
+              src={staticFile(`captures/${c.file}.mp4`)}
+              volume={0.25}
+              style={{ width: c.width, height: c.height, borderRadius: 14, display: 'block' }}
+            />
+            {named && (
+              <div
+                style={{
+                  height: NAME_ROOM,
+                  lineHeight: `${NAME_ROOM}px`,
+                  textAlign: 'center',
+                  color: FG,
+                  font: '500 34px -apple-system, system-ui, sans-serif',
+                }}
+              >
+                {c.name}
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </AbsoluteFill>
+  )
+}
+
+/** The grid, a moment short of the clips' end, as MiniMax H3's go nearly still in their last second. */
+export const clipsGrid: Beat = { id: 'Act3-ClipsGrid', seconds: SECONDS - 0.4, Component: () => <Grid named={false} /> }
+export const clipsGridNamed: Beat = {
+  id: 'Act3-ClipsGridNamed',
+  seconds: SECONDS - 0.4,
+  Component: () => <Grid named />,
+}
+
+/**
+ * A clip made on camera (`feature-clip-make`, 2026-12-09, the Mac and the PC): the tavern's Frame 11
+ * picked, the Clip panel, its four kinds pressed, the video model picked through LTX 2.5, Wan 2.2 and
+ * MiniMax H3; Play out, Write prompt (the Text Model, 8.7 s, at 4×), the prompt shown as written, Make
+ * clip (MiniMax H3 at Large on the PC, 215 s, at 40× from a file of its own), and the clip played over
+ * the picture. The take plays it at a few screenshots a second, in jumps, so the clip's own file
+ * (`clip-make-play-out.mp4`, with its sound) is laid over the box the page plays it in, from the
+ * moment it shows, and held on its last frame after, as the page holds it; the box's "Play out · 5 s"
+ * and ✕ under it.
+ */
+const MAKE_TAKE = 258.267
+/** Where the page shows the clip, in the take's pixels: `object-contain` on black, rounded. */
+const PLAYS_IN = { left: 216, top: 426, width: 1194, height: 819 }
+/** When the clip shows in the take (seconds): its box comes up black at 251.37 and moves from 251.5. */
+const SHOWS_AT = 251.4
+
+function MadeClip({ pieces }: { pieces: Piece[] }) {
+  const { fps } = useVideoConfig()
+  const at = shownAt(pieces, SHOWS_AT)
+  if (at === undefined) return null
+  const from = Math.round(at * fps)
+  const box = { position: 'absolute' as const, ...PLAYS_IN, background: '#000', borderRadius: 24, overflow: 'hidden' }
+  const video = { width: '100%', height: '100%', objectFit: 'contain' as const }
+  return (
+    <>
+      <Sequence from={from} durationInFrames={fps * SECONDS} layout='none'>
+        <div style={box}>
+          <OffthreadVideo src={staticFile('captures/clip-make-play-out.mp4')} style={video} />
+        </div>
+      </Sequence>
+      <Sequence from={from + fps * SECONDS} layout='none'>
+        <div style={box}>
+          <Freeze frame={fps * SECONDS - 1}>
+            <OffthreadVideo src={staticFile('captures/clip-make-play-out.mp4')} muted style={video} />
+          </Freeze>
+        </div>
+      </Sequence>
+    </>
+  )
+}
+
+export const clipMake = featureBeat({
+  id: 'Act3-ClipMake',
+  take: 'feature-clip-make',
+  pieces: [
+    { from: 0, to: 21.5 },
+    { from: 21.5, to: 30.2, rate: 4 },
+    { from: 30.2, to: 34 },
+    { from: 34, to: 249.4, rate: 40 },
+    { from: 249.4, to: MAKE_TAKE - 0.2 },
+  ],
+  InShot: MadeClip,
+}, 0)
