@@ -6,19 +6,18 @@ import { AbsoluteFill, Series, useCurrentFrame } from 'remotion'
 import type { Beat } from './beats/beat.ts'
 import { brief } from './beats/Brief.tsx'
 import { expand } from './beats/Expand.tsx'
-import { begins, start } from './beats/Start.tsx'
-import { story } from './beats/Story.tsx'
-import { who } from './beats/Who.tsx'
-import { whoStart } from './beats/WhoStart.tsx'
+import { begins } from './beats/Start.tsx'
+import { storyToStart } from './beats/Story.tsx'
 import { LOOK, ScreenLook, vignetteAt } from './ScreenLook.tsx'
 import { RoomTone } from './Sounds.tsx'
 import { FPS, frames } from './video.ts'
 
-/** Act 1, quiet: only typing, from the caret to the first picture. */
-export const ACT_1: Beat[] = [brief, expand, story, who, start]
-
-/** Act 1 with who you play and Start Roleplay in one take, the page gliding between them: to compare. */
-export const ACT_1_PAN: Beat[] = [brief, expand, story, whoStart, begins]
+/**
+ * Act 1, quiet: only typing, from the caret to the first picture. The story, who you play and
+ * Start Roleplay in one camera over the Scenario page's stills (the owner, 2026-12-09: the pan,
+ * over a cut to each).
+ */
+export const ACT_1: Beat[] = [brief, expand, storyToStart, begins]
 
 export const actSeconds = (beats: Beat[]) => beats.reduce((sum, b) => sum + frames(b.seconds), 0)
 
@@ -46,9 +45,6 @@ export function Act({ beats, look = LOOK, room = false }: { beats: Beat[]; look?
               key={b.id}
               durationInFrames={frames(b.seconds)}
               name={b.id}
-              style={{
-                scale: 1.119
-              }}
             >
               <b.Component />
             </Series.Sequence>

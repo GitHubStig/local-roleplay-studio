@@ -1,35 +1,31 @@
 /**
- * Act 1's last beat: Start Roleplay clicked (`start-click-clean.mp4`), then the story beginning,
- * live (`start-picture-clean.mp4`, the owner, 2026-12-08): an empty frame, Kael's opening Reply
- * coming in as it's written (his Thought, what he does, his line) at real time, then his picture forming
- * in the frame; the waits between sped up. The Begin pressed before it is cut, as Start Roleplay is
- * the click shown.
+ * Act 1's last beat, the story beginning, live (`start-picture-clean.mp4`, the owner, 2026-12-08):
+ * an empty frame, Kael's opening Reply coming in as it's written (his Thought, what he does, his
+ * line) at real time, then his picture forming in the frame; the waits between sped up. The Begin
+ * pressed before it is cut, as Start Roleplay is the click shown (`storyToStart`).
  */
-import { AbsoluteFill, Sequence } from 'remotion'
+import { AbsoluteFill } from 'remotion'
 import { Camera } from '../camera.tsx'
-import { Capture } from '../Capture.tsx'
-import { clickOf, useMarks } from '../marks.ts'
+import { Capture, Dissolve } from '../Capture.tsx'
 import { Only } from '../Only.tsx'
-import { Pointer } from '../Pointer.tsx'
-import { Sounds } from '../Sounds.tsx'
 import { Sweep } from '../Sweep.tsx'
 import { type Piece, piecesSeconds, shownAt } from '../timeline.ts'
-import { frames } from '../video.ts'
 import type { Beat } from './beat.ts'
 
-/** Up to the click: the Roleplay page it opens shows its header (the Image Model's name) at ~1.45 s. */
-const CLICK: Piece[] = [{ from: 0.45, to: 1.44 }]
 const FORMING: Piece[] = [
-  // The empty frame while the Text Model loads.
-  { from: 1.5, to: 7.8, rate: 3 },
-  // The Reply coming in as it's written (7.9 to 10.1 s): the Thought, what Kael does, his line.
-  { from: 7.8, to: 10.4 },
+  // The empty frame while the Text Model loads (2026-12-09's take, without the progress line).
+  { from: 1.5, to: 6.6, rate: 3 },
+  // The Reply coming in as it's written (6.72 to 8.72 s): the Thought, what Kael does, his line.
+  { from: 6.6, to: 9.3 },
   // The Image Prompt written and the render begun ("Rendering…"), the frame still empty.
-  { from: 10.4, to: 24.0, rate: 8 },
-  // The picture forming, from dark (24.0 s) to sharp (~28.2 s), and a moment held.
-  { from: 24.0, to: 28.3, rate: 1.1 },
-  { from: 28.3, to: 29.3 },
+  { from: 9.3, to: 20.8, rate: 8 },
+  // The picture forming, from a dark first preview (20.88 s) to the finished one (25.95 s), and a
+  // moment held.
+  { from: 20.8, to: 26.1, rate: 1.1 },
+  { from: 26.1, to: 27.1 },
 ]
+/** The empty frame giving way to the first, dark preview, eased (`Dissolve`). */
+const FIRST_PREVIEW = 20.88
 /** The picture's box in this take (measured), round which the sweep turns until it's made. */
 const PICTURE = { left: 144, right: 1398, top: 282, bottom: 1140 }
 /**
@@ -40,48 +36,26 @@ const STAGE = { left: 120, right: 2540, top: 262, bottom: 1160 }
 /** The Roleplay stage's colour, darker than the page's (sampled from the capture). */
 const STAGE_COLOUR = '#ede1bf'
 
-function Start({ click = true }: { click?: boolean }) {
-  const marks = useMarks('start-click-clean')
-  const start = clickOf(marks, 'Start Roleplay')
-  const clickAt = start ? shownAt(CLICK, start.t) : undefined
-  const clickEnd = click ? frames(piecesSeconds(CLICK)) : 0
+function Begins() {
   return (
     <AbsoluteFill>
-      {click && (
-      <Sequence durationInFrames={clickEnd}>
-                <Camera keys={[{ t: 0, x: 1880, y: 720, zoom: 1.25 }, { t: 1.3, x: 1940, y: 720, zoom: 1.32 }]}>
-          <Capture name='start-click-clean' pieces={CLICK} />
-          {start && clickAt !== undefined && (
-            <Pointer at={start.at} clickAt={clickAt} from={[1650, 1200]} to={[2150, 1250]} />
-          )}
-        </Camera>
-        <Sounds marks={marks} pieces={CLICK} />
-      </Sequence>
-      )}
-      <Sequence from={clickEnd}>
-        <Camera
-          keys={[{ t: 0, x: 1328, y: 710, zoom: 1.03 }, { t: piecesSeconds(FORMING), x: 1328, y: 710, zoom: 1.07, ease: (u) => u }]}
-          background={STAGE_COLOUR}
-        >
-          <Only area={STAGE} background={STAGE_COLOUR}>
-            <Capture name='start-picture-clean' pieces={FORMING} />
-            <Sweep area={PICTURE} radius={24} width={8} from={0} to={shownAt(FORMING, 28.2) ?? piecesSeconds(FORMING)} />
-          </Only>
-        </Camera>
-      </Sequence>
+      <Camera
+        keys={[{ t: 0, x: 1328, y: 710, zoom: 1.03 }, { t: piecesSeconds(FORMING), x: 1328, y: 710, zoom: 1.07, ease: (u) => u }]}
+        background={STAGE_COLOUR}
+      >
+        <Only area={STAGE} background={STAGE_COLOUR}>
+          <Capture name='start-picture-clean' pieces={FORMING} />
+          <Dissolve name='start-picture-clean' pieces={FORMING} at={[FIRST_PREVIEW]} area={PICTURE} />
+          <Sweep area={PICTURE} radius={24} width={8} from={0} to={shownAt(FORMING, 25.9) ?? piecesSeconds(FORMING)} />
+        </Only>
+      </Camera>
     </AbsoluteFill>
   )
 }
 
-export const start: Beat = {
-  id: 'Act1-Start',
-  seconds: piecesSeconds([...CLICK, ...FORMING]),
-  Component: () => <Start />,
-}
-
-/** The story beginning alone, for `whoStart`, whose take clicks Start Roleplay itself. */
+/** The story beginning, after the pointer clicks Start Roleplay over the Scenario page's stills (`storyToStart`). */
 export const begins: Beat = {
   id: 'Act1-Begins',
   seconds: piecesSeconds(FORMING),
-  Component: () => <Start click={false} />,
+  Component: Begins,
 }
