@@ -38,7 +38,7 @@ const { editing, draft, failed, edit, save, cancel } = useRename(
       <h1 v-else class="min-w-0 truncate text-sm font-semibold" data-session-title>
         <button
           type="button"
-          class="-mx-1 max-w-full truncate rounded px-1 hover:bg-surface"
+          class="-mx-1 max-w-[calc(100%+0.5rem)] truncate rounded px-1 hover:bg-surface"
           title="Rename"
           data-session-rename
           @click="edit"
