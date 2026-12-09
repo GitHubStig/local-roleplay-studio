@@ -54,6 +54,9 @@ silicon, 48 GB) and a Windows PC (RTX 4070, 12 GB, 16 GB of RAM), sharing this r
 - **Some things can only be checked on one**: mflux, voices and LiTo on the Mac; CUDA on the PC.
   Say so when a change can't be run where it's made, so the other machine can check it.
 - **Measure memory in a bench with `docs/bench/memory.ts`** (`availableRam`, `watchMemory`), not Deno's `systemMemoryInfo()` directly: its `available` is always 0 on Windows, which has read as "no RAM free" more than once.
+- **Know the machine's shell before writing a command.** The owner says at the start of a session which machine it's on; if not, check (`uname`, `echo $SHELL`). Commands written for the wrong shell have failed more than once.
+  - **The Mac: zsh**, with macOS's own (BSD) tools. An unquoted variable isn't split into words (`R="--a --b"; cmd $R` passes one argument; write the options out, or use an array); `sed -i` needs an empty suffix (`sed -i ''`); `grep -P` and GNU-only flags aren't there. Python is uv's (`uv run`, `python3`).
+  - **The PC: Windows.** Its agent fills in its shell and what catches it out here, as the Mac's is above.
 
 ## Running and benching
 
