@@ -3,8 +3,9 @@
  * judge and scrub one at a time.
  */
 import { Composition, Folder } from 'remotion'
-import { Act, ACT_1, ACT_2, ACT_2_SPOKEN, actSeconds } from './Trailer.tsx'
+import { Act, ACT_1, ACT_2, ACT_2_SPOKEN, ACT_2_SUGGEST_TWICE, actSeconds } from './Trailer.tsx'
 import { voiceSpoken } from './beats/Voice.tsx'
+import { suggestTwice } from './beats/Message.tsx'
 import { FPS, frames, HEIGHT, WIDTH } from './video.ts'
 
 const size = { fps: FPS, width: WIDTH, height: HEIGHT }
@@ -32,8 +33,14 @@ export function Root() {
         durationInFrames={actSeconds(ACT_2_SPOKEN)}
         {...size}
       />
+      <Composition
+        id='Act2-suggest-twice'
+        component={() => <Act beats={ACT_2_SUGGEST_TWICE} room />}
+        durationInFrames={actSeconds(ACT_2_SUGGEST_TWICE)}
+        {...size}
+      />
       <Folder name='Act2-beats'>
-        {[...ACT_2, voiceSpoken].map((b) => (
+        {[...ACT_2, voiceSpoken, suggestTwice].map((b) => (
           <Composition
             key={b.id}
             id={b.id}

@@ -6,7 +6,7 @@ import { AbsoluteFill, Series, useCurrentFrame } from 'remotion'
 import type { Beat } from './beats/beat.ts'
 import { brief } from './beats/Brief.tsx'
 import { expand } from './beats/Expand.tsx'
-import { message, suggest } from './beats/Message.tsx'
+import { message, suggest, suggestTwice } from './beats/Message.tsx'
 import { music } from './beats/Music.tsx'
 import { scroll } from './beats/Scroll.tsx'
 import { begins } from './beats/Start.tsx'
@@ -32,6 +32,12 @@ export const ACT_2: Beat[] = [message, suggest, scroll, voice, music]
 
 /** Act 2 with the voice spoken with no click, a ring round each speaker as it starts: to compare. */
 export const ACT_2_SPOKEN: Beat[] = [message, suggest, scroll, voiceSpoken, music]
+
+/**
+ * Act 2 with Suggest pressed twice, the first Message another, the second 0b66's (the owner,
+ * 2026-12-09), and the voice spoken, the owner's preference: to compare.
+ */
+export const ACT_2_SUGGEST_TWICE: Beat[] = [message, suggestTwice, scroll, voiceSpoken, music]
 
 export const actSeconds = (beats: Beat[]) => beats.reduce((sum, b) => sum + frames(b.seconds), 0)
 

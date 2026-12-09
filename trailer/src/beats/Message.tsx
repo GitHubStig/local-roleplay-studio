@@ -11,7 +11,7 @@
  * Both takes wide, 3840 across (`record`'s `width`), so the camera can move over them and push in on
  * the box and stay sharp; act 1's framing, measured on a 2560 take, is scaled to match (`K`).
  */
-import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { Camera, type Key, type View } from '../camera.tsx'
 import { Capture, Dissolve, type Size } from '../Capture.tsx'
 import { PICTURE, STAGE, STAGE_COLOUR, STAGE_ZOOM, stageAt } from './Start.tsx'
@@ -22,6 +22,7 @@ import { Sounds } from '../Sounds.tsx'
 import { Sweep } from '../Sweep.tsx'
 import { type Piece, piecesSeconds, shownAt } from '../timeline.ts'
 import type { Beat } from './beat.ts'
+import type { VignetteKey } from '../ScreenLook.tsx'
 import { TitleBand } from '../TitleBand.tsx'
 import { K as SCROLL_K, STAGE_AND_STRIP, STRIP_AT, STRIP_END } from './Scroll.tsx'
 
@@ -127,19 +128,48 @@ function Message() {
   )
 }
 
+/** A take played in pieces, and the clicks in it to draw the pointer on. */
+interface Part {
+  name: string
+  pieces: Piece[]
+  clicks: string[]
+}
+
 /**
  * Suggest (2026-12-09, wide): down from the stage to the box, Suggest pressed at 2.65 s, the box
  * empty while it writes (sped up), its Message in at 7.32 s and held to read, a little slowed (the
  * page doesn't move), then back up to the stage, where the scroll on to Frame 6 begins (`Scroll.tsx`).
  */
-const SUGGESTING: Piece[] = [
-  { from: 0.3, to: 2.9 },
-  { from: 2.9, to: 7.25, rate: 4 },
-  { from: 7.25, to: 10.65, rate: 0.8 },
+const SUGGESTED: Part = {
+  name: 'suggest-clean',
+  pieces: [
+    { from: 0.3, to: 2.9 },
+    { from: 2.9, to: 7.25, rate: 4 },
+    { from: 7.25, to: 10.65, rate: 0.8 },
+  ],
+  clicks: ['Suggest'],
+}
+
+/**
+ * Suggest pressed twice (the owner, 2026-12-09: a player who doesn't like what it wrote presses it
+ * again): `suggest-twice-clean` (`capture/beats/suggest-twice.ts`), pressed at 2.62 s, another
+ * Message than 0b66's streaming in from 2.83 to 3.35 s and held to read, a little sped, then pressed
+ * again at 6.70 s; on from just after that press with the one-press take, from just after its own
+ * (the same page at Frame 2, the box emptied as Suggest writes: 0.4–1% of pixels differ, all in the
+ * box), which writes 0b66's Message, the one the story goes on from.
+ */
+const SUGGESTED_TWICE: Part[] = [
+  {
+    name: 'suggest-twice-clean',
+    pieces: [
+      { from: 0.3, to: 3.5 },
+      { from: 3.5, to: 6.82, rate: 1.3 },
+    ],
+    clicks: ['Suggest', 'Suggest again'],
+  },
+  { ...SUGGESTED, pieces: [{ from: 2.78, to: 7.25, rate: 4 }, SUGGESTED.pieces[2]], clicks: [] },
 ]
-const SUGGEST_SECONDS = piecesSeconds(SUGGESTING)
-/** When the camera leaves the box, back up to the stage for the scroll (`Scroll.tsx`). */
-const TO_STAGE = SUGGEST_SECONDS - 1.35
+
 /**
  * When the strip of Frames opens above the stage: while the camera is down on the box, out of shot,
  * so it's there as the camera comes back up (the owner, 2026-12-09), not rolling in after.
@@ -148,11 +178,52 @@ const STRIP_OPENS = 1.7
 /** Back up to the stage, raised for the title over the strip, as the scroll starts (`STRIP_END`). */
 const RAISED: View = { x: STRIP_END.x * (K / SCROLL_K), y: STRIP_END.y * (K / SCROLL_K), zoom: STRIP_END.zoom / (K / SCROLL_K) }
 
-function Suggest() {
+const partsSeconds = (parts: Part[]) => parts.reduce((sum, p) => sum + piecesSeconds(p.pieces), 0)
+
+/** One take of the box, from `from` seconds into the beat. */
+function BoxTake({ part, from }: { part: Part; from: number }) {
+  const { fps } = useVideoConfig()
+  return (
+    <Sequence from={Math.round(from * fps)} durationInFrames={Math.round(piecesSeconds(part.pieces) * fps)} layout='none'>
+      <Capture name={part.name} pieces={part.pieces} size={SIZE} />
+    </Sequence>
+  )
+}
+
+/**
+ * The pointer on a take's clicks, drawn in the beat's time rather than inside its take, so it drifts
+ * off after a click on which the next take takes over.
+ */
+function BoxPointers({ part, from }: { part: Part; from: number }) {
+  const marks = useMarks(part.name)
+  return (
+    <>
+      {part.clicks.map((what) => {
+        const click = clickOf(marks, what)
+        const at = click ? shownAt(part.pieces, click.t) : undefined
+        return click && at !== undefined && (
+          <Pointer key={what} at={click.at} clickAt={from + at} from={[click.at[0] - 260, click.at[1] + 330]} to={[click.at[0] + 180, click.at[1] + 380]} size={84} />
+        )
+      })}
+    </>
+  )
+}
+
+function BoxSounds({ part, from }: { part: Part; from: number }) {
+  const { fps } = useVideoConfig()
+  const marks = useMarks(part.name)
+  return (
+    <Sequence from={Math.round(from * fps)} durationInFrames={Math.round(piecesSeconds(part.pieces) * fps)} layout='none'>
+      <Sounds marks={marks && { ...marks, marks: marks.marks.filter((m) => m.kind !== 'click' || part.clicks.includes(m.what ?? '')) }} pieces={part.pieces} />
+    </Sequence>
+  )
+}
+
+function Suggest({ parts }: { parts: Part[] }) {
   const t = useCurrentFrame() / useVideoConfig().fps
-  const marks = useMarks('suggest-clean')
-  const click = clickOf(marks, 'Suggest')
-  const clickAt = click ? shownAt(SUGGESTING, click.t) : undefined
+  const seconds = partsSeconds(parts)
+  const toStage = seconds - 1.35
+  const starts = parts.map((_, i) => partsSeconds(parts.slice(0, i)))
   return (
     <AbsoluteFill>
       <Camera
@@ -160,27 +231,25 @@ function Suggest() {
           { t: 0, ...STAGE_END },
           { t: 0.3, ...STAGE_END },
           { t: 1.5, ...BOX_VIEW },
-          { t: TO_STAGE, ...boxView(BOX_VIEW.zoom + 0.04), ease: (u) => u },
-          { t: SUGGEST_SECONDS, ...RAISED },
+          { t: toStage, ...boxView(BOX_VIEW.zoom + 0.04), ease: (u) => u },
+          { t: seconds, ...RAISED },
         ]}
         width={SIZE.width}
         height={SIZE.height}
         background={STAGE_COLOUR}
       >
-        <StageOnly bottom={[[0.3, REPLY_BOTTOM], [1.5, BEYOND], [TO_STAGE, BEYOND], [SUGGEST_SECONDS, REPLY_BOTTOM]]} stripFrom={STRIP_OPENS}>
-          <Capture name='suggest-clean' pieces={SUGGESTING} size={SIZE} />
+        <StageOnly bottom={[[0.3, REPLY_BOTTOM], [1.5, BEYOND], [toStage, BEYOND], [seconds, REPLY_BOTTOM]]} stripFrom={STRIP_OPENS}>
+          {parts.map((part, i) => <BoxTake key={i} part={part} from={starts[i]} />)}
           {/* The scroll's strip, six Frames with Frame 2 picked, over this take's two: the same on both sides of the cut. */}
           <Img
             src={staticFile('captures/scroll-strip-2-clean.png')}
             style={{ position: 'absolute', left: STRIP_AT.left * (K / SCROLL_K), top: STRIP_AT.top * (K / SCROLL_K), width: 4928 * (K / SCROLL_K) }}
           />
-          {click && clickAt !== undefined && (
-            <Pointer at={click.at} clickAt={clickAt} from={[click.at[0] - 260, click.at[1] + 330]} to={[click.at[0] + 180, click.at[1] + 380]} size={84} />
-          )}
+          {parts.map((part, i) => <BoxPointers key={i} part={part} from={starts[i]} />)}
         </StageOnly>
         <TitleBand k={K / SCROLL_K} strip={t >= STRIP_OPENS} />
       </Camera>
-      <Sounds marks={marks} pieces={SUGGESTING} />
+      {parts.map((part, i) => <BoxSounds key={i} part={part} from={starts[i]} />)}
     </AbsoluteFill>
   )
 }
@@ -204,7 +273,20 @@ export const message: Beat = {
 
 export const suggest: Beat = {
   id: 'Act2-Suggest',
-  seconds: SUGGEST_SECONDS,
-  Component: Suggest,
-  vignette: [{ t: 0.3 }, { t: 1.5, ...ON_BOX }, { t: TO_STAGE, ...ON_BOX }, { t: SUGGEST_SECONDS }],
+  seconds: partsSeconds([SUGGESTED]),
+  Component: () => <Suggest parts={[SUGGESTED]} />,
+  vignette: suggestVignette([SUGGESTED]),
+}
+
+/** Suggest pressed twice, the second writing 0b66's Message: to compare. */
+export const suggestTwice: Beat = {
+  id: 'Act2-Suggest-twice',
+  seconds: partsSeconds(SUGGESTED_TWICE),
+  Component: () => <Suggest parts={SUGGESTED_TWICE} />,
+  vignette: suggestVignette(SUGGESTED_TWICE),
+}
+
+function suggestVignette(parts: Part[]): VignetteKey[] {
+  const seconds = partsSeconds(parts)
+  return [{ t: 0.3 }, { t: 1.5, ...ON_BOX }, { t: seconds - 1.35, ...ON_BOX }, { t: seconds }]
 }
