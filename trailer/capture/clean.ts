@@ -17,10 +17,11 @@ import { declutter, sayInstead } from './record.ts'
 const PICTURE = ['span[role="status"].animate-pulse', '[data-picture-label]', '[data-open-prompt]', '[data-jobs-progress]', '[data-faces-chip]']
 /**
  * Hidden on the rest of the page (2026-12-09, act 2): the rail's count of jobs; the Message box's
- * Cancel while the Reply is written; and the words of a Frame not yet pictured on its tile in the
- * strip, as they repeat the Message just sent.
+ * Cancel while the Reply is written; the words of a Frame not yet pictured on its tile in the
+ * strip, as they repeat the Message just sent; and a spoken line's delivery ("· with a sigh") by
+ * its speaker, wordy, and absent from the takes without voices beside it.
  */
-const PAGE = ['[data-queue-count]', '[data-floating-box] [data-cancel]', '[data-tile] > span.flex']
+const PAGE = ['[data-queue-count]', '[data-floating-box] [data-cancel]', '[data-tile] > span.flex', '[data-delivery]']
 /**
  * "Frame 2 is being pictured" in the empty frame, and the sweep round it (and round its tile), drawn
  * by the edit instead (`Sweep.tsx`): the app's turns every 1.6 s, and sped up with the waits it raced
@@ -29,9 +30,16 @@ const PAGE = ['[data-queue-count]', '[data-floating-box] [data-cancel]', '[data-
 const FADE = ['[data-not-pictured] > div', '.render-sweep::after']
 /**
  * Taken out, so what's beside them closes up: the line of work's caret, which opens its list of
- * jobs; and the Message box's undo and ⋯ (More) (the owner, 2026-12-08: Suggest is fine, not the ⋯).
+ * jobs; the Message box's undo and ⋯ (More) (the owner, 2026-12-08: Suggest is fine, not the ⋯); and
+ * "Roleplay" by the title in the header, so the title starts where it did (the owner, 2026-12-09: the
+ * title alone is cleaner).
  */
-const COLLAPSE = ['[data-jobs-line] > [data-icon="chevron-down"]', '[data-floating-box] [data-undo]', '[data-floating-box] [data-more]']
+const COLLAPSE = [
+  '[data-jobs-line] > [data-icon="chevron-down"]',
+  '[data-floating-box] [data-undo]',
+  '[data-floating-box] [data-more]',
+  '[data-session-bar] > div:first-child > span:first-child',
+]
 /** The line of work as only "Rendering…" by its spinner. */
 const SAYS = [{ selector: '[data-jobs-line] > span.truncate', text: 'Rendering…' }]
 

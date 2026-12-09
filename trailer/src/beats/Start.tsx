@@ -5,11 +5,12 @@
  * pressed before it is cut, as Start Roleplay is the click shown (`storyToStart`).
  */
 import { AbsoluteFill } from 'remotion'
-import { Camera, type Key } from '../camera.tsx'
+import { Camera, type Key, type View } from '../camera.tsx'
 import { Capture, Dissolve } from '../Capture.tsx'
 import { Only } from '../Only.tsx'
 import { Sweep } from '../Sweep.tsx'
 import { type Piece, piecesSeconds, shownAt } from '../timeline.ts'
+import { TitleBand } from '../TitleBand.tsx'
 import type { Beat } from './beat.ts'
 
 const FORMING: Piece[] = [
@@ -36,17 +37,23 @@ export const STAGE = { left: 120, right: 2540, top: 262, bottom: 1160 }
 /** The Roleplay stage's colour, darker than the page's (sampled from the capture). */
 export const STAGE_COLOUR = '#ede1bf'
 /** Where the camera looks on the Roleplay page's stage, in a 2560-wide take. */
-export const STAGE_VIEW = { x: 1328, y: 710 }
+export const STAGE_VIEW = { x: 1310 }
 /** How close: from a little closer than whole, pushing in slowly. */
-export const STAGE_ZOOM = { from: 1.03, to: 1.07 }
+export const STAGE_ZOOM = { from: 1, to: 1.04 }
 /**
  * The Roleplay page's stage, pushing in slowly over `seconds`: the picture and the Reply as act 1
  * shows them, and act 2 the same (the owner, 2026-12-09).
  */
 export const stageKeys = (seconds: number): Key[] => [
-  { t: 0, ...STAGE_VIEW, zoom: STAGE_ZOOM.from },
-  { t: seconds, ...STAGE_VIEW, zoom: STAGE_ZOOM.to, ease: (u) => u },
+  { t: 0, ...stageAt(STAGE_ZOOM.from) },
+  { t: seconds, ...stageAt(STAGE_ZOOM.to), ease: (u) => u },
 ]
+
+/**
+ * The stage framed at `zoom`, its top the page's, so the header (`TitleBand`) is whole above it
+ * however close (the owner, 2026-12-09); on a take `k` times as wide as act 1's 2560.
+ */
+export const stageAt = (zoom: number, k = 1): View => ({ x: STAGE_VIEW.x * k, y: (720 / zoom) * k, zoom: zoom / k })
 
 function Begins() {
   return (
@@ -60,6 +67,7 @@ function Begins() {
           <Dissolve name='start-picture-clean' pieces={FORMING} at={[FIRST_PREVIEW]} area={PICTURE} />
           <Sweep area={PICTURE} radius={24} width={8} from={0} to={shownAt(FORMING, 25.9) ?? piecesSeconds(FORMING)} />
         </Only>
+        <TitleBand k={0.5} />
       </Camera>
     </AbsoluteFill>
   )

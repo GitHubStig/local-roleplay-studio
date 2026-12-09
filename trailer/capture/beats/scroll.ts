@@ -1,7 +1,8 @@
 /**
  * Act 2, from Suggest (Frame 2) on to the voice (Frame 6), as stills for the edit to scroll (the
  * owner, 2026-12-09: the story moving on between them, rather than a cut or a dissolve between two
- * Frames): the Roleplay page with Frame 6 picked, each Frame's picture from 2 to 6, and the whole
+ * Frames): the Roleplay page with Frame 6 picked, each Frame's picture from 2 to 6 and the strip of
+ * Frames with each picked, and the whole
  * transcript, for the edit to scroll down it as a player would, each picture taking its turn beside
  * it as the page picks the exchange being read. At device scale 4, 5120 wide, so the camera can push
  * in to the voice beat's framing and stay sharp; on a clone of 0b66 taken back to Frame 6, as the
@@ -36,6 +37,35 @@ async function pick(page: Page, index: number) {
   await pause(page, 600)
 }
 
+/**
+ * The whole transcript, a window's height at a time, then joined: scrolled by the script, which
+ * doesn't pick a Frame, as a player's scrolling does.
+ */
+async function wholeTranscript(page: Page, name: string): Promise<string> {
+  const list = page.locator('[data-transcript]')
+  const { height, total } = await list.evaluate((el) => ({ height: el.clientHeight, total: el.scrollHeight }))
+  const parts: string[] = []
+  for (let top = 0, n = 0; top < total; top += height, n++) {
+    await list.evaluate((el, t) => (el.scrollTop = t), top)
+    await pause(page, 300)
+    const shownFrom = await list.evaluate((el) => el.scrollTop)
+    const file = await still(page, `scroll-part-${n}`, '[data-transcript]')
+    // The last part is scrolled no further than the end: what's new in it is its bottom only.
+    parts.push(`${file}|${(top - shownFrom) * SCALE}|${Math.min(height, total - top) * SCALE}`)
+  }
+  const joined = join(CAPTURES, `${name}.png`)
+  const inputs = parts.flatMap((p) => ['-i', p.split('|')[0]])
+  const crops = parts.map((p, i) => {
+    const [, from, rows] = p.split('|')
+    return `[${i}:v]crop=iw:${rows}:0:${from}[p${i}]`
+  })
+  const filter = `${crops.join(';')};${parts.map((_, i) => `[p${i}]`).join('')}vstack=inputs=${parts.length}`
+  const ff = spawnSync('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', filter, joined], { stdio: 'inherit' })
+  for (const p of parts) rmSync(p.split('|')[0])
+  if (ff.status !== 0) throw new Error(`scroll: joining ${name} failed`)
+  return joined
+}
+
 export default async function scroll(opts: { dark?: boolean; clean?: boolean }) {
   const suffix = `${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}`
   const app = await openApp('/', { ...opts, scale: SCALE })
@@ -49,12 +79,16 @@ export default async function scroll(opts: { dark?: boolean; clean?: boolean }) 
     await page.locator(`[data-exchange="${LAST}"] [data-reply]`).waitFor()
     const made: string[] = []
 
-    // Each Frame's picture where the page shows it.
+    // Each Frame's picture where the page shows it, and the strip of Frames with it picked, as the
+    // strip shows in the scroll, its picked tile following the page (the owner, 2026-12-09).
     const pictures: Record<number, ReturnType<typeof scaled>> = {}
+    let strip: ReturnType<typeof scaled> | undefined
     for (let i = FIRST; i <= LAST; i++) {
       await pick(page, i)
       made.push(await still(page, `scroll-picture-${i + 1}${suffix}`, '[data-picture]'))
       pictures[i + 1] = scaled((await page.locator('[data-picture]').boundingBox())!)
+      made.push(await still(page, `scroll-strip-${i + 1}${suffix}`, '[data-strip]'))
+      strip = scaled((await page.locator('[data-strip]').boundingBox())!)
     }
     // The page with Frame 6 picked, the transcript at its end, as the voice beat begins.
     await pick(page, LAST)
@@ -63,9 +97,7 @@ export default async function scroll(opts: { dark?: boolean; clean?: boolean }) 
     await pause(page, 400)
     made.push(await still(page, `scroll-page${suffix}`))
     const transcript = scaled((await list.boundingBox())!)
-
-    // The whole transcript, a window's height at a time, then joined.
-    const { height, total, end } = await list.evaluate((el) => ({ height: el.clientHeight, total: el.scrollHeight, end: el.scrollTop }))
+    const { total, end } = await list.evaluate((el) => ({ total: el.scrollHeight, end: el.scrollTop }))
     const exchanges = await list.evaluate((el) => {
       const top = el.getBoundingClientRect().top - el.scrollTop
       return [...el.querySelectorAll<HTMLElement>('[data-exchange]')].map((e) => {
@@ -73,26 +105,12 @@ export default async function scroll(opts: { dark?: boolean; clean?: boolean }) 
         return { index: Number(e.dataset.exchange), top: b.top - top, bottom: b.bottom - top }
       })
     })
-    const parts: string[] = []
-    for (let top = 0, n = 0; top < total; top += height, n++) {
-      await list.evaluate((el, t) => (el.scrollTop = t), top)
-      await pause(page, 300)
-      const shownFrom = await list.evaluate((el) => el.scrollTop)
-      const file = await still(page, `scroll-part-${n}`, '[data-transcript]')
-      // The last part is scrolled no further than the end: what's new in it is its bottom only.
-      parts.push(`${file}|${(top - shownFrom) * SCALE}|${Math.min(height, total - top) * SCALE}`)
+    // The whole transcript with each Frame picked, as its card is lit while it is (the owner,
+    // 2026-12-09: Frame 2's card lit in Suggest's take, unlit in a still with Frame 6 picked).
+    for (let i = FIRST; i <= LAST; i++) {
+      await pick(page, i)
+      made.push(await wholeTranscript(page, `scroll-transcript-${i + 1}${suffix}`))
     }
-    const joined = join(CAPTURES, `scroll-transcript${suffix}.png`)
-    const inputs = parts.flatMap((p) => ['-i', p.split('|')[0]])
-    const crops = parts.map((p, i) => {
-      const [, from, rows] = p.split('|')
-      return `[${i}:v]crop=iw:${rows}:0:${from}[p${i}]`
-    })
-    const filter = `${crops.join(';')};${parts.map((_, i) => `[p${i}]`).join('')}vstack=inputs=${parts.length}`
-    const ff = spawnSync('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', filter, joined], { stdio: 'inherit' })
-    for (const p of parts) rmSync(p.split('|')[0])
-    if (ff.status !== 0) throw new Error('scroll: joining the transcript failed')
-    made.push(joined)
 
     writeFileSync(
       join(CAPTURES, `scroll${suffix}.json`),
@@ -100,6 +118,7 @@ export default async function scroll(opts: { dark?: boolean; clean?: boolean }) 
         {
           scale: SCALE,
           pictures,
+          strip,
           transcript,
           contentHeight: total * SCALE,
           endScroll: end * SCALE,

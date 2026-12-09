@@ -1,11 +1,10 @@
 /**
- * Act 2's last beats, on the main story at Frame 6, Kael's "Careful with the grip, mistress…": his
- * Thought whispered, then his line, the first sound besides typing; then the music switched on.
+ * Act 2's voice, on the main story at Frame 6, Kael's "Careful with the grip, mistress…": his
+ * Thought whispered, then his line, the first sound besides typing (the music after it is `music.ts`).
  *
  *   voice   close on his Reply: the Thought's Listen pressed, and after "Stronger than she looks.
  *           This one." the line's Listen, which stops the Thought (the page has one player), as a
  *           player would; the line plays on past "Now stay quiet.", where the edit ends it
- *   music   the page's Music switch flipped on, close, at Frame 3, so it plays the first Cue
  *
  * Chromium records no sound: each Listen's click, and when its clip started playing (`plays`), are
  * marked (`<name>.json`), for the edit to lay the Frame's own clips there from 0b66's folder and
@@ -18,17 +17,11 @@
  */
 import type { Page } from 'playwright-core'
 import { cloneMain, mainStory, renderAgain } from '../mainStory.ts'
-import { clear, clickAndMark, closeUp, mark, openApp, pause, record, wide } from '../record.ts'
+import { clear, clickAndMark, closeUp, mark, openApp, pause, record } from '../record.ts'
 import { cleanRoleplay } from '../clean.ts'
 
 /** Kael's "Careful with the grip, mistress…": Frame 6, as the app counts them. */
 const FRAME = 5
-/**
- * Where the Music switch is flipped: Frame 3, the last under the first Cue (its fiddle and cello,
- * the owner's pick, 2026-12-08), as Frame 6's is another (driving, with a squeezebox).
- */
-const MUSIC_FRAME = 2
-
 /**
  * Where Kael's Thought (`thought-5-7c66376b.mp3`) is cut: after "This one.", by Whisper's word
  * times (2026-12-08): "Stronger than she looks." 0–1.54 s, "This one." 3.00–3.92 s.
@@ -53,7 +46,7 @@ export default async function voice(opts: { dark?: boolean; rehearse?: boolean; 
   const suffix = `${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}${opts.rehearse ? '-rehearsal' : ''}`
   // A clean take is wide, at device scale 4 and 5120 across, as the scroll's stills are (`scroll.ts`),
   // so the edit scrolls down to Frame 6 over the stills and cuts into it on the same page (the owner,
-  // 2026-12-09); the camera frames the Reply, sharp. Only the voice: the music take is the earlier.
+  // 2026-12-09); the camera frames the Reply, sharp.
   const app = await openApp('/', { ...opts, ...(opts.clean && { scale: 4 }) })
   const { page } = app
   let clone: string | undefined
@@ -101,23 +94,6 @@ export default async function voice(opts: { dark?: boolean; rehearse?: boolean; 
       note: `the clips: ${frame.thoughtSpeech?.file} (to ${THOUGHT_ENDS} s), then ${frame.speech?.file}`,
     })
 
-    if (opts.clean) return made
-    await wide(page)
-    await page.locator(`[data-tile="${MUSIC_FRAME}"]`).click()
-    await page.locator(`[data-exchange="${MUSIC_FRAME}"][aria-current="true"]`).waitFor()
-    await clear(page)
-    await closeUp(page, '[data-music-player]', { scale: 3 })
-    await pause(page, 800)
-    let file: string | null = null
-    const music = await record(page, `music${suffix}`, async () => {
-      await pause(page, 2000)
-      await clickAndMark(page, '[data-music-toggle]', 'Music on')
-      await clear(page)
-      await page.locator('[data-music-toggle][aria-pressed="true"]').waitFor()
-      file = await page.locator('[data-music-toggle]').getAttribute('data-music-file')
-      await pause(page, 5000)
-    })
-    made.push({ ...music, note: `the Cue playing: ${file}` })
     return made
   } finally {
     if (clone) await page.request.delete(`/api/sessions/${clone}`).catch(() => {})

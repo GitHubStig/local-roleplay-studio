@@ -13,7 +13,8 @@
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { Camera, type Key, type View } from '../camera.tsx'
 import { Only, scaled } from '../Only.tsx'
-import { STAGE, STAGE_COLOUR, STAGE_VIEW, STAGE_ZOOM } from './Start.tsx'
+import { STAGE, STAGE_COLOUR, STAGE_ZOOM, stageAt } from './Start.tsx'
+import { TitleBand } from '../TitleBand.tsx'
 import type { Beat } from './beat.ts'
 
 /** How much wider these stills are than act 1's take: 5120 to 2560. */
@@ -23,6 +24,8 @@ export const SIZE = { width: 5120, height: 2880 }
 /** Where the stills put things (`scroll-clean.json`, 2026-12-09), in their pixels. */
 const TRANSCRIPT = { left: 2893, top: 568, right: 5024, bottom: 2464 }
 const PICTURE_AT = { left: 288, top: 568 }
+/** The strip of Frames (`scroll-strip-<n>-clean.png`, one with each Frame picked), 4928 × 324. */
+export const STRIP_AT = { left: 192, top: 180 }
 /** Each exchange's place in the transcript, top to bottom, by Frame (0 the opening). */
 const EXCHANGES = [
   [0, 1080],
@@ -42,8 +45,23 @@ const TO = 8520
  */
 export const STAGE_HERE = { ...scaled(STAGE, K), bottom: 1228 * K }
 
+/**
+ * The stage with the strip of Frames above it, from Suggest (opened while the camera is down on the
+ * box, so it's there as the camera comes back up) to the music beat (the owner, 2026-12-09): the
+ * story has six Frames by the scroll, and the strip shows them, its picked tile following the page.
+ * The page's header above stays out until the music beat rises to it.
+ */
+export const STAGE_AND_STRIP = { ...STAGE_HERE, top: 180 }
+
 /** Act 1's last framing of the stage, on these stills. */
-const STAGE_END: View = { x: STAGE_VIEW.x * K, y: STAGE_VIEW.y * K, zoom: STAGE_ZOOM.to / K }
+export const STAGE_END: View = stageAt(STAGE_ZOOM.to, K)
+/**
+ * The stage with the strip and the header above it, from Suggest's return from the box to the
+ * scroll's start: a little wider than act 1's framing, which starts at the stage's left edge, where
+ * the title and the strip's first tile start too (165–5135 across), its top the page's.
+ */
+const STRIP_ZOOM = 0.515
+export const STRIP_END: View = { x: 2650, y: 720 / STRIP_ZOOM, zoom: STRIP_ZOOM }
 
 /**
  * Close on Frame 6's Thought (its line and speaker at 2943–4723 × 1090–1201, measured), in a band of
@@ -96,8 +114,8 @@ function Scroll() {
   const before = pickedAt(scrollAt(t - since - 1 / fps))
   const fading = since < FADE && before !== picked
   const keys: Key[] = [
-    { t: 0, ...STAGE_END },
-    { t: HOLD + SCROLLING, ...STAGE_END, zoom: STAGE_ZOOM.from / K },
+    { t: 0, ...STRIP_END },
+    { t: HOLD + SCROLLING, ...STRIP_END, zoom: STRIP_ZOOM * (STAGE_ZOOM.from / STAGE_ZOOM.to) },
     { t: SECONDS, ...THOUGHT_VIEW },
   ]
   const picture = (frame: number, opacity = 1) => (
@@ -106,13 +124,28 @@ function Scroll() {
       style={{ position: 'absolute', left: PICTURE_AT.left, top: PICTURE_AT.top, opacity }}
     />
   )
+  const strip = (frame: number, opacity = 1) => (
+    <Img
+      src={staticFile(`captures/scroll-strip-${frame + 1}-clean.png`)}
+      style={{ position: 'absolute', left: STRIP_AT.left, top: STRIP_AT.top, opacity }}
+    />
+  )
+  // The transcript with the picked Frame's card lit, as the page lights it.
+  const transcript = (frame: number, opacity = 1) => (
+    <Img
+      src={staticFile(`captures/scroll-transcript-${frame + 1}-clean.png`)}
+      style={{ position: 'absolute', left: 0, top: -scroll, opacity }}
+    />
+  )
   return (
     <AbsoluteFill>
       <Camera keys={keys} width={SIZE.width} height={SIZE.height} background={STAGE_COLOUR}>
-        <Only area={STAGE_HERE} fade={28} background={STAGE_COLOUR}>
+        <Only area={STAGE_AND_STRIP} fade={28} background={STAGE_COLOUR}>
           <Img src={staticFile('captures/scroll-page-clean.png')} style={{ position: 'absolute', left: 0, top: 0 }} />
           {fading && picture(before)}
           {fading ? picture(picked, since / FADE) : picture(picked)}
+          {fading && strip(before)}
+          {fading ? strip(picked, since / FADE) : strip(picked)}
           <div
             style={{
               position: 'absolute',
@@ -124,9 +157,11 @@ function Scroll() {
               background: STAGE_COLOUR,
             }}
           >
-            <Img src={staticFile('captures/scroll-transcript-clean.png')} style={{ position: 'absolute', left: 0, top: -scroll }} />
+            {fading && transcript(before)}
+            {fading ? transcript(picked, since / FADE) : transcript(picked)}
           </div>
         </Only>
+        <TitleBand k={1} strip />
       </Camera>
     </AbsoluteFill>
   )

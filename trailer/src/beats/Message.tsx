@@ -11,10 +11,10 @@
  * Both takes wide, 3840 across (`record`'s `width`), so the camera can move over them and push in on
  * the box and stay sharp; act 1's framing, measured on a 2560 take, is scaled to match (`K`).
  */
-import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion'
+import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { Camera, type Key, type View } from '../camera.tsx'
 import { Capture, Dissolve, type Size } from '../Capture.tsx'
-import { PICTURE, STAGE, STAGE_COLOUR, STAGE_VIEW, STAGE_ZOOM } from './Start.tsx'
+import { PICTURE, STAGE, STAGE_COLOUR, STAGE_ZOOM, stageAt } from './Start.tsx'
 import { clickOf, useMarks } from '../marks.ts'
 import { Only, scaled } from '../Only.tsx'
 import { Pointer } from '../Pointer.tsx'
@@ -22,13 +22,15 @@ import { Sounds } from '../Sounds.tsx'
 import { Sweep } from '../Sweep.tsx'
 import { type Piece, piecesSeconds, shownAt } from '../timeline.ts'
 import type { Beat } from './beat.ts'
+import { TitleBand } from '../TitleBand.tsx'
+import { K as SCROLL_K, STAGE_AND_STRIP, STRIP_AT, STRIP_END } from './Scroll.tsx'
 
 /** How much wider these takes are than act 1's: 3840 to 2560. */
 const K = 1.5
 const SIZE: Size = { width: 3840, height: 2160 }
 
 /** Act 1's last framing of the stage, on these takes. */
-const STAGE_END: View = { x: STAGE_VIEW.x * K, y: STAGE_VIEW.y * K, zoom: STAGE_ZOOM.to / K }
+const STAGE_END: View = stageAt(STAGE_ZOOM.to, K)
 /**
  * The Message box where it is, near the frame's bottom, the frame's bottom edge on the take's (the
  * owner, 2026-12-09: centred, the frame looked past the page's edge, a solid band under the box's
@@ -52,15 +54,19 @@ const STAGE_AREA = scaled(STAGE, K)
  */
 const REPLY_BOTTOM = 1228 * K
 
-/** The stage's bottom edge over the shot: act 1's, down past the box as the camera goes to it, and back. */
-function StageOnly({ bottom, children }: { bottom: [number, number][]; children: React.ReactNode }) {
+/**
+ * The stage's bottom edge over the shot: act 1's, down past the box as the camera goes to it, and
+ * back; and its top, act 1's, or from `stripFrom` up past the strip of Frames (`Scroll.tsx`).
+ */
+function StageOnly({ bottom, stripFrom, children }: { bottom: [number, number][]; stripFrom?: number; children: React.ReactNode }) {
   const t = useCurrentFrame() / useVideoConfig().fps
   const edge = interpolate(t, bottom.map(([at]) => at), bottom.map(([, y]) => y), {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   })
+  const top = stripFrom !== undefined && t >= stripFrom ? STAGE_AND_STRIP.top * (K / SCROLL_K) : STAGE_AREA.top
   return (
-    <Only area={{ ...STAGE_AREA, bottom: edge }} fade={21} background={STAGE_COLOUR}>
+    <Only area={{ ...STAGE_AREA, top, bottom: edge }} fade={21} background={STAGE_COLOUR}>
       {children}
     </Only>
   )
@@ -100,7 +106,7 @@ const KEYS: Key[] = [
   { t: 0.4, ...STAGE_END },
   { t: 1.6, ...BOX_VIEW },
   { t: ENTER, ...boxView(BOX_VIEW.zoom + 0.03), ease: (u) => u },
-  { t: ENTER + 1.1, ...STAGE_END, zoom: STAGE_ZOOM.from / K },
+  { t: ENTER + 1.1, ...stageAt(STAGE_ZOOM.from, K) },
   { t: SECONDS, ...STAGE_END, ease: (u) => u },
 ]
 
@@ -114,6 +120,7 @@ function Message() {
           <Dissolve name='message-clean' pieces={PIECES} at={SWITCHES} area={scaled(PICTURE, K)} size={SIZE} />
           <Sweep area={scaled(PICTURE, K)} radius={24 * K} width={8 * K} from={at(32.5)} to={at(50.6)} />
         </StageOnly>
+        <TitleBand k={K / SCROLL_K} />
       </Camera>
       <Sounds marks={marks} pieces={PIECES} />
     </AbsoluteFill>
@@ -133,8 +140,16 @@ const SUGGESTING: Piece[] = [
 const SUGGEST_SECONDS = piecesSeconds(SUGGESTING)
 /** When the camera leaves the box, back up to the stage for the scroll (`Scroll.tsx`). */
 const TO_STAGE = SUGGEST_SECONDS - 1.35
+/**
+ * When the strip of Frames opens above the stage: while the camera is down on the box, out of shot,
+ * so it's there as the camera comes back up (the owner, 2026-12-09), not rolling in after.
+ */
+const STRIP_OPENS = 1.7
+/** Back up to the stage, raised for the title over the strip, as the scroll starts (`STRIP_END`). */
+const RAISED: View = { x: STRIP_END.x * (K / SCROLL_K), y: STRIP_END.y * (K / SCROLL_K), zoom: STRIP_END.zoom / (K / SCROLL_K) }
 
 function Suggest() {
+  const t = useCurrentFrame() / useVideoConfig().fps
   const marks = useMarks('suggest-clean')
   const click = clickOf(marks, 'Suggest')
   const clickAt = click ? shownAt(SUGGESTING, click.t) : undefined
@@ -146,18 +161,24 @@ function Suggest() {
           { t: 0.3, ...STAGE_END },
           { t: 1.5, ...BOX_VIEW },
           { t: TO_STAGE, ...boxView(BOX_VIEW.zoom + 0.04), ease: (u) => u },
-          { t: SUGGEST_SECONDS, ...STAGE_END },
+          { t: SUGGEST_SECONDS, ...RAISED },
         ]}
         width={SIZE.width}
         height={SIZE.height}
         background={STAGE_COLOUR}
       >
-        <StageOnly bottom={[[0.3, REPLY_BOTTOM], [1.5, BEYOND], [TO_STAGE, BEYOND], [SUGGEST_SECONDS, REPLY_BOTTOM]]}>
+        <StageOnly bottom={[[0.3, REPLY_BOTTOM], [1.5, BEYOND], [TO_STAGE, BEYOND], [SUGGEST_SECONDS, REPLY_BOTTOM]]} stripFrom={STRIP_OPENS}>
           <Capture name='suggest-clean' pieces={SUGGESTING} size={SIZE} />
+          {/* The scroll's strip, six Frames with Frame 2 picked, over this take's two: the same on both sides of the cut. */}
+          <Img
+            src={staticFile('captures/scroll-strip-2-clean.png')}
+            style={{ position: 'absolute', left: STRIP_AT.left * (K / SCROLL_K), top: STRIP_AT.top * (K / SCROLL_K), width: 4928 * (K / SCROLL_K) }}
+          />
           {click && clickAt !== undefined && (
             <Pointer at={click.at} clickAt={clickAt} from={[click.at[0] - 260, click.at[1] + 330]} to={[click.at[0] + 180, click.at[1] + 380]} size={84} />
           )}
         </StageOnly>
+        <TitleBand k={K / SCROLL_K} strip={t >= STRIP_OPENS} />
       </Camera>
       <Sounds marks={marks} pieces={SUGGESTING} />
     </AbsoluteFill>

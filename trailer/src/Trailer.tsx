@@ -7,6 +7,7 @@ import type { Beat } from './beats/beat.ts'
 import { brief } from './beats/Brief.tsx'
 import { expand } from './beats/Expand.tsx'
 import { message, suggest } from './beats/Message.tsx'
+import { music } from './beats/Music.tsx'
 import { scroll } from './beats/Scroll.tsx'
 import { begins } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
@@ -24,12 +25,13 @@ export const ACT_1: Beat[] = [brief, expand, storyToStart, begins]
 
 /**
  * Act 2, it comes alive: a Message sent and answered, Suggest, the story scrolled on to Frame 6,
- * then Kael's voice, the pointer pressing each Listen.
+ * then Kael's voice, the pointer pressing each Listen, and the music switched on, the first Cue
+ * (fiddle and cello) playing out of the act.
  */
-export const ACT_2: Beat[] = [message, suggest, scroll, voice]
+export const ACT_2: Beat[] = [message, suggest, scroll, voice, music]
 
 /** Act 2 with the voice spoken with no click, a ring round each speaker as it starts: to compare. */
-export const ACT_2_SPOKEN: Beat[] = [message, suggest, scroll, voiceSpoken]
+export const ACT_2_SPOKEN: Beat[] = [message, suggest, scroll, voiceSpoken, music]
 
 export const actSeconds = (beats: Beat[]) => beats.reduce((sum, b) => sum + frames(b.seconds), 0)
 

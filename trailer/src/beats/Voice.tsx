@@ -11,14 +11,15 @@
  * ring round each speaker as its clip starts, so it reads as spoken rather than worked for.
  */
 import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
-import { Camera, type Key } from '../camera.tsx'
+import { Camera, type Key, type View } from '../camera.tsx'
 import { Capture } from '../Capture.tsx'
 import { clickOf, type Mark, useMarks } from '../marks.ts'
 import { Pointer } from '../Pointer.tsx'
 import { Sounds } from '../Sounds.tsx'
 import { type Piece, piecesSeconds, shownAt } from '../timeline.ts'
+import { TitleBand } from '../TitleBand.tsx'
 import type { Beat } from './beat.ts'
-import { K, SIZE, STAGE_HERE, THOUGHT_VIEW } from './Scroll.tsx'
+import { K, SIZE, STAGE_AND_STRIP, THOUGHT_VIEW } from './Scroll.tsx'
 import { STAGE_COLOUR } from './Start.tsx'
 import { Only } from '../Only.tsx'
 
@@ -46,6 +47,9 @@ const take = (from: number): Piece[] => [
 const WITH_POINTER = take(1.55)
 const SPOKEN = take(2.25)
 
+/** Close on the line as it's spoken, where the beat ends and the music beat begins. */
+export const SPOKEN_VIEW: View = { x: 3833, y: 2050, zoom: 1.02, blur: 7, focus: 3000, aspect: 0.3, fx: 3833, fy: 2180 }
+
 /**
  * Close on the Thought, as the scroll ends, then down to the line as it's spoken (2943–4695 ×
  * 1978–2380 in the take, measured), each in focus in turn.
@@ -53,7 +57,7 @@ const SPOKEN = take(2.25)
 function keys(pieces: Piece[]): Key[] {
   const line = shownAt(pieces, LINE_PLAYS)!
   const thought = THOUGHT_VIEW
-  const spoken = { x: 3833, y: 2050, zoom: 1.02, blur: 7, focus: 3000, aspect: 0.3, fx: 3833, fy: 2180 }
+  const spoken = SPOKEN_VIEW
   return [
     { t: 0, ...thought },
     { t: line - 0.7, ...thought },
@@ -122,9 +126,10 @@ function Voice({ pointer }: { pointer: boolean }) {
   return (
     <AbsoluteFill>
       <Camera keys={keys(pieces)} width={SIZE.width} height={SIZE.height} background={STAGE_COLOUR}>
-        <Only area={STAGE_HERE} fade={28} background={STAGE_COLOUR}>
+        <Only area={STAGE_AND_STRIP} fade={28} background={STAGE_COLOUR}>
           <Capture name='voice-clean' pieces={pieces} size={SIZE} />
         </Only>
+        <TitleBand k={1} strip />
         {pointer && thought && at(thought) !== undefined && (
           <Pointer at={thought.at} clickAt={at(thought)!} from={[thought.at[0] - 420, thought.at[1] + 520]} to={[thought.at[0] - 260, thought.at[1] + 760]} size={112} />
         )}
