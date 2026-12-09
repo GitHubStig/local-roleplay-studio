@@ -91,18 +91,20 @@ const emit = defineEmits<{
   renderAll: []
 }>()
 
-/** The picture on screen: it changes only once the next has loaded, or at once from none. */
+/** The picture on screen: it changes only once the next has loaded, or at once from nothing. */
 const displayed = ref<string | null>(null)
+/** The picture forming, kept over the picture until the finished one is in. */
+const forming = useShownPreview(() => props.preview, () => displayed.value)
 watch(() => props.src, (src) => {
-  if (!src || !displayed.value) return (displayed.value = src ?? null)
+  // From nothing at once; but a Frame's first picture waits to load while its preview shows, as the
+  // preview goes when it's displayed, and the frame showed empty between them for a moment.
+  if (!src || (!displayed.value && !forming.value)) return (displayed.value = src ?? null)
   if (src === displayed.value) return
   const img = new Image()
   // Skipped if another was asked for meanwhile.
   img.onload = img.onerror = () => props.src === src && (displayed.value = src)
   img.src = src
 }, { immediate: true })
-/** The picture forming, kept over the picture until the finished one is in. */
-const forming = useShownPreview(() => props.preview, () => displayed.value)
 
 /** The picture's shape, from the image once it's loaded: the stage sizes it by this. */
 const ratio = inject(PICTURE_RATIO, ref(1.5))
