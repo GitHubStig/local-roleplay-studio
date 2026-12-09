@@ -50,7 +50,7 @@ export function Root() {
           />
         ))}
       </Folder>
-      <Composition id='Act3' component={() => <Act beats={ACT_3} room />} durationInFrames={actSeconds(ACT_3)} {...size} />
+      <Composition id='Act3' component={() => <Act beats={ACT_3} room cue />} durationInFrames={actSeconds(ACT_3)} {...size} />
       <Folder name='Act3-beats'>
         {ACT_3.map((b) => (
           <Composition

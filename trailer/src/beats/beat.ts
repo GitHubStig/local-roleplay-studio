@@ -7,6 +7,8 @@ export interface Beat {
   id: string
   seconds: number
   Component: ComponentType
+  /** It plays music of its own (a Cue the app plays), so music laid under the act stops before it. */
+  ownMusic?: boolean
   /** Where the vignette leads the eye, in seconds into the beat: centred if left out. */
   vignette?: VignetteKey[]
 }

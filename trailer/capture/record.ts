@@ -31,7 +31,7 @@ export const TIMINGS = [
 ]
 
 /** The app, as `deno task dev` serves it. */
-const BASE = `http://127.0.0.1:${process.env.WEB_PORT ?? 5180}`
+export const BASE = `http://127.0.0.1:${process.env.WEB_PORT ?? 5180}`
 
 /** The window's size in CSS pixels, and the device scale that draws it at 2560×1440. */
 const LAYOUT = { width: 1280, height: 720 }
@@ -130,12 +130,13 @@ export async function openApp(
 
 /**
  * A moment the edit puts a sound on: a key, a backspace, a click, or a clip the page starts playing
- * (a Listen's line), which can come a moment after its click.
+ * (a Listen's line), which can come a moment after its click; or a moment the edit times a piece by
+ * (`moment`: a slow scroll's start and end, to speed up).
  */
 export interface Mark {
   /** Seconds from the video's first frame. */
   t: number
-  kind: 'key' | 'backspace' | 'click' | 'plays'
+  kind: 'key' | 'backspace' | 'click' | 'plays' | 'moment'
   /** The key typed, or what was clicked. */
   what?: string
   /** Where a click landed, in the frame's pixels, for the edit to draw a pointer there. */
@@ -528,4 +529,66 @@ function seeded(seed: number): () => number {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
+}
+
+/**
+ * Picks `label` from a native select as a person would, its menu shown: headless Chromium draws a
+ * select's list outside the page, so none shows in a recording (the owner, 2026-12-09: the Camera
+ * menu clicked and nothing opened). A menu drawn like a Mac's (its groups' names in grey, the row
+ * under the pointer lit) is laid over the page below the select, the pointer's clicks marked on the
+ * select and on the row, then the choice made as the app's own change event would, and the menu gone.
+ */
+export async function pickFromMenu(page: Page, selector: string, label: string, what = label): Promise<void> {
+  const select = page.locator(selector).first()
+  const box = (await select.boundingBox())!
+  const s = frameScale(page)
+  mark('click', `${what}: open`, [Math.round((box.x + box.width / 2) * s), Math.round((box.y + box.height / 2) * s)])
+  const row = await select.evaluate((el: HTMLSelectElement, { label }) => {
+    const menu = document.createElement('div')
+    menu.dataset.drawnMenu = ''
+    const r = el.getBoundingClientRect()
+    Object.assign(menu.style, {
+      position: 'fixed', left: `${r.left}px`, zIndex: '2147483647', minWidth: `${Math.max(r.width, 180)}px`,
+      padding: '5px', borderRadius: '8px', background: 'rgba(246, 246, 246, 0.97)', color: '#1d1d1f',
+      font: '13px -apple-system, system-ui, sans-serif', boxShadow: '0 8px 28px rgba(0,0,0,0.28), 0 0 0 0.5px rgba(0,0,0,0.18)',
+    })
+    let target: HTMLElement | undefined
+    const add = (text: string, header: boolean) => {
+      const item = document.createElement('div')
+      item.textContent = text
+      Object.assign(item.style, {
+        padding: header ? '4px 10px 2px' : '2px 10px 2px 20px', borderRadius: '4px', lineHeight: '18px',
+        color: header ? 'rgba(0,0,0,0.45)' : '', fontWeight: header ? '600' : '', fontSize: header ? '11px' : '',
+      })
+      menu.append(item)
+      if (!header && text === label) target = item
+    }
+    for (const child of el.children) {
+      if (child instanceof HTMLOptGroupElement) {
+        add(child.label, true)
+        for (const o of child.children) add((o as HTMLOptionElement).label, false)
+      } else if ((child as HTMLOptionElement).value) add((child as HTMLOptionElement).label, false)
+    }
+    // In the select's dialog, if it's in one: a dialog is drawn above the page, over the body's own.
+    ;(el.closest('dialog') ?? document.body).append(menu)
+    // Below the select, or above it where the window hasn't the room.
+    const h = menu.getBoundingClientRect().height
+    menu.style.top = `${r.bottom + 4 + h <= innerHeight ? r.bottom + 4 : Math.max(4, r.top - 4 - h)}px`
+    const t = target!.getBoundingClientRect()
+    return { x: t.left + 40, y: t.top + t.height / 2, id: [...menu.children].indexOf(target!) }
+  }, { label })
+  await pause(page, 900)
+  // The row under the pointer lit, as it arrives.
+  await page.evaluate((i) => {
+    const item = document.querySelector<HTMLElement>(`[data-drawn-menu] > :nth-child(${i + 1})`)!
+    Object.assign(item.style, { background: '#0a64d8', color: '#fff' })
+  }, row.id)
+  await pause(page, 250)
+  mark('click', what, [Math.round(row.x * s), Math.round(row.y * s)])
+  await pause(page, 120)
+  await select.evaluate((el: HTMLSelectElement, label) => {
+    el.value = [...el.options].find((o) => o.label === label)!.value
+    el.dispatchEvent(new Event('change'))
+    document.querySelector('[data-drawn-menu]')?.remove()
+  }, label)
 }

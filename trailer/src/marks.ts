@@ -8,7 +8,7 @@ import { cancelRender, continueRender, delayRender, staticFile } from 'remotion'
 export interface Mark {
   /** Seconds from the capture's first frame. */
   t: number
-  kind: 'key' | 'backspace' | 'click' | 'plays'
+  kind: 'key' | 'backspace' | 'click' | 'plays' | 'moment'
   what?: string
   /** Where a click landed, in the capture's pixels. */
   at?: [number, number]

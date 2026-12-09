@@ -69,7 +69,7 @@ const COMPARE_AT = SETTINGS_SECONDS + QUEUE_SECONDS
 const ALL_FRAMES_CLICK = COMPARE_AT - 0.1
 /** The All Frames button at the strip's end, in the take's pixels (1246, 85 in the window). */
 const ALL_FRAMES_AT: [number, number] = [4984, 340]
-const SECONDS = COMPARE_AT + COMPARE_SECONDS
+const SECONDS = COMPARE_AT
 /** The Queue panel's ✕, in the take's pixels (343, 22 in the window). */
 const QUEUE_CLOSE: [number, number] = [1372, 88]
 
@@ -121,14 +121,17 @@ function keys(clickAt: (marks: Marks | undefined, what: string) => number | unde
   ]
 }
 
-/** The Cue act 2 switched on, carried on under the beat (the trailer's own piece comes later). */
-function CueOn() {
+/**
+ * The Cue act 2 switched on, carried on under act 3 (the trailer's own piece comes later): laid by the
+ * act, under its beats, so it runs on across their cuts.
+ */
+export function CueOn({ seconds }: { seconds: number }) {
   const { fps } = useVideoConfig()
   return (
     <Audio
       src={staticFile(CUE.file)}
       trimBefore={Math.round(CUE_PLAYED_TO * fps)}
-      volume={(f) => interpolate(f / fps, [0, 0.3, SECONDS - 1.5, SECONDS], [0, LEVEL, LEVEL, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}
+      volume={(f) => interpolate(f / fps, [0, 0.3, seconds - 1.5, seconds], [0, LEVEL, LEVEL, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}
     />
   )
 }
@@ -168,7 +171,7 @@ function Compare() {
           src={staticFile(`captures/${COMPARE}-first.png`)}
           style={{ position: 'absolute', left: 0, top: 0, ...SIZE, clipPath: `polygon(0 0, 100% 0, 100% ${header}px, ${left}px ${header}px, ${left}px 100%, 0 100%)` }}
         />
-        <PointerPath clicks={[{ at: ALL_FRAMES_AT, clickAt: ALL_FRAMES_CLICK - COMPARE_AT }]} from={ALL_FRAMES_AT} to={[4700, 900]} size={112} />
+        <PointerPath clicks={[{ at: ALL_FRAMES_AT, clickAt: -0.1 }]} from={ALL_FRAMES_AT} to={[4700, 900]} size={112} />
       </Camera>
     </AbsoluteFill>
   )
@@ -236,14 +239,10 @@ function RenderAll() {
           size={112}
         />
       </Camera>
-      <Sequence from={Math.round(COMPARE_AT * fps)}>
-        <Compare />
-      </Sequence>
       <Sounds marks={s} pieces={SETTINGS_PIECES} />
       <Sequence from={Math.round(SETTINGS_SECONDS * fps)} layout='none'>
         <Sounds marks={f} pieces={QUEUE_PIECES} />
       </Sequence>
-      <CueOn />
     </AbsoluteFill>
   )
 }
@@ -252,4 +251,11 @@ export const renderAll: Beat = {
   id: 'Act3-RenderAll',
   seconds: SECONDS,
   Component: RenderAll,
+}
+
+/** Compare, a beat of its own after Render all (the owner, 2026-12-09: a beat per feature, each to adjust alone). */
+export const compare: Beat = {
+  id: 'Act3-Compare',
+  seconds: COMPARE_SECONDS,
+  Component: Compare,
 }

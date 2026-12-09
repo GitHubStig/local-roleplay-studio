@@ -8,7 +8,8 @@ import { brief } from './beats/Brief.tsx'
 import { expand } from './beats/Expand.tsx'
 import { message, suggest, suggestTwice } from './beats/Message.tsx'
 import { music } from './beats/Music.tsx'
-import { renderAll } from './beats/RenderAll.tsx'
+import { compare, CueOn, renderAll } from './beats/RenderAll.tsx'
+import { FEATURES } from './beats/Features.tsx'
 import { scroll } from './beats/Scroll.tsx'
 import { begins } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
@@ -41,7 +42,7 @@ export const ACT_2_SPOKEN: Beat[] = [message, suggest, scroll, voiceSpoken, musi
 export const ACT_2_SUGGEST_TWICE: Beat[] = [message, suggestTwice, scroll, voiceSpoken, music]
 
 /** Act 3, the tools, faster and faster: Render all across two machines, then Compare. Begun 2026-12-09. */
-export const ACT_3: Beat[] = [renderAll]
+export const ACT_3: Beat[] = [renderAll, compare, ...FEATURES]
 
 export const actSeconds = (beats: Beat[]) => beats.reduce((sum, b) => sum + frames(b.seconds), 0)
 
@@ -57,12 +58,19 @@ function beatAt(beats: Beat[], frame: number): { beat: Beat; seconds: number } {
   return { beat: last, seconds: last.seconds }
 }
 
-export function Act({ beats, look = LOOK, room = false }: { beats: Beat[]; look?: typeof LOOK; room?: boolean }) {
+export function Act({ beats, look = LOOK, room = false, cue = false }: {
+  beats: Beat[]
+  look?: typeof LOOK
+  room?: boolean
+  /** Act 2's Cue carried on under the whole act, across its beats (act 3, until the trailer's piece). */
+  cue?: boolean
+}) {
   const { beat, seconds } = beatAt(beats, useCurrentFrame())
   return (
     <ScreenLook look={look} vignette={vignetteAt(beat.vignette, seconds)}>
       <AbsoluteFill>
         {room && <RoomTone />}
+        {cue && <CueOn seconds={actSeconds(beats.slice(0, beats.findIndex((b) => b.ownMusic) >>> 0)) / FPS} />}
         <Series>
           {beats.map((b) => (
             <Series.Sequence
