@@ -2,6 +2,16 @@
 
 Measurements behind clips ([ADR 0025](../adr/0025-clips-by-kind.md)); what's still to do is in [open-threads.md](../open-threads.md), "Clips". Newest first.
 
+## MiniMax H3 montage clips, the second batch (2026-12-09, Windows PC)
+
+Eight more for the trailer's montage, for the four stories without one (The Last Train, The Hired Hand, Rain on Fifth Street, The Lighthouse Keeper), Play outs and one Idle Loop at Large, 5 s (~4 min each), prompts by hand as on 12-07, judged by six frames of each:
+
+- **A clip starts from the picture the Frame shows**, its picked version: four of the eight Frames showed an edit, not the render a contact sheet of renders had shown. Three edits were close enough for their prompts; the Last Train's was a close-up of her alone at a rainy window, where the prompt had him waving as the train left, so it was cancelled and ordered again for the picture (the platform's lights sliding past the glass, her blink). Read the picked version before writing a prompt.
+- **"Petals" in a run through wheat drew a floating pink heart** at ~2–3 s; leave small decorative words out where a stray shape would read as a sticker.
+- **Two people told only to glance at a car turned their backs** to face it after ~2 s, as the astronauts turned to the flare on 12-07.
+- **"Sea water sprays in… in thin, fast jets"** through a broken window in ink drew white streaks more like lightning than water.
+- Held well: riders galloping up a lane to a barn (the strongest), a heavy man stepping up to a car door and leaning in, an old man and a boy straining at a lighthouse's turning lens, a warm Idle Loop by a stove (steam, firelight, a smile).
+
 ## MiniMax H3 montage clips: effect words, contact stills and turning away (2026-12-07, Windows PC)
 
 Seventeen clips for the showcase montage (twelve, then five tries again at 6 s), Play outs and two Idle Loops at Large (1152×768, ~215 s for 5 s, ~285 s for 6 s), from Krea 2 stills in eight Styles, prompts written by hand with a verb for each thing that should move and the locked-off tripod sentence, judged by twelve frames of each and key frames at full size:
