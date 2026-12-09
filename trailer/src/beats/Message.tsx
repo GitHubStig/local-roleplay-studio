@@ -1,0 +1,189 @@
+/**
+ * Act 2, it comes alive, on from act 1 without a cut (the owner, 2026-12-09): the camera leaving act
+ * 1's framing of the Roleplay page for the Message box, Elara's first Message typed and sent, and
+ * back up to the stage as Kael's Reply streams into its card and his picture forms beside it
+ * (`message-clean.mp4`); then down to the box again, and Suggest writing her next Message into it
+ * (`suggest-clean.mp4`). Both live, and the main story's own: the Reply, the picture and Suggest's
+ * Message came out as 0b66's (2026-12-09). The waits (the Text Model thinking, the Image Prompt
+ * written and the render queued) are sped up; the Reply streaming and the picture forming play at
+ * real time.
+ *
+ * Both takes wide, 3840 across (`record`'s `width`), so the camera can move over them and push in on
+ * the box and stay sharp; act 1's framing, measured on a 2560 take, is scaled to match (`K`).
+ */
+import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion'
+import { Camera, type Key, type View } from '../camera.tsx'
+import { Capture, Dissolve, type Size } from '../Capture.tsx'
+import { PICTURE, STAGE, STAGE_COLOUR, STAGE_VIEW, STAGE_ZOOM } from './Start.tsx'
+import { clickOf, useMarks } from '../marks.ts'
+import { Only, scaled } from '../Only.tsx'
+import { Pointer } from '../Pointer.tsx'
+import { Sounds } from '../Sounds.tsx'
+import { Sweep } from '../Sweep.tsx'
+import { type Piece, piecesSeconds, shownAt } from '../timeline.ts'
+import type { Beat } from './beat.ts'
+
+/** How much wider these takes are than act 1's: 3840 to 2560. */
+const K = 1.5
+const SIZE: Size = { width: 3840, height: 2160 }
+
+/** Act 1's last framing of the stage, on these takes. */
+const STAGE_END: View = { x: STAGE_VIEW.x * K, y: STAGE_VIEW.y * K, zoom: STAGE_ZOOM.to / K }
+/**
+ * The Message box where it is, near the frame's bottom, the frame's bottom edge on the take's (the
+ * owner, 2026-12-09: centred, the frame looked past the page's edge, a solid band under the box's
+ * shadow); the box (876–3105 × 1941–2085 in these takes, measured) in focus and the vignette on it,
+ * the Reply above soft. A page pixel to a frame pixel or less, so it stays sharp.
+ */
+const BOX_FOCUS = { blur: 6, focus: 3300, aspect: 0.18, fx: 1990, fy: 2013 }
+const boxView = (zoom: number): View => ({ x: 1990, y: SIZE.height - HALF_HEIGHT / zoom, zoom, ...BOX_FOCUS })
+const HALF_HEIGHT = 720
+const BOX_VIEW = boxView(0.94)
+/** Where the vignette is while the box is the shot: low, round the box. */
+const ON_BOX = { x: 50, y: 88, w: 80, h: 45, strength: 0.8 }
+/** Past the take's bottom edge, so the stage's edge below (`StageOnly`) shows the box whole. */
+const BEYOND = SIZE.height + 60
+
+/** The stage's area: act 1's, its bottom edge where a moment of the shot puts it. */
+const STAGE_AREA = scaled(STAGE, K)
+/**
+ * Below act 1's stage, as Kael's card here runs on lower (to 1215 in a 2560 take, measured; 1240
+ * while the Reply streams), with the Message box still out of shot below (from 1290).
+ */
+const REPLY_BOTTOM = 1228 * K
+
+/** The stage's bottom edge over the shot: act 1's, down past the box as the camera goes to it, and back. */
+function StageOnly({ bottom, children }: { bottom: [number, number][]; children: React.ReactNode }) {
+  const t = useCurrentFrame() / useVideoConfig().fps
+  const edge = interpolate(t, bottom.map(([at]) => at), bottom.map(([, y]) => y), {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  })
+  return (
+    <Only area={{ ...STAGE_AREA, bottom: edge }} fade={21} background={STAGE_COLOUR}>
+      {children}
+    </Only>
+  )
+}
+
+/**
+ * The take (2026-12-09, wide): the caret in the empty box for a moment, the Message typed from 1.42 s
+ * to Enter at 22.55 s, Kael's card waiting ("…", the Text Model thinking) to 30.43 s, his Reply
+ * streaming in to 32.43 s, where the page moves to Frame 2's empty frame, "Rendering…" while its Image
+ * Prompt is written and the render queued, to 46.63 s, then the picture forming from a dark first
+ * preview (a preview a second) to 50.67 s.
+ */
+const PIECES: Piece[] = [
+  { from: 0, to: 1.4 },
+  { from: 1.4, to: 22.6, rate: 3.5 },
+  { from: 22.6, to: 30.3, rate: 7 },
+  { from: 30.3, to: 32.5 },
+  { from: 32.5, to: 46.6, rate: 8 },
+  { from: 46.6, to: 50.8, rate: 1.1 },
+  { from: 50.8, to: 52.4 },
+]
+const at = (t: number) => shownAt(PIECES, t) ?? 0
+const ENTER = at(22.55)
+const SECONDS = piecesSeconds(PIECES)
+/**
+ * Where the app switches the page at once, eased by a dissolve: Frame 1's dark picture to Frame 2's
+ * light empty frame, and that to the first, dark preview (the owner, 2026-12-09: "weird flashing").
+ */
+const SWITCHES = [32.43, 46.63]
+
+/**
+ * Held on act 1's framing a moment, down to the box, then back up to the stage as the Reply comes,
+ * pushing in as act 1's does, no closer, so the picture's edge stays in the frame.
+ */
+const KEYS: Key[] = [
+  { t: 0, ...STAGE_END },
+  { t: 0.4, ...STAGE_END },
+  { t: 1.6, ...BOX_VIEW },
+  { t: ENTER, ...boxView(BOX_VIEW.zoom + 0.03), ease: (u) => u },
+  { t: ENTER + 1.1, ...STAGE_END, zoom: STAGE_ZOOM.from / K },
+  { t: SECONDS, ...STAGE_END, ease: (u) => u },
+]
+
+function Message() {
+  const marks = useMarks('message-clean')
+  return (
+    <AbsoluteFill>
+      <Camera keys={KEYS} width={SIZE.width} height={SIZE.height} background={STAGE_COLOUR}>
+        <StageOnly bottom={[[0.4, STAGE_AREA.bottom], [1.6, BEYOND], [ENTER, BEYOND], [ENTER + 1.1, REPLY_BOTTOM]]}>
+          <Capture name='message-clean' pieces={PIECES} size={SIZE} />
+          <Dissolve name='message-clean' pieces={PIECES} at={SWITCHES} area={scaled(PICTURE, K)} size={SIZE} />
+          <Sweep area={scaled(PICTURE, K)} radius={24 * K} width={8 * K} from={at(32.5)} to={at(50.6)} />
+        </StageOnly>
+      </Camera>
+      <Sounds marks={marks} pieces={PIECES} />
+    </AbsoluteFill>
+  )
+}
+
+/**
+ * Suggest (2026-12-09, wide): down from the stage to the box, Suggest pressed at 2.65 s, the box
+ * empty while it writes (sped up), its Message in at 7.32 s and held to read, a little slowed (the
+ * page doesn't move), then back up to the stage, where the scroll on to Frame 6 begins (`Scroll.tsx`).
+ */
+const SUGGESTING: Piece[] = [
+  { from: 0.3, to: 2.9 },
+  { from: 2.9, to: 7.25, rate: 4 },
+  { from: 7.25, to: 10.65, rate: 0.8 },
+]
+const SUGGEST_SECONDS = piecesSeconds(SUGGESTING)
+/** When the camera leaves the box, back up to the stage for the scroll (`Scroll.tsx`). */
+const TO_STAGE = SUGGEST_SECONDS - 1.35
+
+function Suggest() {
+  const marks = useMarks('suggest-clean')
+  const click = clickOf(marks, 'Suggest')
+  const clickAt = click ? shownAt(SUGGESTING, click.t) : undefined
+  return (
+    <AbsoluteFill>
+      <Camera
+        keys={[
+          { t: 0, ...STAGE_END },
+          { t: 0.3, ...STAGE_END },
+          { t: 1.5, ...BOX_VIEW },
+          { t: TO_STAGE, ...boxView(BOX_VIEW.zoom + 0.04), ease: (u) => u },
+          { t: SUGGEST_SECONDS, ...STAGE_END },
+        ]}
+        width={SIZE.width}
+        height={SIZE.height}
+        background={STAGE_COLOUR}
+      >
+        <StageOnly bottom={[[0.3, REPLY_BOTTOM], [1.5, BEYOND], [TO_STAGE, BEYOND], [SUGGEST_SECONDS, REPLY_BOTTOM]]}>
+          <Capture name='suggest-clean' pieces={SUGGESTING} size={SIZE} />
+          {click && clickAt !== undefined && (
+            <Pointer at={click.at} clickAt={clickAt} from={[click.at[0] - 260, click.at[1] + 330]} to={[click.at[0] + 180, click.at[1] + 380]} size={84} />
+          )}
+        </StageOnly>
+      </Camera>
+      <Sounds marks={marks} pieces={SUGGESTING} />
+    </AbsoluteFill>
+  )
+}
+
+export const message: Beat = {
+  id: 'Act2-Message',
+  seconds: SECONDS,
+  Component: Message,
+  // Round the box while it's typed in; then the Reply as it streams in, then the picture as it forms.
+  vignette: [
+    { t: 0.4 },
+    { t: 1.6, ...ON_BOX },
+    { t: ENTER, ...ON_BOX },
+    { t: ENTER + 0.6 },
+    { t: at(30.3), x: 72, y: 58, w: 60, h: 70, strength: 0.8 },
+    { t: at(32.5), x: 72, y: 58, w: 60, h: 70, strength: 0.8 },
+    { t: at(46.6), x: 32, y: 52, w: 60, h: 70, strength: 0.8 },
+    { t: at(50.8) },
+  ],
+}
+
+export const suggest: Beat = {
+  id: 'Act2-Suggest',
+  seconds: SUGGEST_SECONDS,
+  Component: Suggest,
+  vignette: [{ t: 0.3 }, { t: 1.5, ...ON_BOX }, { t: TO_STAGE, ...ON_BOX }, { t: SUGGEST_SECONDS }],
+}

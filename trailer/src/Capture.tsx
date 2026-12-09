@@ -3,7 +3,13 @@ import { AbsoluteFill, Freeze, interpolate, OffthreadVideo, Sequence, staticFile
 import { type Piece, pieceSeconds, shownAt } from './timeline.ts'
 import { HEIGHT, WIDTH } from './video.ts'
 
-export function Capture({ name, pieces }: { name: string; pieces: Piece[] }) {
+/** A take's size, if not the video's: 3840×2160 for one the camera pushes in on (`record`'s `width`). */
+export interface Size {
+  width: number
+  height: number
+}
+
+export function Capture({ name, pieces, size = { width: WIDTH, height: HEIGHT } }: { name: string; pieces: Piece[]; size?: Size }) {
   const { fps } = useVideoConfig()
   let start = 0
   return (
@@ -18,7 +24,7 @@ export function Capture({ name, pieces }: { name: string; pieces: Piece[] }) {
               trimBefore={Math.round(p.from * fps)}
               playbackRate={p.rate ?? 1}
               muted
-              style={{ position: 'absolute', left: 0, top: 0, width: WIDTH, height: HEIGHT }}
+              style={{ position: 'absolute', left: 0, top: 0, ...size }}
             />
           </Sequence>
         )
@@ -34,12 +40,13 @@ export function Capture({ name, pieces }: { name: string; pieces: Piece[] }) {
  * 2026-12-09). Laid over the `Capture` of the same pieces; within `area` only, if given, as text
  * that moves at the same moment would show twice.
  */
-export function Dissolve({ name, pieces, at, seconds = 0.45, area }: {
+export function Dissolve({ name, pieces, at, seconds = 0.45, area, size = { width: WIDTH, height: HEIGHT } }: {
   name: string
   pieces: Piece[]
   at: number[]
   seconds?: number
   area?: { left: number; right: number; top: number; bottom: number }
+  size?: Size
 }) {
   const { fps } = useVideoConfig()
   return (
@@ -49,7 +56,7 @@ export function Dissolve({ name, pieces, at, seconds = 0.45, area }: {
         if (shown === undefined) return null
         return (
           <Sequence key={t} from={Math.round(shown * fps)} durationInFrames={Math.round(seconds * fps)} layout='none'>
-            <Held name={name} t={t - 0.08} seconds={seconds} area={area} />
+            <Held name={name} t={t - 0.08} seconds={seconds} area={area} size={size} />
           </Sequence>
         )
       })}
@@ -57,21 +64,21 @@ export function Dissolve({ name, pieces, at, seconds = 0.45, area }: {
   )
 }
 
-function Held({ name, t, seconds, area }: {
+function Held({ name, t, seconds, area, size }: {
   name: string
   t: number
   seconds: number
   area?: { left: number; right: number; top: number; bottom: number }
+  size: Size
 }) {
   const { fps } = useVideoConfig()
   const opacity = interpolate(useCurrentFrame() / fps, [0, seconds], [1, 0], { extrapolateRight: 'clamp' })
   return (
     <AbsoluteFill
       style={{
-        width: WIDTH,
-        height: HEIGHT,
+        ...size,
         opacity,
-        clipPath: area ? `inset(${area.top}px ${WIDTH - area.right}px ${HEIGHT - area.bottom}px ${area.left}px round 24px)` : undefined,
+        clipPath: area ? `inset(${area.top}px ${size.width - area.right}px ${size.height - area.bottom}px ${area.left}px round 24px)` : undefined,
       }}
     >
       <Freeze frame={0}>
@@ -79,7 +86,7 @@ function Held({ name, t, seconds, area }: {
           src={staticFile(`captures/${name}.mp4`)}
           trimBefore={Math.round(t * fps)}
           muted
-          style={{ position: 'absolute', left: 0, top: 0, width: WIDTH, height: HEIGHT }}
+          style={{ position: 'absolute', left: 0, top: 0, ...size }}
         />
       </Freeze>
     </AbsoluteFill>

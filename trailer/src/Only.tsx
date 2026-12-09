@@ -14,6 +14,9 @@ export interface Area {
   bottom: number
 }
 
+/** An area measured on a 2560-wide take, on one `k` times as wide (3840: 1.5). */
+export const scaled = (a: Area, k: number): Area => ({ left: a.left * k, right: a.right * k, top: a.top * k, bottom: a.bottom * k })
+
 export function Only({ area, fade = 14, background = PAGE, children }: {
   area: Area
   fade?: number

@@ -5,7 +5,7 @@
  * pressed before it is cut, as Start Roleplay is the click shown (`storyToStart`).
  */
 import { AbsoluteFill } from 'remotion'
-import { Camera } from '../camera.tsx'
+import { Camera, type Key } from '../camera.tsx'
 import { Capture, Dissolve } from '../Capture.tsx'
 import { Only } from '../Only.tsx'
 import { Sweep } from '../Sweep.tsx'
@@ -27,20 +27,32 @@ const FORMING: Piece[] = [
 /** The empty frame giving way to the first, dark preview, eased (`Dissolve`). */
 const FIRST_PREVIEW = 20.88
 /** The picture's box in this take (measured), round which the sweep turns until it's made. */
-const PICTURE = { left: 144, right: 1398, top: 282, bottom: 1140 }
+export const PICTURE = { left: 144, right: 1398, top: 282, bottom: 1140 }
 /**
  * The picture and the Reply, without the header and its strip above or the Message box below: the
  * picture at 144–1397 × 282–1139 in this take (measured), the Reply beside it.
  */
-const STAGE = { left: 120, right: 2540, top: 262, bottom: 1160 }
+export const STAGE = { left: 120, right: 2540, top: 262, bottom: 1160 }
 /** The Roleplay stage's colour, darker than the page's (sampled from the capture). */
-const STAGE_COLOUR = '#ede1bf'
+export const STAGE_COLOUR = '#ede1bf'
+/** Where the camera looks on the Roleplay page's stage, in a 2560-wide take. */
+export const STAGE_VIEW = { x: 1328, y: 710 }
+/** How close: from a little closer than whole, pushing in slowly. */
+export const STAGE_ZOOM = { from: 1.03, to: 1.07 }
+/**
+ * The Roleplay page's stage, pushing in slowly over `seconds`: the picture and the Reply as act 1
+ * shows them, and act 2 the same (the owner, 2026-12-09).
+ */
+export const stageKeys = (seconds: number): Key[] => [
+  { t: 0, ...STAGE_VIEW, zoom: STAGE_ZOOM.from },
+  { t: seconds, ...STAGE_VIEW, zoom: STAGE_ZOOM.to, ease: (u) => u },
+]
 
 function Begins() {
   return (
     <AbsoluteFill>
       <Camera
-        keys={[{ t: 0, x: 1328, y: 710, zoom: 1.03 }, { t: piecesSeconds(FORMING), x: 1328, y: 710, zoom: 1.07, ease: (u) => u }]}
+        keys={stageKeys(piecesSeconds(FORMING))}
         background={STAGE_COLOUR}
       >
         <Only area={STAGE} background={STAGE_COLOUR}>

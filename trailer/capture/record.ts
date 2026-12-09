@@ -39,8 +39,14 @@ export const SCALE = 2
 /** A video's width in pixels, whatever the window's: 2560 (a smaller window is drawn denser). */
 const VIDEO_WIDTH = LAYOUT.width * SCALE
 
-/** Frame pixels a CSS pixel, in this page's window: 2 at 1280 wide, more in a smaller one. */
-export const frameScale = (page: Page) => VIDEO_WIDTH / page.viewportSize()!.width
+/** The width of the video being recorded, if not VIDEO_WIDTH (`record`'s `width`). */
+let recordingWidth: number | undefined
+
+/**
+ * Frame pixels a CSS pixel, in this page's window: 2 at 1280 wide, more in a smaller one, or in a
+ * recording made wider (`record`'s `width`).
+ */
+export const frameScale = (page: Page) => (recordingWidth ?? VIDEO_WIDTH) / page.viewportSize()!.width
 
 export interface Opened {
   browser: Browser
@@ -183,7 +189,13 @@ export async function record(
   page: Page,
   name: string,
   act: () => Promise<void>,
+  /**
+   * The video's width, if not 2560: 3840 for a take the edit's camera moves over and pushes in on,
+   * which would go soft past about 1.2× on a 2560 one (the page opened at `scale` 3 to match).
+   */
+  { width }: { width?: number } = {},
 ): Promise<{ file: string; framesASecond: number }> {
+  recordingWidth = width
   const cdp: CDPSession = await page.context().newCDPSession(page)
   // Each frame written as it's taken, keeping only its time: held in memory, a few minutes at
   // 2560×1440 ran Node out of memory (2026-12-07).
@@ -222,6 +234,7 @@ export async function record(
   } finally {
     marking = undefined
     gapMs = 0
+    recordingWidth = undefined
   }
   acting = false
   await taking

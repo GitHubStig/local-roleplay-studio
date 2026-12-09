@@ -8,12 +8,13 @@ import { declutter, sayInstead } from './record.ts'
 
 /**
  * Hidden while a Frame is written and pictured: the picture's label and Prompt, "Kael is starting
- * the scene…" or "Kael is replying…" by the title, and the progress line along the picture's top
- * (the owner, 2026-12-09: "Rendering…" by its spinner says enough). The line of work stays, saying
+ * the scene…" or "Kael is replying…" by the title, the progress line along the picture's top
+ * (the owner, 2026-12-09: "Rendering…" by its spinner says enough), and the face pass's chip
+ * ("Without the face pass"), a player's tool. The line of work stays, saying
  * only "Rendering…" (the owner, 2026-12-08: with it hidden too nothing showed the picture was being
  * made; the Image Model, the backend and the steps it names are more than a viewer needs).
  */
-const PICTURE = ['span[role="status"].animate-pulse', '[data-picture-label]', '[data-open-prompt]', '[data-jobs-progress]']
+const PICTURE = ['span[role="status"].animate-pulse', '[data-picture-label]', '[data-open-prompt]', '[data-jobs-progress]', '[data-faces-chip]']
 /**
  * Hidden on the rest of the page (2026-12-09, act 2): the rail's count of jobs; the Message box's
  * Cancel while the Reply is written; and the words of a Frame not yet pictured on its tile in the

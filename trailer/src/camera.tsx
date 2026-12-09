@@ -20,6 +20,8 @@ export interface View {
   /** A depth of field: blurred by `blur` frame pixels outside an ellipse `focus` wide around (fx, fy). */
   blur?: number
   focus?: number
+  /** The focus ellipse's height to its width: 0.45 if left out; less for a band round a line of text. */
+  aspect?: number
   fx?: number
   fy?: number
 }
@@ -45,6 +47,7 @@ export function viewAt(keys: Key[], t: number): View {
     rotY: mix(a.rotY, b.rotY, 0),
     blur: mix(a.blur, b.blur, 0),
     focus: mix(a.focus, b.focus, 4000),
+    aspect: mix(a.aspect, b.aspect, 0.45),
     fx: mix(a.fx ?? a.x, b.fx ?? b.x, 0),
     fy: mix(a.fy ?? a.y, b.fy ?? b.y, 0),
   }
@@ -64,7 +67,7 @@ export function Camera({ keys, view, width = WIDTH, height = HEIGHT, background 
 }) {
   const t = useCurrentFrame() / useVideoConfig().fps
   const v = view ? view(t) : viewAt(keys!, t)
-  const { x, y, zoom, rotX = 0, rotY = 0, blur = 0, focus = 4000, fx = x, fy = y } = v
+  const { x, y, zoom, rotX = 0, rotY = 0, blur = 0, focus = 4000, aspect = 0.45, fx = x, fy = y } = v
   const layer = (style: React.CSSProperties = {}) => (
     <div style={{ position: 'absolute', left: 0, top: 0, width, height, background, ...style }}>{children}</div>
   )
@@ -86,7 +89,7 @@ export function Camera({ keys, view, width = WIDTH, height = HEIGHT, background 
                 {layer({ filter: `blur(${blur / zoom}px)` })}
                 {layer({
                   background: 'transparent',
-                  maskImage: `radial-gradient(ellipse ${focus / zoom}px ${(focus * 0.45) / zoom}px at ${fx}px ${fy}px, black 35%, transparent 100%)`,
+                  maskImage: `radial-gradient(ellipse ${focus / zoom}px ${(focus * aspect) / zoom}px at ${fx}px ${fy}px, black 35%, transparent 100%)`,
                 })}
               </>
             )

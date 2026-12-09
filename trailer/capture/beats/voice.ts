@@ -19,6 +19,7 @@
 import type { Page } from 'playwright-core'
 import { cloneMain, mainStory, renderAgain } from '../mainStory.ts'
 import { clear, clickAndMark, closeUp, mark, openApp, pause, record, wide } from '../record.ts'
+import { cleanRoleplay } from '../clean.ts'
 
 /** Kael's "Careful with the grip, mistress…": Frame 6, as the app counts them. */
 const FRAME = 5
@@ -48,17 +49,21 @@ async function listen(page: Page, selector: string, what: string, file: string):
   return Date.now()
 }
 
-export default async function voice(opts: { dark?: boolean; rehearse?: boolean }) {
-  const suffix = `${opts.dark ? '-dark' : ''}${opts.rehearse ? '-rehearsal' : ''}`
-  const app = await openApp('/', opts)
+export default async function voice(opts: { dark?: boolean; rehearse?: boolean; clean?: boolean }) {
+  const suffix = `${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}${opts.rehearse ? '-rehearsal' : ''}`
+  // A clean take is wide, at device scale 4 and 5120 across, as the scroll's stills are (`scroll.ts`),
+  // so the edit scrolls down to Frame 6 over the stills and cuts into it on the same page (the owner,
+  // 2026-12-09); the camera frames the Reply, sharp. Only the voice: the music take is the earlier.
+  const app = await openApp('/', { ...opts, ...(opts.clean && { scale: 4 }) })
   const { page } = app
   let clone: string | undefined
   try {
     const main = await mainStory(page)
     const frame = main.frames[FRAME]
     clone = await cloneMain(page, main, FRAME, { speech: true })
-    // Its picture without its "Without the face pass" label.
-    if (!opts.rehearse) await renderAgain(page, clone, FRAME)
+    // Its picture without its "Without the face pass" label (a clean take hides the label instead).
+    if (opts.clean) await cleanRoleplay(page)
+    else if (!opts.rehearse) await renderAgain(page, clone, FRAME)
     await page.goto(`/roleplay/${clone}`)
     const reply = `[data-exchange="${FRAME}"] [data-reply]`
     await page.locator(reply).waitFor()
@@ -70,8 +75,14 @@ export default async function voice(opts: { dark?: boolean; rehearse?: boolean }
     await pause(page, 1500)
 
     const made = []
-    await closeUp(page, reply, 0.85)
-    await pause(page, 800)
+    if (opts.clean) {
+      // The transcript at its end, as the scroll's stills leave it.
+      await page.locator('[data-transcript]').evaluate((el) => (el.scrollTop = el.scrollHeight))
+      await pause(page, 800)
+    } else {
+      await closeUp(page, reply, 0.85)
+      await pause(page, 800)
+    }
     const thought = `${reply} [data-listen-thought]`
     const line = `${reply} [data-listen]`
     made.push({
@@ -86,10 +97,11 @@ export default async function voice(opts: { dark?: boolean; rehearse?: boolean }
         await page.locator(thought).and(page.locator('[aria-label="Listen"]')).waitFor()
         await page.locator(line).and(page.locator('[aria-label="Listen"]')).waitFor({ timeout: 60_000 })
         await pause(page, 1500)
-      }),
+      }, opts.clean ? { width: 5120 } : {}),
       note: `the clips: ${frame.thoughtSpeech?.file} (to ${THOUGHT_ENDS} s), then ${frame.speech?.file}`,
     })
 
+    if (opts.clean) return made
     await wide(page)
     await page.locator(`[data-tile="${MUSIC_FRAME}"]`).click()
     await page.locator(`[data-exchange="${MUSIC_FRAME}"][aria-current="true"]`).waitFor()

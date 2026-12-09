@@ -1,13 +1,16 @@
 /**
  * The trailer, beat by beat (the plan's stage 7): each act a run of beats, one after another, under
- * the screen's look. Act 1 so far.
+ * the screen's look. Acts 1 and 2 so far.
  */
 import { AbsoluteFill, Series, useCurrentFrame } from 'remotion'
 import type { Beat } from './beats/beat.ts'
 import { brief } from './beats/Brief.tsx'
 import { expand } from './beats/Expand.tsx'
+import { message, suggest } from './beats/Message.tsx'
+import { scroll } from './beats/Scroll.tsx'
 import { begins } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
+import { voice, voiceSpoken } from './beats/Voice.tsx'
 import { LOOK, ScreenLook, vignetteAt } from './ScreenLook.tsx'
 import { RoomTone } from './Sounds.tsx'
 import { FPS, frames } from './video.ts'
@@ -18,6 +21,15 @@ import { FPS, frames } from './video.ts'
  * over a cut to each).
  */
 export const ACT_1: Beat[] = [brief, expand, storyToStart, begins]
+
+/**
+ * Act 2, it comes alive: a Message sent and answered, Suggest, the story scrolled on to Frame 6,
+ * then Kael's voice, the pointer pressing each Listen.
+ */
+export const ACT_2: Beat[] = [message, suggest, scroll, voice]
+
+/** Act 2 with the voice spoken with no click, a ring round each speaker as it starts: to compare. */
+export const ACT_2_SPOKEN: Beat[] = [message, suggest, scroll, voiceSpoken]
 
 export const actSeconds = (beats: Beat[]) => beats.reduce((sum, b) => sum + frames(b.seconds), 0)
 
