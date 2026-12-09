@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="web/public/icon-dark.svg">
-    <img src="web/public/icon-light.svg" width="160" alt="The app's icon: a man and a woman by a campfire on a computer's screen, between stage curtains">
-  </picture>
+  <img src="docs/retrospectives/app-icon/final/icon.svg" width="160" alt="The app's icon: a man and a woman watching a sunset over mountains on a computer's screen, comedy and tragedy masks on its frame">
 </p>
 
 # Local Roleplay Studio
