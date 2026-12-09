@@ -71,8 +71,12 @@ function Arrow({ x, y, size, press, opacity }: { x: number; y: number; size: num
  * and out for each, which would show two at once where the clicks come close.
  */
 export function PointerPath({ clicks, from, to, size = 56 }: {
-  /** Each click: where it lands, in the capture's pixels, and when, in seconds into the shot. */
-  clicks: { at: Point; clickAt: number }[]
+  /**
+   * Each click: where it lands, in the capture's pixels, and when, in seconds into the shot. One with
+   * `press: false` is a point the pointer passes without pressing (a brush stroke's turn), reached
+   * at an even speed from the one before, as a hand painting moves.
+   */
+  clicks: { at: Point; clickAt: number; press?: boolean }[]
   from: Point
   to: Point
   size?: number
@@ -86,19 +90,22 @@ export function PointerPath({ clicks, from, to, size = 56 }: {
   let [a, b, t]: [Point, Point, number] = [from, clicks[0].at, interpolate(s, [first - 0.9, first - 0.12], [0, 1], glide)]
   for (let i = 0; i < clicks.length; i++) {
     const c = clicks[i]
-    if (s < c.clickAt + 0.15) break
+    if (s < c.clickAt + (c.press === false ? 0 : 0.15)) break
     const next = clicks[i + 1]
     ;[a, b, t] = next
-      ? [c.at, next.at, interpolate(s, [c.clickAt + 0.15, Math.max(c.clickAt + 0.3, next.clickAt - 0.12)], [0, 1], glide)]
+      ? next.press === false || c.press === false
+        ? [c.at, next.at, interpolate(s, [c.clickAt, Math.max(c.clickAt + 0.01, next.clickAt)], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })]
+        : [c.at, next.at, interpolate(s, [c.clickAt + 0.15, Math.max(c.clickAt + 0.3, next.clickAt - 0.12)], [0, 1], glide)]
       : [c.at, to, interpolate(s, [c.clickAt + 0.3, c.clickAt + 1.1], [0, 1], glide)]
   }
   const bow = Math.sin(t * Math.PI) * 0.08 * Math.hypot(b[0] - a[0], b[1] - a[1])
   const x = a[0] + (b[0] - a[0]) * t
   const y = a[1] + (b[1] - a[1]) * t - bow
   const press = Math.min(
-    ...clicks.map((c) =>
+    ...clicks.filter((c) => c.press !== false).map((c) =>
       interpolate(s, [c.clickAt - 0.04, c.clickAt, c.clickAt + 0.1], [1, 0.84, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
     ),
+    1,
   )
   const opacity = interpolate(s, [first - 0.9, first - 0.75, last + 0.9, last + 1.1], [0, 1, 1, 0], {
     extrapolateLeft: 'clamp',

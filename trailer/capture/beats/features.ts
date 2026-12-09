@@ -22,6 +22,13 @@
  *   feature-settings  Home, the rail's Settings, its sections stepped through
  *   feature-theme…    light to dark and back by the rail's theme button, on Home, a Chain, a Roleplay,
  *                     a Storyboard, Settings and the Session manager (`-chain`, `-roleplay`…)
+ *   feature-storyboard  from Home into the Kestrel (a clone without its Krea 2 pictures), Render all,
+ *                     All Frames, the grid filling in as its renders arrive (the PC's ComfyUI)
+ *   feature-sheets    Home, the tavern's Scenario, Start's menu with Reference sheets on, Start; the
+ *                     Cast and the Look written and each Person's sheet arriving in Look & Cast
+ *                     (the PC's ComfyUI), then down through all five
+ *   feature-upscale   from Home into the Kestrel, Frame 5, Upscale (SeedVR2, the PC), then the picture
+ *                     opened, pinched in on Ruth's eyes, down to her mouth, Upscaled off and on
  *   feature-play-…    play anyone: from Home into Red's, Fenris's, the Guest's, Duchess's story,
  *                     to a Frame of its own side
  *
@@ -37,7 +44,7 @@
  */
 import { type Page, request } from 'playwright-core'
 import { HOME_SESSIONS } from '../showcase.ts'
-import { BASE, clear, clickAndMark, declutter, mark, openApp, pace, pause, pickFromMenu, record, renameText, typeLikeAPerson } from '../record.ts'
+import { BASE, clear, clickAndMark, declutter, frameScale, mark, openApp, pace, pause, pickFromMenu, record, renameText, typeLikeAPerson } from '../record.ts'
 import { idle } from '../mainStory.ts'
 
 const NIGHT_MARKET = '20261204-134931-a799'
@@ -64,6 +71,10 @@ interface Feature {
   clone?: string
   /** Values put in this browser's localStorage first. */
   store?: Record<string, string>
+  /** The window in CSS pixels, if not 1280×720: drawn denser, so the take is still 3840 across. */
+  viewport?: { width: number; height: number }
+  /** What the clone leaves out, besides nothing (`KEEP_ALL`): an Image Model's pictures, to render again. */
+  leftOut?: Partial<typeof KEEP_ALL>
   /** A Session put on Home beside another (`[session, after]`), where the showcase's list hasn't it. */
   onHome?: [string, string]
   /** Hidden in both takes. */
@@ -72,10 +83,14 @@ interface Feature {
   clutter: string[]
   /** Taken out of the layout in the clean take, so what's around closes up. */
   collapse?: string[]
+  /** See-through in the clean take, for what it still clicks (a hidden control can't be). */
+  fade?: string[]
   /** Off camera, once the page is open: only what a player would have done before (nothing seen). */
   setUp?: (page: Page) => Promise<void>
   /** On camera: the lead-up and the feature. `id` is the clone's, or the Session's. */
   act: (page: Page, id: string) => Promise<void>
+  /** After the take, whatever happened: Settings put back, a Session it started deleted. */
+  tearDown?: (page: Page) => Promise<void>
 }
 
 /** A Session's card on Home, clicked, and its page waited for. */
@@ -140,9 +155,138 @@ const SESSIONS_CLUTTER = ['[data-session-row] [data-session-size]', 'label:has([
 /** And its disk bar, taken out (`[data-session-size]` in the pane). */
 const SESSIONS_OUT = ['[data-session-pane] [data-session-size]']
 
+/** The tavern's Scenario, on Home's list. */
+const TAVERN_SCENARIO = 'the-rain-soaked-tavern'
 /** The Hired Hand as Clara, a Roleplay on Home; the Last of the Black Kestrel, a Storyboard. */
 const HIRED_HAND = '20261205-005850-be23'
 const KESTREL = '20261204-135450-9c95'
+
+/**
+ * Looks and Cast: reference sheets made as a story starts. From Home, the tavern's Scenario, Start's
+ * menu with Reference sheets on, Start Roleplay; the Cast and the Look written, Look & Cast scrolled
+ * to the People, and each one's sheet arriving (a timelapse, marked for the edit to speed up); then
+ * down through all five, slowly (marked too). Sheets are off in this machine's Settings, which
+ * refuses a Session asking for them: on through the API for the take, and put back after. A Session
+ * started from the page takes a random seed, so its People and sheets differ from 12-08's (seed 2).
+ * The Session is deleted after. The Look's pictures render on the tavern's Image Model, on the PC.
+ */
+function sheetsFeature(): Feature {
+  let putBack = false
+  let made: string | undefined
+  return {
+    name: 'feature-sheets',
+    path: '/',
+    // What only sets them up (the owner, 2026-12-08): each Person's tick, "· reference sheet", each
+    // sheet's Redo and Change…, a Person's Remove and the fold carets; and the switch's sentence.
+    clutter: [
+      '[data-subject] > summary > span.min-w-0.truncate.text-muted',
+      '[data-subject] > summary > button[aria-label^="Remove"]',
+    ],
+    collapse: [
+      '[data-sheet-tick]', '[data-subject] .fold-caret', '[data-sheet] > div:has(> [data-sheet-redo])',
+      '[data-start-sheets] > span:first-child > span.text-sm',
+    ],
+    setUp: async (page) => {
+      const settings = await (await page.request.get('/api/settings')).json()
+      if (settings.features.sheets) return
+      const on = await page.request.put('/api/settings', { data: { ...settings, features: { ...settings.features, sheets: true } } })
+      if (!on.ok()) throw new Error(`Settings: ${on.status()} ${await on.text()}`)
+      putBack = true
+      await page.reload()
+      await page.waitForLoadState('networkidle')
+    },
+    act: async (page) => {
+      await pause(page, 1500)
+      const scenario = `[data-scenario="${TAVERN_SCENARIO}"]`
+      await page.locator(scenario).first().evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+      await pause(page, 1000)
+      await clickAndMark(page, scenario, 'the tavern')
+      await page.locator('[data-start-options]').waitFor()
+      await clear(page)
+      await pause(page, 2000)
+      await clickAndMark(page, '[data-start-options]', "Start's options")
+      await page.locator('[data-start-sheets]').waitFor()
+      await clear(page)
+      await pause(page, 2000)
+      await clickAndMark(page, '[data-start]', 'Start Roleplay')
+      await page.waitForURL(/\/roleplay\//)
+      made = page.url().split('/').pop()
+      await page.locator('[data-open-cast]').waitFor()
+      await clear(page)
+      await pause(page, 1500)
+      // The Cast and the Look written, then the sheets, as a timelapse.
+      mark('moment', 'writing')
+      pace(250)
+      for (let i = 0; i < 600; i++) {
+        const s = await (await page.request.get(`/api/sessions/${made}`)).json()
+        if (s.cast && s.look) break
+        await pause(page, 1000)
+      }
+      pace(0)
+      mark('moment', 'written')
+      await page.locator('[data-look-subjects] [data-subject]').first().waitFor()
+      await pause(page, 1000)
+      await page.locator('[data-look-subjects] [data-subject]').first()
+        .evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+      await pause(page, 2000)
+      mark('moment', 'sheets')
+      pace(250)
+      await idle(page, made!)
+      pace(0)
+      mark('moment', 'made')
+      await pause(page, 2000)
+      // Down through all five, slowly, for the edit to speed up.
+      mark('moment', 'scroll')
+      await page.locator('[data-look-subjects]').evaluate(async (el) => {
+        let box: HTMLElement | null = el.parentElement
+        while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement
+        if (!box) return
+        for (let i = 0; i < 600; i++) {
+          box.scrollTop += 3
+          await new Promise((done) => setTimeout(done, 100))
+        }
+      })
+      mark('moment', 'scrolled')
+      await pause(page, 2000)
+    },
+    tearDown: async (page) => {
+      if (made) await page.request.delete(`/api/sessions/${made}`)
+      if (putBack) {
+        // Read again, so the version the PUT checks is the latest.
+        const now = await (await page.request.get('/api/settings')).json()
+        await page.request.put('/api/settings', { data: { ...now, features: { ...now.features, sheets: false } } })
+      }
+    },
+  }
+}
+
+/** Ruth's eyes and mouth in Frame 5's picture, in its own pixels (1216×832). */
+const RUTH = { eyes: [705, 212], mouth: [680, 345] }
+
+/** Where a point of a picture (in its own pixels, 1216×832) is on the screen. */
+async function onPicture(page: Page, selector: string, [x, y]: number[]): Promise<[number, number]> {
+  const box = (await page.locator(selector).first().boundingBox())!
+  return [box.x + (x / 1216) * box.width, box.y + (y / 832) * box.height]
+}
+
+/**
+ * Pinches in on a point of a picture, as a trackpad does (the wheel with Ctrl held), slowly, a little
+ * a step, marked (`moment`) for the edit to speed up: whole wheel notches zoom 1.25× at a jump.
+ */
+async function pinch(page: Page, selector: string, point: number[], what: string, steps = 110): Promise<void> {
+  const [x, y] = await onPicture(page, selector, point)
+  const s = frameScale(page)
+  await page.mouse.move(x, y)
+  mark('move', `pinch ${what}`, [Math.round(x * s), Math.round(y * s)])
+  mark('moment', `pinch ${what}`)
+  await page.keyboard.down('Control')
+  for (let i = 0; i < steps; i++) {
+    await page.mouse.wheel(0, -2)
+    await pause(page, 100)
+  }
+  await page.keyboard.up('Control')
+  mark('moment', `pinched ${what}`)
+}
 
 /** Light to dark and back by the rail's theme button, on the page at `path`. */
 function themeOn(name: string, path: string, clutter: string[], more: Partial<Feature> = {}): Feature {
@@ -465,6 +609,105 @@ const FEATURES: Feature[] = [
   }),
   themeOn('feature-theme-settings', '/settings/images', [], { collapse: SETTINGS_OUT }),
   themeOn('feature-theme-sessions', '/sessions', SESSIONS_CLUTTER, { always: SESSIONS_ALWAYS, collapse: SESSIONS_OUT }),
+  {
+    // A Storyboard's grid of Frames filling in: from Home into the Kestrel, its eight Frames written,
+    // its Krea 2 pictures left out of the clone; Render all from its bar, All Frames opened, and the
+    // renders (Krea 2 on the PC's ComfyUI, 9c95's prompts and seed) as a timelapse to the last,
+    // marked for the edit to speed up. Frames 6 and 7 show a masked edit in 9c95 (the "R.K." painted
+    // off the harpoons), which a fresh render hasn't.
+    name: 'feature-storyboard',
+    path: '/',
+    clone: KESTREL,
+    leftOut: { imageModels: ['krea-2-lora'] },
+    store: { 'all-frames-mode': 'frames' },
+    // A smaller window, drawn denser: All Frames lays out fewer, bigger tiles, so the eight fill the
+    // frame (at 1280 wide, six across in its top third).
+    viewport: { width: 960, height: 540 },
+    // Each tile's label under it, the count, the search and Home's star; the Beat's words on a tile
+    // not yet rendered kept, as it turns into its picture. On the page before, who the Frame shows
+    // and its seven sentences.
+    clutter: [...PICTURE, '[data-frame-count]', 'label:has([data-search])', '[data-sheet-tile] > span.line-clamp-1', '[data-sheet-star]'],
+    collapse: ['[data-frame-editor]', '[data-storyboard-side] > :not(:first-child)'],
+    act: async (page, id) => {
+      await openFromHome(page, id, '[data-render-all]')
+      await clickAndMark(page, '[data-render-all]', 'Render all')
+      await clear(page)
+      await pause(page, 1200)
+      await clickAndMark(page, '[data-all-frames-button]', 'All Frames')
+      await page.locator('[data-all-frames]').waitFor()
+      await clear(page)
+      await pause(page, 1500)
+      mark('moment', 'renders')
+      pace(250)
+      await idle(page, id)
+      pace(0)
+      mark('moment', 'rendered')
+      await pause(page, 3000)
+    },
+  },
+  sheetsFeature(),
+  {
+    // An Upscale (SeedVR2 on the PC): from Home into the Kestrel, Frame 5 (Ruth's close-up, a gritty
+    // film still, which SeedVR2 sharpens well), Upscale pressed, the wait a timelapse; the picture
+    // opened, pinched in on her eyes, dragged down to her mouth, and Upscaled switched off and on,
+    // pinched in again after each (switching resets the zoom): the soft original (1216×832) against
+    // the upscale (2992×2048). Pinches and the drag taken slowly and marked, for the edit to speed up.
+    name: 'feature-upscale',
+    path: '/',
+    clone: KESTREL,
+    clutter: [...PICTURE],
+    // On the page, who the Frame shows and its seven sentences, as in the Storyboard's takes.
+    collapse: ['[data-frame-editor]', '[data-storyboard-side] > :not(:first-child)'],
+    // The viewer's buttons faded, as they're still clicked: but the Upscaled switch.
+    fade: [
+      '[data-delete-upscale]', '[data-image-side] [data-edit]', '[data-viewer-caption]', '[data-viewer-label]',
+      '[data-viewer-controls]', '[data-image-viewer] [data-size]',
+    ],
+    act: async (page, id) => {
+      await openFromHome(page, id, '[data-tile]')
+      await clickAndMark(page, '[data-tile="4"]', 'Frame 5')
+      await page.locator('[data-picture-image]').first().waitFor()
+      await clear(page)
+      await pause(page, 1500)
+      await page.locator('[data-picture-image]').first().hover()
+      await pause(page, 500)
+      await clickAndMark(page, '[data-upscale-button]', 'Upscale')
+      await clear(page)
+      await pause(page, 1000)
+      mark('moment', 'upscaling')
+      pace(250)
+      await idle(page, id)
+      pace(0)
+      mark('moment', 'upscaled')
+      await pause(page, 1500)
+      await clickAndMark(page, '[data-picture-image]', 'the picture')
+      await page.locator('[data-image-viewer][open] [data-toggle-upscale]').first().waitFor()
+      await clear(page)
+      await pause(page, 1500)
+      await pinch(page, '[data-image-viewer][open] [data-frame-picture]', RUTH.eyes, 'eyes')
+      await pause(page, 1500)
+      // Down to her mouth, dragged as a hand would, slowly.
+      const [ex, ey] = await onPicture(page, '[data-image-viewer][open] [data-frame-picture]', RUTH.eyes)
+      const [mx, my] = await onPicture(page, '[data-image-viewer][open] [data-frame-picture]', RUTH.mouth)
+      const s = frameScale(page)
+      await page.mouse.move(640, 360)
+      mark('move', 'drag', [Math.round(640 * s), Math.round(360 * s)])
+      mark('moment', 'drag')
+      await page.mouse.down()
+      await page.mouse.move(640 - (mx - ex), 360 - (my - ey), { steps: 120 })
+      await page.mouse.up()
+      mark('move', 'dragged', [Math.round((640 - (mx - ex)) * s), Math.round((360 - (my - ey)) * s)])
+      mark('moment', 'dragged')
+      await pause(page, 1500)
+      for (const what of ['Without the upscale', 'Upscaled']) {
+        await clickAndMark(page, '[data-image-viewer][open] [data-toggle-upscale]', what)
+        await pause(page, 900)
+        await pinch(page, '[data-image-viewer][open] [data-frame-picture]', RUTH.eyes, what)
+        await pause(page, 2200)
+      }
+      await pause(page, 800)
+    },
+  },
   playAs('red', RED, 4),
   playAs('fenris', '20261201-091630-7983', 5),
   playAs('guest', '20261205-011236-be47', 5),
@@ -473,7 +716,7 @@ const FEATURES: Feature[] = [
 
 /** A clone that keeps everything. */
 const KEEP_ALL = {
-  imageModels: [], upscales: false, edits: false, beforeFaces: false, chosenOnly: false,
+  imageModels: [] as string[], upscales: false, edits: false, beforeFaces: false, chosenOnly: false,
   calls: false, threeD: [], sound: [], clips: {},
 }
 
@@ -488,7 +731,7 @@ export default async function features(opts: { dark?: boolean; clean?: boolean }
     if (feature.clone) {
       const api = await request.newContext({ baseURL: BASE })
       const original = await (await api.get(`/api/sessions/${feature.clone}`)).json()
-      clone = (await (await api.post(`/api/sessions/${feature.clone}/clone`, { data: { leftOut: KEEP_ALL } })).json()).id
+      clone = (await (await api.post(`/api/sessions/${feature.clone}/clone`, { data: { leftOut: { ...KEEP_ALL, ...feature.leftOut } } })).json()).id
       await api.patch(`/api/sessions/${clone}`, { data: { title: original.title } })
       await api.dispose()
     }
@@ -496,7 +739,10 @@ export default async function features(opts: { dark?: boolean; clean?: boolean }
       const here = s === feature.clone ? clone! : s
       return feature.onHome?.[1] === s ? [here, feature.onHome[0]] : [here]
     })
-    const app = await openApp(feature.path.replace(':id', clone ?? ''), { ...opts, scale: WIDE.scale, store: feature.store, sessions })
+    const viewport = feature.viewport ?? { width: 1280, height: 720 }
+    const app = await openApp(feature.path.replace(':id', clone ?? ''), {
+      ...opts, viewport, scale: WIDE.width / viewport.width, store: feature.store, sessions,
+    })
     const { page } = app
     try {
       await page.waitForLoadState('networkidle')
@@ -505,6 +751,7 @@ export default async function features(opts: { dark?: boolean; clean?: boolean }
         page,
         [...(feature.always ?? []), ...(opts.clean ? [...feature.clutter, ...SESSION_PAGE] : [])],
         opts.clean ? [...(feature.collapse ?? []), ...SESSION_PAGE_OUT] : [],
+        opts.clean ? feature.fade ?? [] : [],
       )
       if (opts.clean) {
         const machines: { key: string }[] = (await (await page.request.get('/api/queue')).json()).machines
@@ -520,6 +767,7 @@ export default async function features(opts: { dark?: boolean; clean?: boolean }
       const name = `${feature.name}${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}`
       made.push(await record(page, name, () => feature.act(page, clone ?? feature.clone ?? ''), { width: WIDE.width }))
     } finally {
+      await feature.tearDown?.(page).catch((err) => console.error(`${feature.name}: tear-down: ${err}`))
       if (clone) await page.request.delete(`/api/sessions/${clone}`).catch(() => {})
       await app.close()
     }

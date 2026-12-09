@@ -10,7 +10,7 @@
  */
 import type { Page } from 'playwright-core'
 import { idle, mainStory } from '../mainStory.ts'
-import { clear, clickAndMark, declutter, openApp, pace, pause, record } from '../record.ts'
+import { clear, clickAndMark, declutter, frameScale, mark, openApp, pace, pause, record } from '../record.ts'
 
 const SCENES = [
   { name: 'sharp-cave', frame: 8 },
@@ -27,27 +27,46 @@ async function threeD(page: Page, what: string, label: string): Promise<void> {
   await page.locator('[data-picture-image]').first().hover()
   await pause(page, 300)
   await clickAndMark(page, '[data-3d-menu-button]', '3D')
+  // The menu read before it's picked from: open 0.2 s, it blinked (2026-12-09).
+  await pause(page, 1100)
   await clickAndMark(page, what, label)
 }
 
 /** Turns the scene with the mouse: slowly left, back past the middle, and home. */
 async function turn(page: Page): Promise<void> {
   const [cx, cy] = [640, 360]
+  const s = frameScale(page)
+  // Each leg's end marked (`move`), for the edit's pointer to follow the hand; the whole drag slowly,
+  // a pixel or so a step, marked (`moment`) for the edit to speed up (2026-12-09).
+  const moved = (x: number, y: number) => mark('move', 'turn', [Math.round(x * s), Math.round(y * s)])
+  const leg = async (fromX: number, fromY: number, toX: number, toY: number, steps: number) => {
+    for (let i = 1; i <= steps; i++) {
+      await page.mouse.move(fromX + ((toX - fromX) * i) / steps, fromY + ((toY - fromY) * i) / steps)
+      await pause(page, 50)
+    }
+    moved(toX, toY)
+  }
   await page.mouse.move(cx, cy)
+  moved(cx, cy)
+  mark('moment', 'turn')
   await page.mouse.down()
   // About ±25°, what SHARP is made for: it turns ~0.44° a pixel dragged, and 220 px each way went
   // round to 96°, where the scene is mostly black (2026-12-08).
-  await page.mouse.move(cx - 60, cy - 8, { steps: 80 })
-  await page.mouse.move(cx + 60, cy + 6, { steps: 160 })
-  await page.mouse.move(cx, cy, { steps: 80 })
+  await leg(cx, cy, cx - 60, cy - 8, 80)
+  await leg(cx - 60, cy - 8, cx + 60, cy + 6, 160)
+  await leg(cx + 60, cy + 6, cx, cy, 80)
   await page.mouse.up()
+  mark('moment', 'turned')
 }
+
+/** Wide, as act 3's feature takes, for the edit's camera to pan and push in. */
+const WIDE = { scale: 3, width: 3840 }
 
 export default async function sharp(opts: { dark?: boolean; clean?: boolean }) {
   const suffix = `${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}`
   // The Mac's GPU for the scene's WebGL: in software a screenshot of it took over a minute, with
   // Metal 80 ms (2026-12-08).
-  const app = await openApp('/', { ...opts, gpu: true })
+  const app = await openApp('/', { ...opts, gpu: true, scale: WIDE.scale })
   const { page } = app
   const main = await mainStory(page)
   const clone: string = (await (await page.request.post(`/api/sessions/${main.id}/clone`, { data: { leftOut: KEEP_ALL } })).json()).id
@@ -58,26 +77,36 @@ export default async function sharp(opts: { dark?: boolean; clean?: boolean }) {
     if (opts.clean) {
       await declutter(page, [], [], [
         '[data-scene-viewer] [data-viewer-controls]', '[data-scene-viewer] p.text-white\\/60',
-        '[data-picture-label]', '[data-open-prompt]', '[data-faces-chip]', '[data-picture-toolbar]',
+        // The picture's toolbar kept: its 3D menu is clicked on camera (faded, it was clicked unseen,
+        // the owner, 2026-12-09).
+        '[data-picture-label]', '[data-open-prompt]', '[data-faces-chip]',
       ])
     }
     await page.goto(`/roleplay/${clone}`)
     const made = []
     for (const { name, frame } of SCENES) {
-      await page.locator(`[data-tile="${frame}"]`).click()
-      await page.locator(`[data-exchange="${frame}"][aria-current="true"]`).waitFor()
+      // From the latest Frame, the Frame picked on camera.
+      await page.locator(`[data-tile="${main.frames.length - 1}"]`).click()
+      await page.locator('[data-picture-image]').first().waitFor()
       await clear(page)
       await pause(page, 1000)
       made.push(
         await record(page, `${name}${suffix}`, async () => {
-          await pause(page, 1000)
+          await pause(page, 1200)
+          await clickAndMark(page, `[data-tile="${frame}"]`, `Frame ${frame + 1}`)
+          await page.locator(`[data-exchange="${frame}"][aria-current="true"]`).waitFor()
+          await clear(page)
+          await pause(page, 1500)
           await threeD(page, '[data-scene-button]', 'Make a scene')
           await clear(page)
-          // SHARP as a timelapse, four frames a second, to the scene.
+          // SHARP as a timelapse, four frames a second, to the scene: marked for the edit.
+          await pause(page, 500)
+          mark('moment', 'making')
           pace(250)
-          await pause(page, 1500)
+          await pause(page, 1000)
           await idle(page, clone)
           pace(0)
+          mark('moment', 'made')
           await pause(page, 1000)
           await threeD(page, '[data-view-scene]', 'Scene')
           await page.locator('[data-scene-viewer][open]').waitFor()
@@ -87,7 +116,7 @@ export default async function sharp(opts: { dark?: boolean; clean?: boolean }) {
           await pause(page, 1500)
           await page.keyboard.press('Escape')
           await pause(page, 600)
-        }),
+        }, { width: WIDE.width }),
       )
     }
     return made

@@ -36,11 +36,14 @@ export function near(x: number, y: number, zoom: number): View {
   }
 }
 
-/** The take's clicks with where they landed, in the shot's seconds; those cut out left out. */
+/**
+ * The take's clicks with where they landed, in the shot's seconds, and the points the pointer passes
+ * without pressing (`move`: a brush stroke's turns); those cut out left out.
+ */
 function clicksOf(marks: Marks | undefined, pieces: Piece[]) {
   return (marks?.marks ?? []).flatMap((m) => {
-    const t = m.kind === 'click' && m.at ? shownAt(pieces, m.t) : undefined
-    return t === undefined ? [] : [{ at: m.at!, clickAt: t }]
+    const t = (m.kind === 'click' || m.kind === 'move') && m.at ? shownAt(pieces, m.t) : undefined
+    return t === undefined ? [] : [{ at: m.at!, clickAt: t, press: m.kind === 'click' }]
   })
 }
 

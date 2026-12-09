@@ -136,7 +136,7 @@ export async function openApp(
 export interface Mark {
   /** Seconds from the video's first frame. */
   t: number
-  kind: 'key' | 'backspace' | 'click' | 'plays' | 'moment'
+  kind: 'key' | 'backspace' | 'click' | 'plays' | 'moment' | 'move'
   /** The key typed, or what was clicked. */
   what?: string
   /** Where a click landed, in the frame's pixels, for the edit to draw a pointer there. */

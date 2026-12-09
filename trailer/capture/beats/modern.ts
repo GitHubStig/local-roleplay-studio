@@ -16,7 +16,7 @@
  */
 import type { Page } from 'playwright-core'
 import { cloneMain, idle, mainStory, renderAgain } from '../mainStory.ts'
-import { clear, clickAndMark, declutter, mark, openApp, pace, pause, record, still, typeLikeAPerson } from '../record.ts'
+import { clear, clickAndMark, declutter, frameScale, mark, openApp, pace, pause, record, still, typeLikeAPerson } from '../record.ts'
 
 /** Frame 3, as the app counts them. */
 const FRAME = 2
@@ -66,14 +66,20 @@ async function paint(page: Page, areas: number[][], size: number): Promise<void>
     const rows = Array.from({ length: count }, (_, r) => (count === 1 ? top : top + ((bottom - top) * r) / (count - 1)))
     const left = Math.min(x0 + inset, (x0 + x1) / 2)
     const right = Math.max(x1 - inset, (x0 + x1) / 2)
+    // Each turn of the zigzag marked where it is (`move`), for the edit's pointer to follow the brush
+    // without pressing (2026-12-09: the stroke was marked at 0, 0, a corner).
+    const s = frameScale(page)
+    const moved = (x: number, y: number, what: string) => mark('move', what, [Math.round(x * s), Math.round(y * s)])
     const start = at(left, rows[0])
     await page.mouse.move(...start)
-    mark('click', 'paint', [0, 0])
+    moved(...start, 'paint')
     await page.mouse.down()
     for (let r = 0; r < rows.length; r++) {
       const [fromX, toX] = r % 2 ? [right, left] : [left, right]
       await page.mouse.move(...at(fromX, rows[r]), { steps: 4 })
+      moved(...at(fromX, rows[r]), 'paint')
       await page.mouse.move(...at(toX, rows[r]), { steps: 14 })
+      moved(...at(toX, rows[r]), 'paint')
     }
     await page.mouse.up()
   }
@@ -123,14 +129,22 @@ const FADE = [
   'label:has([data-edit-model])', '[data-edit-source]', '[data-camera-move]', '[data-paint-tools] [role="group"]',
   'label:has([data-brush-size])', 'label:has([data-brush-size]) ~ button',
 ]
-const HIDE = [
-  '[data-told]', '[data-pick-edit]', '[data-picked]', '[data-edit-compare] figcaption span.text-white\\/60',
-  'label:has([data-show-areas])', 'label:has([data-show-areas]) + span',
+const HIDE = ['label:has([data-show-areas])', 'label:has([data-show-areas]) + span', '[data-size]']
+/**
+ * Taken out, not hidden: Compare edits' captions but each model's name, which hidden kept their
+ * room, so a version told in two lines had its picture drawn smaller (2026-12-09, as in the Camera
+ * take); and the paint tools' how-to.
+ */
+const OUT = [
+  '[data-paint-tools] > p', '[data-told]', '[data-pick-edit]', '[data-picked]',
+  '[data-edit-compare] figcaption span.text-white\\/60',
 ]
+/** Wide, as act 3's feature takes, for the edit's camera to pan and push in. */
+const WIDE = { scale: 3, width: 3840 }
 
 export default async function modern(opts: { dark?: boolean; rehearse?: boolean; clean?: boolean }) {
   const suffix = `${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}${opts.rehearse ? '-rehearsal' : ''}`
-  const app = await openApp('/', opts)
+  const app = await openApp('/', { ...opts, scale: WIDE.scale })
   const { page } = app
   let clone: string | undefined
   let editsOn: string | undefined
@@ -146,10 +160,9 @@ export default async function modern(opts: { dark?: boolean; rehearse?: boolean;
         if (!put.ok()) throw new Error(`Settings: ${put.status()} ${await put.text()}`)
       }
     }
-    if (opts.clean) await declutter(page, HIDE, ['[data-paint-tools] > p'], FADE)
+    if (opts.clean) await declutter(page, HIDE, OUT, FADE)
     await page.goto(`/roleplay/${clone}`)
-    await page.locator(`[data-tile="${FRAME}"]`).click()
-    await page.locator(`[data-exchange="${FRAME}"][aria-current="true"]`).waitFor()
+    await page.locator('[data-tile]').first().waitFor()
     await clear(page)
     await pause(page, 1000)
 
@@ -157,19 +170,29 @@ export default async function modern(opts: { dark?: boolean; rehearse?: boolean;
     for (const [m, model] of MODELS.entries()) {
       const run = async () => {
         await pause(page, 1000)
+        if (m === 0) {
+          // The lead-up: Frame 3, Kael and Elara at the bar, picked in the strip.
+          await clickAndMark(page, `[data-tile="${FRAME}"]`, 'Frame 3')
+          await page.locator(`[data-exchange="${FRAME}"][aria-current="true"]`).waitFor()
+          await clear(page)
+          await pause(page, 1500)
+        }
         for (const [i, e] of EDITS.entries()) {
           await edit(page, model, e, { send: !opts.rehearse, seed: 10 + i, still: `modern-mask-${i + 1}${suffix}` })
           if (!opts.rehearse) {
-            // The edit as a timelapse, four frames a second, to its picture.
+            // The edit as a timelapse, four frames a second, to its picture: marked for the edit.
+            await pause(page, 800)
+            mark('moment', `edit ${i + 1}`)
             pace(250)
-            await pause(page, 1500)
+            await pause(page, 700)
             await idle(page, clone!)
             pace(0)
+            mark('moment', `edited ${i + 1}`)
             await pause(page, 1800)
           }
         }
       }
-      if (m === 0) made.push(await record(page, `modern${suffix}`, run))
+      if (m === 0) made.push(await record(page, `modern${suffix}`, run, { width: WIDE.width }))
       else if (!opts.rehearse) await run()
     }
 
@@ -180,7 +203,7 @@ export default async function modern(opts: { dark?: boolean; rehearse?: boolean;
           await clickAndMark(page, '[data-compare-edits]', 'Compare edits')
           await clear(page)
           await pause(page, 5000)
-        }),
+        }, { width: WIDE.width }),
       )
     }
     // Kept until the owner has looked, so one edit can be redone without all twelve again.
