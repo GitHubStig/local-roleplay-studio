@@ -1,0 +1,86 @@
+{
+  "_note": "Ideogram 4.6 editing a picture (ADR 0021), from ComfyUI's template image_ideogram_4_6_image_edit (12 steps, Ideogram4Scheduler with 4.6's profile, no CFG (BasicGuider), euler), in API format, without its magic prompt: the instruction as typed. The picture is the first reference (ReferenceMultiLatent). Its Snapback then puts back every pixel the edit didn't change by 15 levels or more (after a blur), at the template's settings: about 90% of a picture stays exactly as it was, where FLUX.3 Klein and Qwen-Image 2.1 redraw it all a little; a lower threshold kept the change in a dark area but less of the rest (docs/research/image-models.md). It always edits the whole picture from an empty latent, as the template does: started from the picture under a noise mask, as FLUX.3 Klein's edit is, it barely changed the painted area (a candle stayed a candle). With an area painted, Snapback keeps all of it (its mask) and the picture is pasted back outside it (ImageCompositeMasked); with nothing painted, comfyui.ts drops mask and composite, and Snapback's mask with them. Attention is Comfy Kitchen's int8 (ModelAttentionBackend), PyTorch's where it can't run, as on a Mac. $names are filled in by server/images/comfyui/comfyui.ts.",
+  "unet": {
+    "class_type": "UNETLoader",
+    "inputs": { "unet_name": "$unet", "weight_dtype": "default" }
+  },
+  "attention": {
+    "class_type": "ModelAttentionBackend",
+    "inputs": { "model": ["unet", 0], "attention": "comfy kitchen attention" }
+  },
+  "clip": {
+    "class_type": "CLIPLoader",
+    "inputs": { "clip_name": "$clip", "type": "ideogram4", "device": "default" }
+  },
+  "vae": { "class_type": "VAELoader", "inputs": { "vae_name": "$vae" } },
+  "image": { "class_type": "LoadImage", "inputs": { "image": "$image" } },
+  "mask": { "class_type": "LoadImageMask", "inputs": { "image": "$mask", "channel": "red" } },
+  "text": {
+    "class_type": "CLIPTextEncode",
+    "inputs": { "clip": ["clip", 0], "text": "$prompt" }
+  },
+  "conditioning": {
+    "class_type": "ReferenceMultiLatent",
+    "inputs": {
+      "positive": ["text", 0],
+      "vae": ["vae", 0],
+      "images.image0": ["image", 0],
+      "resolution": "keep resolution"
+    }
+  },
+  "guider": {
+    "class_type": "BasicGuider",
+    "inputs": { "model": ["attention", 0], "conditioning": ["conditioning", 0] }
+  },
+  "select": { "class_type": "KSamplerSelect", "inputs": { "sampler_name": "euler" } },
+  "sigmas": {
+    "class_type": "Ideogram4Scheduler",
+    "inputs": {
+      "steps": "$steps",
+      "width": "$width",
+      "height": "$height",
+      "mu": 1.25,
+      "std": 2.25,
+      "alpha": 0.25
+    }
+  },
+  "noise": { "class_type": "RandomNoise", "inputs": { "noise_seed": "$seed" } },
+  "sampler": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": ["noise", 0],
+      "guider": ["guider", 0],
+      "sampler": ["select", 0],
+      "sigmas": ["sigmas", 0],
+      "latent_image": ["conditioning", 2]
+    }
+  },
+  "decode": {
+    "class_type": "VAEDecode",
+    "inputs": { "samples": ["sampler", 0], "vae": ["vae", 0] }
+  },
+  "snapback": {
+    "class_type": "Ideogram46Snapback",
+    "inputs": {
+      "image": ["decode", 0],
+      "reference": ["image", 0],
+      "mask": ["mask", 0],
+      "change_threshold": 15,
+      "blur": 8,
+      "feather": 60,
+      "shade_match": true
+    }
+  },
+  "composite": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": ["image", 0],
+      "source": ["snapback", 0],
+      "mask": ["mask", 0],
+      "x": 0,
+      "y": 0,
+      "resize_source": false
+    }
+  },
+  "save": { "class_type": "SaveImageWebsocket", "inputs": { "images": ["composite", 0] } }
+}

@@ -133,7 +133,25 @@ The Windows PC (ComfyUI 0.48.0, RTX 4070), 832×1216, the template's graph throu
 - **The magic prompt makes things up**: its captions (2,600–4,700 characters) added patrons and a sleeping cat to the tavern, signs nobody asked for ("THE RAVEN & ROSE", "THE ROYAL OAK EST. 1184"), a cat on a step and a green lantern by the sign, Elara's dress red where the prompt says grey; and one still life (seed 7) came out a photograph, the candle a tea light. Richer light and depth, but not the picture asked for, and 40–54 s a picture, as the encoder writes the caption first. So the app leaves it out.
 - **Taken up** as `ideogram-4.6` (the owner, the same day), the template without the magic prompt, with Comfy Kitchen's int8 attention as every ComfyUI Image Model has: through the app's `comfyuiImageGenerator`, the three prompts at seed 42 came out as above, in 15.1–15.3 s (the 12 steps 5 s).
 
-Each picture by eye at full size; one run each, not a bench. Not tried: other sizes, a picture with more than two people, longer prompts, edits (4.6 has an edit template), and the Mac (mflux has Ideogram 4 only).
+Each picture by eye at full size; one run each, not a bench. Not tried: other sizes, a picture with more than two people, longer prompts, and the Mac (mflux has Ideogram 4 only).
+
+**Its edit** (the same day, the owner having read that it edits well), from the template `image_ideogram_4_6_image_edit`: the picture as the first reference (`ReferenceMultiLatent`), an empty latent, the same 12 steps, then `Ideogram46Snapback`, which puts back every pixel the edit didn't move by 15 levels or more after a blur, so a picture doesn't drift over repeated edits. Four edits by instruction at seed 42 on the PC (the candle made an oil lamp on the Qwen-Image still life; on Ideogram's own tavern picture, Elara's dress made deep green, and Kael made to smile; the sign's words changed to "THE SILVER STAG"), against the app's FLUX.3 Klein and Qwen-Image 2.1 edits with nothing painted:
+
+| Edit | Ideogram, as written | Ideogram, magic prompt | FLUX.3 Klein | Qwen-Image 2.1 |
+|---|---|---|---|---|
+| Candle to oil lamp | right | right | right | right |
+| Dress to green | the bodice only | the bodice only | right | right |
+| The sign's words | right, only the words changed | right | right | right |
+| Kael smiles | no change | a small smile | made Elara smile | a clear smile |
+| Pixels left exactly | 88–93% | 88–96% | 2–8% | 12–17% |
+| Time | ~18 s | 28–32 s | ~16 s | ~24 s |
+
+- **Snapback is what keeps the rest**: the others redraw the whole picture a little. It's also what undid the dress's dark skirt: without it the whole dress went green; at a threshold of 8 too, but then the sign edit kept 32% of the picture rather than 93%, the lamp 78% rather than 92%, and at 4 little. So the template's 15 stays, and a change in a dark area is painted.
+- **The magic prompt** reads the picture when editing, so it made nothing up here (captions of 960–1,676 characters), and it got a small smile where the instruction alone didn't; it costs ~12 s. Left out, as in the generator: Qwen-Image 2.1 Edit already does expressions best.
+- **Painted areas**: started from the picture under a noise mask, as FLUX.3 Klein's edit is, it barely changed the area (the candle stayed a candle; the dress went green only at the top). Edited whole from the empty latent as the template does, with Snapback given the mask so it keeps all of the painted area and the picture pasted back outside it, both came out right, nothing outside the area changed, and no seam showed at a box's edge (the background just inside differs a little).
+- **Taken up** as `ideogram-4.6-edit` (the owner), ComfyUI only, without the magic prompt: through the app's `edit`, the two whole edits as above (92% and 93% left exactly, ~18.5 s) and the two painted ones right (~18.3 s).
+
+Not tried: other seeds and pictures, several painted areas, reference pictures (its template takes more after the picture, as the face pass would need), and faces.
 
 ## Krea 2 on ComfyUI with an RTX 4070 (2026-11-01)
 

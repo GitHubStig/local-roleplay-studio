@@ -96,6 +96,7 @@ At 832×1216, wall clock from cache including the model load, unless it says oth
 | FLUX.3 Klein edit | ComfyUI | 16 s | told where by a box as well as the mask, or it paints elsewhere |
 | FIBO 2.0 Dev Edit | ComfyUI | 122 s | |
 | FIBO 2.0 Edit Turbo | ComfyUI | 13–14 s | about Dev Edit's result in a tenth of the time |
+| Ideogram 4.6 Edit | ComfyUI | ~18 s | keeps ~90% of an unpainted picture exactly (its Snapback puts back what didn't change), where the others redraw it all a little; a change in a dark area is put back too unless painted; barely changes expressions |
 | FIBO 2.0 Dev Edit | mflux (`--low-ram`) | not timed at its 50 steps (8 took 151 s, 18.8 GB peak) | repaints outside the mask, so the app pastes the rest back |
 | FIBO 2.0 Edit Turbo | mflux (`--low-ram`) | 41 s at 832×1216 | 4 steps; pasted back like Dev Edit's; one edit tried (2026-11-02) |
 | FLUX.3 Klein Edit | mflux (`--low-ram`) | 80 s at 832×1216 | 16 steps; no mask on mflux, only the box in its prompt, so it repaints the whole picture and the app pastes it back; what it draws is sized to the painted area (four edits, 2026-11-02) |

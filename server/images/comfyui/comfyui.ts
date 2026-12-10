@@ -110,7 +110,14 @@ export function comfyuiImageGenerator(opts: {
           // What would have been pasted back is the picture: the decoded result, or for Qwen's
           // that scaled back to the picture's size.
           workflow.save.inputs.images = workflow.composite.inputs.source
-          for (const node of ['mask', 'encode', 'masked', 'composite']) delete workflow[node]
+          const dropped = ['mask', 'encode', 'masked', 'composite']
+          for (const node of dropped) delete workflow[node]
+          // And any optional input that took one of them (Ideogram's Snapback, its mask).
+          for (const node of Object.values(workflow)) {
+            for (const [name, value] of Object.entries(node.inputs)) {
+              if (Array.isArray(value) && dropped.includes(value[0])) delete node.inputs[name]
+            }
+          }
           workflow.sampler.inputs.latent_image = ['conditioning', 2]
         }
         if (req.strength !== undefined) workflow.sampler.inputs.denoise = req.strength

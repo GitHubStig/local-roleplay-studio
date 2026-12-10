@@ -342,6 +342,31 @@ Deno.test('A ComfyUI edit with nothing painted repaints the whole picture', () =
     assertEquals(uploads.map((u) => u.bytes < 100), [false, true])
   }))
 
+Deno.test('An Ideogram 4.6 edit with an area painted keeps all of it, and the picture outside it', () =>
+  withTempDir(async (dir) => {
+    const { workflow: w } = await comfyEdit(
+      dir,
+      'ideogram-4.6-edit',
+      await paintedMask(100, 50, [0, 0, 16, 16]),
+    )
+    // From an empty latent, as with nothing painted: from the picture it barely changed the area.
+    assertEquals(w.sampler.inputs.latent_image, ['conditioning', 2])
+    assertEquals(w.snapback.inputs.mask, ['mask', 0])
+    assertEquals(w.composite.inputs.source, ['snapback', 0])
+    assertEquals(w.save.inputs.images, ['composite', 0])
+    assertEquals(w.text.inputs.text, 'An open hand.')
+  }))
+
+Deno.test("An Ideogram 4.6 edit with nothing painted keeps its Snapback, without the mask's input", () =>
+  withTempDir(async (dir) => {
+    const { workflow: w } = await comfyEdit(dir, 'ideogram-4.6-edit')
+    for (const node of ['mask', 'encode', 'masked', 'composite']) assertEquals(w[node], undefined)
+    assertEquals(w.sampler.inputs.latent_image, ['conditioning', 2])
+    assertEquals(w.save.inputs.images, ['snapback', 0])
+    assertEquals(w.snapback.inputs.mask, undefined)
+    assertEquals(w.snapback.inputs.reference, ['image', 0])
+  }))
+
 Deno.test('budgetSize scales a picture to a 1024² budget in multiples of 32, as Qwen sizes it', () => {
   assertEquals(budgetSize({ width: 1216, height: 832 }), { fitWidth: 1248, fitHeight: 832 })
   assertEquals(budgetSize({ width: 832, height: 1216 }), { fitWidth: 832, fitHeight: 1248 })

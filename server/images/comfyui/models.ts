@@ -407,6 +407,7 @@ export const COMFYUI_EDITORS: readonly ComfyEditor[] = [
     steps: 4,
     cfg: 1,
   },
+  { id: 'ideogram-4.6-edit', model: 'ideogram-4.6', workflow: 'ideogram-4.6-edit' },
 ]
 
 export function findComfyEditor(id: string): ComfyEditor | undefined {

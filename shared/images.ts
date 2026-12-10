@@ -120,6 +120,16 @@ export const EDIT_MODELS = [
     faces: 'repainted faces worse in the bench',
     prompting: 'Describe only what goes in the painted area: “keep the rest” can add things.',
   },
+  {
+    id: 'ideogram-4.6-edit',
+    label: 'Ideogram 4.6 Edit',
+    backends: ['comfyui'],
+    faces: 'not tried for faces yet',
+    // Its Snapback puts back what the edit didn't change: a change in a dark area (a dark dress
+    // to dark green) can be put back too, unless painted (2026-12-10, the PC).
+    prompting:
+      'Takes an instruction: say what to change, and what to keep. It keeps the rest of the picture exactly, but a change in a dark area can be undone: paint it to keep it. Expressions it barely changes.',
+  },
 ] as const satisfies readonly {
   id: string
   label: string
