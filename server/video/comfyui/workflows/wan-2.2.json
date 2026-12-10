@@ -1,5 +1,5 @@
 {
-  "_note": "Wan 2.2 14B, from ComfyUI's template video_wan2_2_14B_flf2v, its 4-step version: the high-noise model with the lightx2v LoRA for steps 0-2 and the low-noise one for 2-4, shift 5, CFG 1 (so the negative prompt has no effect), Euler, 16 fps, no sound. The pictures go in as WanFirstLastFrameToVideo's optional start_image and end_image; a kind of clip without one drops that end's nodes and the input (server/video/comfyui/comfyui.ts). $names are filled in by server/video/comfyui/comfyui.ts. SaveVideo writes an MP4 to ComfyUI's output folder, fetched and then blanked. Attention is Comfy Kitchen's int8 (ModelAttentionBackend), as ComfyUI's FastVideo H3 templates have it: less time sampling on an NVIDIA card (docs/research/video-models.md), PyTorch's attention where it can't run, as on a Mac.",
+  "_note": "Wan 2.2 14B, from ComfyUI's template video_wan2_2_14B_flf2v, its 4-step version: the high-noise model with the lightx2v LoRA for steps 0-2 and the low-noise one for 2-4, shift 5, CFG 1 (so the negative prompt has no effect), Euler, 16 fps, no sound. The pictures go in as WanFirstLastFrameToVideo's optional start_image and end_image; a kind of clip without one drops that end's nodes and the input (server/video/comfyui/comfyui.ts). $names are filled in by server/video/comfyui/comfyui.ts. SaveVideo writes an MP4 to ComfyUI's output folder, fetched and then blanked. Attention is Comfy Kitchen's int8 (ModelAttentionBackend), as ComfyUI's FastVideo H3 templates have it: less time sampling on an NVIDIA card (docs/research/video-models.md), PyTorch's attention where it can't run, as on a Mac. Spark-Attn (BlockSparseAttention, its spark-attn method at 20%, added after each int8 attention node) on top, for the long video self-attention: at Large, a third off a MiniMax H3 10 s clip and Wan 2.2 5 s clip and 7% off LTX 2.5's 10 s, with no artefacts seen, on the PC with ComfyUI 0.48 (docs/research/video-models.md); it needs ComfyUI 0.48, and stays dense where its kernel can't run.",
   "clip": {
     "class_type": "CLIPLoader",
     "inputs": {
@@ -51,11 +51,29 @@
       "attention": "comfy kitchen attention"
     }
   },
+  "attentionHighSparse": {
+    "class_type": "BlockSparseAttention",
+    "inputs": {
+      "model": [
+        "attentionHigh",
+        0
+      ],
+      "selection": "spark-attn",
+      "selection.keep_percent": 20,
+      "start_percent": 0,
+      "end_percent": 1,
+      "dense_blocks": "",
+      "min_tokens": 12288,
+      "extra_tokens": 256,
+      "sink_conditioning": "exact_kv_and_rows",
+      "verbose": false
+    }
+  },
   "loraHigh": {
     "class_type": "LoraLoaderModelOnly",
     "inputs": {
       "model": [
-        "attentionHigh",
+        "attentionHighSparse",
         0
       ],
       "lora_name": "$loraHigh",
@@ -89,11 +107,29 @@
       "attention": "comfy kitchen attention"
     }
   },
+  "attentionLowSparse": {
+    "class_type": "BlockSparseAttention",
+    "inputs": {
+      "model": [
+        "attentionLow",
+        0
+      ],
+      "selection": "spark-attn",
+      "selection.keep_percent": 20,
+      "start_percent": 0,
+      "end_percent": 1,
+      "dense_blocks": "",
+      "min_tokens": 12288,
+      "extra_tokens": 256,
+      "sink_conditioning": "exact_kv_and_rows",
+      "verbose": false
+    }
+  },
   "loraLow": {
     "class_type": "LoraLoaderModelOnly",
     "inputs": {
       "model": [
-        "attentionLow",
+        "attentionLowSparse",
         0
       ],
       "lora_name": "$loraLow",

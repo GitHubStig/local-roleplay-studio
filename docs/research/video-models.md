@@ -2,6 +2,27 @@
 
 Measurements behind clips ([ADR 0025](../adr/0025-clips-by-kind.md)); what's still to do is in [open-threads.md](../open-threads.md), "Clips". Newest first.
 
+## Spark-Attn on the video models (2026-12-10, Windows PC)
+
+ComfyUI 0.48.0 adds Spark-Attn to its Model Sparse Attention node (`BlockSparseAttention`, `spark-attn`): training-free block-sparse attention on Comfy Kitchen's kernel, where each query block keeps a share of the key blocks exactly (`keep_percent`, 20 by default) and sees the rest as a summary, on sequences of 12,288 tokens or more; cross-attention and shorter sequences stay dense, and MiniMax H3 keeps its text and sound conditioning exact ([comfyui-upgrade-log.md](comfyui-upgrade-log.md), 0.48.0). Tried on all three video models, at **20% now the default in each clip workflow** (the owner, the same day), on top of the int8 attention (`ModelAttentionBackend`), as ComfyUI's FastH3 templates stack the two.
+
+ComfyUI 0.48.0 (comfy-kitchen 0.2.43), RTX 4070, each model's workflow as `makeClip` builds it, with a `BlockSparseAttention` node after each int8 attention node (both of Wan's); a Lead In from the Qwen-Image 2.1 tavern still life (832×1216: a pewter mug, bread and a candle), one hand-written prompt (the flame flickers, smoke rises, the camera pushes in, quiet crackling, no speech), seed 42; int8 only and then Spark back to back, from cold, Ollama unloaded, memory by `docs/bench/memory.ts`. One run each. SSIM is the Spark clip against the int8-only one, frame by frame.
+
+| Model | Size, length | Tokens (self-attention) | Whole clip | Sampling | Peak VRAM | Least RAM free | SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| MiniMax H3 | Small (512×768), 5 s | 15,444 | 102.7 → 99.0 s (20%), 95.6 s (10%) | 78 → 77 s, 71 s | 11.3 GiB | 1.6 GiB | 0.95 (20%), 0.83 (10%) |
+| MiniMax H3 | Large (768×1152), 10 s | 64,800 | 495.9 → 336.0 s (−32%) | 455 → 296 s (−35%) | 11.2 GiB | 0.72 → 0.34 GiB | 0.90 |
+| Wan 2.2 | Large (800×1168), 5 s | 76,650 | 259.2 → 171.8 s (−34%) | 149 → 89 s (−41%) | 11.7 GiB | 1.63 → 0.94 GiB | 0.95 |
+| LTX 2.5 | Large (800×1152), 10 s | 28,800 | 196.9 → 184.0 s (−7%) | 96 → 82 s (−14%) | 11.4 GiB | 1.49 → 1.55 GiB | 0.88 |
+
+- **The longer the sequence, the more it saves**: a third off H3 at 10 s Large and Wan at 5 s Large, where attention is most of a step (H3's step 57 → 37 s, Wan's 48 → 28 s); little on H3 at Small (15k tokens, just past the threshold), where streaming the 20 GB model from RAM, not attention, sets a step's time. LTX's video self-attention is only 28,800 tokens at Large 10 s, its sound's stays dense, and sampling is only half its clip, so 7%.
+- **The same clips, a little moved**, by eye at three frames each and in the side-by-side videos (the owner and Claude): no artefacts in any. Wan's two are nearly the same, its smoke rising in the same shape; H3's push in to the same close-up of the candle, its wax drips and flame a little different; LTX's camera drifts on another path and ends with the candle in front of the mug rather than beside it. At 10% (H3 Small) the camera's path and flame moved more (0.83), so 20%. Sound within 1 dB either way, not listened to.
+- **Peak VRAM doesn't drop**: Dynamic VRAM fills the card with weights either way, so what Spark saves shows as time; it won't let Wan past 5 s at Large (that ran out in its second sampler on 0.43.2), not tried. **RAM ran tighter** with Spark on H3 and Wan (0.34 and 0.94 GiB free at the least), on the PC's 16 GB; nothing failed.
+- **Pictures stay dense**: at ~1 MP they're ~4,000 tokens, under the threshold.
+- **Through the app's `makeClip` after the change**, a 5 s clip from each at its default size, from the same picture: H3 at Small 97.3 s, LTX 2.5 at Large (its default) 127.7 s, Wan 2.2 at Small 76.3 s (~90 s before, models.md); each right by eye to its last frame.
+
+Not checked: other pictures, prompts and seeds, the kinds of clip but Lead In, Small on LTX and Wan, 8 s, speech, and the Mac (on ComfyUI 0.48 too, but it makes no clips now).
+
 ## MiniMax H3 montage clips, the second batch (2026-12-09, Windows PC)
 
 Eight more for the trailer's montage, for the four stories without one (The Last Train, The Hired Hand, Rain on Fifth Street, The Lighthouse Keeper), Play outs and one Idle Loop at Large, 5 s (~4 min each), prompts by hand as on 12-07, judged by six frames of each:
