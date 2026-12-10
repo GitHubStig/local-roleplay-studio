@@ -29,10 +29,10 @@
  *                     (the PC's ComfyUI), then down through all five
  *   feature-upscale   from Home into the Kestrel, Frame 5, Upscale (SeedVR2, the PC), then the picture
  *                     opened, pinched in on Ruth's eyes, down to her mouth, Upscaled off and on
- *   feature-clip-menu the tavern with its clips (a clone, MiniMax H3's left out), Frame 11 picked,
- *                     the Clip panel, its four kinds pressed, the video model picked through three
- *   feature-clip-make the same, then Play out's prompt written and the clip made (MiniMax H3 at
- *                     Large, the PC) and played over the picture; the clone kept
+ *   feature-clip-make the tavern with its clips (a clone, MiniMax H3's left out), Frame 11 picked,
+ *                     the Clip panel, Play out, MiniMax H3 from the model's menu, the prompt
+ *                     written and the clip made (MiniMax H3 at Large, the PC), then played in the
+ *                     opened picture; the clone kept
  *   feature-play-…    play anyone: from Home into Red's, Fenris's, the Guest's, Duchess's story,
  *                     to a Frame of its own side
  *
@@ -305,24 +305,24 @@ const CLIP_MODEL = 'minimax-h3'
 const CLIP_PANEL = '[data-drawer-panel="clip"]'
 
 /**
- * The four kinds of clip (stage 7), on a clone of the tavern with its clips (`62bc`), MiniMax H3's
- * left out so the panel starts fresh. From the page on its latest Frame: Frame 11 picked on camera
- * (the storm), the picture's Clip button, the four kinds pressed in turn, and the video model picked
- * through its three (LTX 2.5, Wan 2.2, MiniMax H3) from the select's menu, drawn. `make` goes on:
- * Play out (or `CLIP_KIND`) pressed, Write prompt (the Text Model, its wait marked), Make clip
- * (MiniMax H3 at Large on the PC, ~3½ minutes, a timelapse marked for the edit), and the clip played
- * over the picture. Large is set through the API for the take and put back after. The clone is kept
- * after a make (its id in the run's log), deleted after the menu alone.
+ * A clip made (stage 7), on a clone of the tavern with its clips (`62bc`), MiniMax H3's left out so the
+ * panel starts fresh. From the page on its latest Frame: Frame 11 picked on camera (the storm), the
+ * picture's Clip button, Play out (or `CLIP_KIND`) pressed, the video model's menu opened once (drawn:
+ * its list is the point, not clicking through it) and MiniMax H3 picked, Write prompt (the Text Model,
+ * its wait marked), Make clip (MiniMax H3 at Large on the PC, ~3½ minutes, a timelapse marked for the
+ * edit), then the picture opened and the clip played in its viewer, large (the owner, 2026-12-10: not
+ * the four kinds clicked through, nor the three models; and played big, not on the small picture).
+ * Large is set through the API for the take and put back after; the clone is kept (its id logged).
  */
-function clipFeature(make: boolean): Feature {
+function clipFeature(): Feature {
   const kind = process.env.CLIP_KIND ?? 'play-out'
   let sizesBefore: Record<string, string> | undefined
   return {
-    name: make ? 'feature-clip-make' : 'feature-clip-menu',
+    name: 'feature-clip-make',
     path: '/roleplay/:id',
     clone: CLIPS_TAVERN,
     leftOut: { clips: { [CLIP_MODEL]: ['lead-in', 'idle-loop', 'play-out', 'into-next'] } },
-    keepClone: make,
+    keepClone: true,
     clutter: [...PICTURE, `${CLIP_PANEL} [data-clip-by] > span`],
     // Each kind's how-to and Into Next's warning; the prompt's Change box, a clip's Change it and
     // Compare, as they only fix one.
@@ -330,15 +330,17 @@ function clipFeature(make: boolean): Feature {
       `${CLIP_PANEL} [data-frame-clips] > p.text-xs.text-muted`, `${CLIP_PANEL} [data-into-next-warning]`,
       `${CLIP_PANEL} [data-clip-change]`, `${CLIP_PANEL} [data-clip-wrong]`, `${CLIP_PANEL} [data-compare-clips]`,
     ],
-    // The empty prompt's how-to.
-    css: `${CLIP_PANEL} [data-clip-prompt]::placeholder { color: transparent; }`,
+    // The opened picture's own words (its label, Open full size and Close, Edit), faded as the Upscale
+    // take fades them; its Play out stays, as it's clicked.
+    fade: ['[data-viewer-caption]', '[data-viewer-label]', '[data-viewer-controls]', '[data-image-side] [data-edit]'],
+    // The empty prompt's how-to; and the clip's own "Play out · 5 s" over it as it plays.
+    css: `${CLIP_PANEL} [data-clip-prompt]::placeholder { color: transparent; } [data-clip-overlay] > span { visibility: hidden; }`,
     // The models by their names alone, as the plan has them, without "(turbo)" or the size.
     rename: [
       { from: 'MiniMax H3 (turbo)', to: 'MiniMax H3' }, { from: 'Wan 2.2 14B', to: 'Wan 2.2' },
       { from: ' · Large', to: '' }, { from: ' · Small', to: '' },
     ],
     setUp: async (page) => {
-      if (!make) return
       const settings = await (await page.request.get('/api/settings')).json()
       sizesBefore = settings.videoSizes
       const put = await page.request.put('/api/settings', {
@@ -360,31 +362,18 @@ function clipFeature(make: boolean): Feature {
       await page.locator(`${CLIP_PANEL} [data-make-clip]`).waitFor()
       await clear(page)
       await pause(page, 1500)
-      for (const k of ['lead-in', 'idle-loop', 'play-out', 'into-next']) {
-        await clickAndMark(page, `${CLIP_PANEL} [data-clip-kind="${k}"]`, k)
-        await pause(page, 1300)
-      }
-      // The video model through its three, each from the select's menu, drawn; MiniMax H3 last.
+      await clickAndMark(page, `${CLIP_PANEL} [data-clip-kind="${kind}"]`, kind)
+      await pause(page, 1300)
+      // The video model's menu, once: its list seen, MiniMax H3 picked.
       const select = `${CLIP_PANEL} [data-clip-model]`
-      const options = await page.locator(`${select} option`).evaluateAll((os) =>
-        os.map((o) => ({ value: (o as HTMLOptionElement).value, label: (o as HTMLOptionElement).label }))
-      )
-      for (const o of [...options.filter((o) => o.value !== CLIP_MODEL), ...options.filter((o) => o.value === CLIP_MODEL)]) {
-        await pickFromMenu(page, select, o.label)
-        await pause(page, 1300)
-      }
-      // 5 s, if switching models stepped it down.
+      const h3 = await page.locator(`${select} option[value="${CLIP_MODEL}"]`).evaluate((o) => (o as HTMLOptionElement).label)
+      await pickFromMenu(page, select, h3)
+      await pause(page, 1300)
+      // 5 s, if the model's length stepped it down.
       if (await page.locator(`${CLIP_PANEL} [data-clip-seconds]`).inputValue() !== '5') {
         await pickFromMenu(page, `${CLIP_PANEL} [data-clip-seconds]`, '5 s')
         await pause(page, 1000)
       }
-      if (!make) {
-        await clickAndMark(page, `${CLIP_PANEL} [data-clip-kind="${kind}"]`, kind)
-        await pause(page, 2000)
-        return
-      }
-      await clickAndMark(page, `${CLIP_PANEL} [data-clip-kind="${kind}"]`, kind)
-      await pause(page, 1300)
       await clickAndMark(page, `${CLIP_PANEL} [data-write-clip-prompt]`, 'Write prompt')
       mark('moment', 'writing')
       await page.waitForFunction((panel) => {
@@ -405,12 +394,17 @@ function clipFeature(make: boolean): Feature {
       pace(0)
       mark('moment', 'made')
       await pause(page, 1500)
-      await clickAndMark(page, `${CLIP_PANEL} [data-clip="${kind}"] [data-play-clip]`, 'Play')
+      // The picture opened, and the clip played in its viewer, large.
+      await clickAndMark(page, '[data-picture-image]', 'the picture')
+      const viewer = '[data-image-viewer][open]'
+      await page.locator(`${viewer} [data-play-clip="${kind}"] >> visible=true`).waitFor()
+      await clear(page)
+      await pause(page, 1500)
+      await clickAndMark(page, `${viewer} [data-play-clip="${kind}"] >> visible=true`, 'Play')
       await clear(page)
       await pause(page, 5000 + 2000)
     },
     tearDown: async (page) => {
-      if (!make) return
       const now = await (await page.request.get('/api/settings')).json()
       const sizes = { ...now.videoSizes }
       if (sizesBefore?.[CLIP_MODEL]) sizes[CLIP_MODEL] = sizesBefore[CLIP_MODEL]
@@ -840,8 +834,7 @@ const FEATURES: Feature[] = [
       await pause(page, 800)
     },
   },
-  clipFeature(false),
-  clipFeature(true),
+  clipFeature(),
   playAs('red', RED, 4),
   playAs('fenris', '20261201-091630-7983', 5),
   playAs('guest', '20261205-011236-be47', 5),

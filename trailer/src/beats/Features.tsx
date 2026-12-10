@@ -5,7 +5,7 @@
  * light and dark, play anyone, the music. Each plays its take at its pace, but for waits and slow
  * scrolls, sped up: act 3 is trimmed later by speeding more of a beat up (its pieces).
  */
-import { clipMake, clipsGrid } from './Clips.tsx'
+import { clipMake, clipsGridNamed } from './Clips.tsx'
 import { featureBeat } from './Feature.tsx'
 
 /** A take played whole: its length (its `.json`), less a moment at its end. */
@@ -156,12 +156,21 @@ export const sharpTunnel = featureBeat({
     { from: 45.4, to: 47.4 },
   ],
 }, 0)
-/** The Music on, its Cues pressed, each heard as the app plays it, crossfaded. */
-export const music = featureBeat({ id: 'Act3-Music', take: 'feature-music', music: true }, 26.95 - 0.2)
+/**
+ * The Music on, its Cues pressed, each heard as the app plays it, crossfaded. The Cues of Frames 4, 5
+ * and 9 (the 2nd to 4th) at 2× (the owner, 2026-12-10: skip through them; faster, their 3 s
+ * crossfades blur together); Frame 13's, the mellow end, at its own pace to the Score.
+ */
+export const music = featureBeat({
+  id: 'Act3-Music',
+  take: 'feature-music',
+  music: true,
+  pieces: [{ from: 0, to: 8.6 }, { from: 8.6, to: 19.4, rate: 2 }, { from: 19.4, to: 26.75 }],
+}, 0)
 
 export const FEATURES = [
   chain, camera, models, sessions, settings,
   theme, themeChain, themeRoleplay, themeStoryboard, themeSettings, themeSessions,
   playRed, playFenris, playGuest, playDuchess, storyboard, sheets, modern, modernCompare, upscale,
-  sharpCave, sharpTunnel, clipMake, clipsGrid, music,
+  sharpCave, sharpTunnel, clipMake, clipsGridNamed, music,
 ]

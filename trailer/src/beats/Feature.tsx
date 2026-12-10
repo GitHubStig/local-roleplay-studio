@@ -90,15 +90,18 @@ function PlayedMusic({ marks, pieces, seconds }: { marks: Marks | undefined; pie
         if (i > 0 && plays[i - 1].file === p.file) return null
         const same = plays.slice(i + 1).findIndex((q) => q.file !== p.file)
         const until = same < 0 ? seconds : plays[i + 1 + same].t + FADES[plays[i + 1 + same].entry]
-        const fadeIn = i === 0 ? TURN_ON_FADE : FADES[p.entry]
-        const fadeOut = same < 0 ? 1 : FADES[plays[i + 1 + same].entry]
         const length = until - p.t
+        // A Cue played for less than its fades (the next pressed sooner, a piece sped up) fades in
+        // and out at once: both shortened in proportion, to meet in its middle.
+        const [fullIn, fullOut] = [i === 0 ? TURN_ON_FADE : FADES[p.entry], same < 0 ? 1 : FADES[plays[i + 1 + same].entry]]
+        const fit = Math.min(1, (length * 0.999) / (fullIn + fullOut))
+        const [fadeIn, fadeOut] = [fullIn * fit, fullOut * fit]
         return (
           <Sequence key={i} from={Math.round(p.t * fps)} durationInFrames={Math.round(length * fps)} layout='none'>
             <Audio
               src={staticFile(`music/${p.file}`)}
               volume={(f) =>
-                interpolate(f / fps, [0, fadeIn, Math.max(fadeIn, length - fadeOut), length], [0, LEVEL, LEVEL, 0], {
+                interpolate(f / fps, [0, fadeIn, length - fadeOut, length], [0, LEVEL, LEVEL, 0], {
                   extrapolateLeft: 'clamp',
                   extrapolateRight: 'clamp',
                 })}
