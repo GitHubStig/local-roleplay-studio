@@ -45,8 +45,10 @@ export const models = featureBeat({
     { from: 96.4, to: 97.5 },
   ],
 }, 0)
-/** The Session manager, the tavern with its clips, What to keep's parts opened, Export ticked. */
+/** The Session manager, the tavern with its clips, What to keep's parts opened, Export ticked. Out of act 3
+ * (the owner, 2026-12-10: a still for the README instead), kept for that. */
 export const sessions = whole('Act3-Sessions', 'feature-sessions', 18.535)
+/** Settings, out of act 3 (the owner, 2026-12-10: to trim it; a still for the README instead), kept for that. */
 export const settings = whole('Act3-Settings', 'feature-settings', 14.809)
 /** Light and dark on each kind of screen (the owner, 2026-12-09), for some to be cut in the edit. */
 export const theme = whole('Act3-Theme', 'feature-theme', 5.508)
@@ -169,7 +171,7 @@ export const music = featureBeat({
 }, 0)
 
 export const FEATURES = [
-  chain, camera, models, sessions, settings,
+  chain, camera, models,
   theme, themeChain, themeRoleplay, themeStoryboard, themeSettings, themeSessions,
   playRed, playFenris, playGuest, playDuchess, storyboard, sheets, modern, modernCompare, upscale,
   sharpCave, sharpTunnel, clipMake, clipsGridNamed, music,
