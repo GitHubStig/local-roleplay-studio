@@ -52,6 +52,29 @@ Deno.test('dirSessionStore saves the latest version, first, and loads without it
     assertEquals(await store.load('s1'), chain)
   }))
 
+Deno.test('dirSessionStore loads a Session being saved once its save is done', () =>
+  withTempDir(async (root) => {
+    const store = dirSessionStore(root)
+    const saving = store.save(chain)
+    assertEquals(await store.load('s1'), chain)
+    await saving
+  }))
+
+Deno.test('dirSessionStore loads a Session whose file is missing for a moment beside its .tmp', () =>
+  withTempDir(async (root) => {
+    const store = dirSessionStore(root)
+    await store.save(chain)
+    const path = join(root, 's1', 'session.json')
+    await Deno.rename(path, `${path}.tmp`)
+    const loading = store.load('s1')
+    await new Promise((r) => setTimeout(r, 30))
+    await Deno.rename(`${path}.tmp`, path)
+    assertEquals(await loading, chain)
+    // A .tmp left on its own (a save cut off) is no Session.
+    await Deno.rename(path, `${path}.tmp`)
+    assertEquals(await store.load('s1'), undefined)
+  }))
+
 Deno.test('dirSessionStore migrates a file from before versions without rewriting it', () =>
   withTempDir(async (root) => {
     const path = join(root, 's1', 'session.json')

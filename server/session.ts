@@ -37,19 +37,29 @@ export function dirSessionStore(root: string | URL): DirSessionStore {
     if (!SESSION_ID.test(id)) throw new Error(`Invalid Session id: ${id}`)
     return join(base, id)
   }
+  /** Each Session's save in progress, which a load waits for rather than read the file mid-save. */
+  const saving = new Map<string, Promise<void>>()
+  const exists = (path: string) => Deno.stat(path).then(() => true, () => false)
   return {
     root: () => base,
     moveTo: (root) => void (base = root),
     dir,
     async load(id) {
       if (!SESSION_ID.test(id)) return undefined
+      await saving.get(id)
       const path = join(dir(id), 'session.json')
-      try {
-        // Migrated in memory; the file is written at the latest version when next saved.
-        return sessionFile.migrate(JSON.parse(await Deno.readTextFile(path)), path)
-      } catch (err) {
-        if (err instanceof Deno.errors.NotFound) return undefined
-        throw err
+      for (let attempt = 1;; attempt++) {
+        try {
+          // Migrated in memory; the file is written at the latest version when next saved.
+          return sessionFile.migrate(JSON.parse(await Deno.readTextFile(path)), path)
+        } catch (err) {
+          if (!(err instanceof Deno.errors.NotFound)) throw err
+          // On Windows, a save renaming its .tmp over the file can leave it missing for a moment
+          // (or the rename ends just after the read): it's gone only when neither is there.
+          const either = await exists(`${path}.tmp`) || await exists(path)
+          if (attempt === 5 || !either) return undefined
+          await new Promise((r) => setTimeout(r, 20))
+        }
       }
     },
     async list() {
@@ -74,13 +84,23 @@ export function dirSessionStore(root: string | URL): DirSessionStore {
     },
     async save(session) {
       const d = dir(session.id)
-      await Deno.mkdir(d, { recursive: true })
       const path = join(d, 'session.json')
-      await Deno.writeTextFile(
-        `${path}.tmp`,
-        JSON.stringify(sessionFile.stamp(session), null, 2) + '\n',
-      )
-      await Deno.rename(`${path}.tmp`, path)
+      const write = async () => {
+        await Deno.mkdir(d, { recursive: true })
+        await Deno.writeTextFile(
+          `${path}.tmp`,
+          JSON.stringify(sessionFile.stamp(session), null, 2) + '\n',
+        )
+        await Deno.rename(`${path}.tmp`, path)
+      }
+      const saved = write()
+      const done = saved.catch(() => {})
+      saving.set(session.id, done)
+      try {
+        await saved
+      } finally {
+        if (saving.get(session.id) === done) saving.delete(session.id)
+      }
     },
     async remove(id) {
       await Deno.remove(dir(id), { recursive: true }).catch((err) => {
