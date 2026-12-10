@@ -23,12 +23,13 @@ const MAC_FILES: Record<string, string[]> = {
 
 /**
  * The Windows PC's other installed models: Qwen-Image 2.1 and its Turbo, FLUX.2 Klein 4B,
- * FLUX.3 Klein, Ming-Image, MOSS-Image, Z-Image Turbo, and Krea 2 with its LoRA.
+ * FLUX.3 Klein, Ming-Image, MOSS-Image, Z-Image Turbo, Krea 2 with its LoRA, and Ideogram 4.6.
  */
 const PC_FILES: Record<string, string[]> = {
   diffusion_models: [
     'flux-2-klein-4b.safetensors',
     'flux3_image_klein_sd_int8_convrot.safetensors',
+    'ideogram_4.6_int8_convrot.safetensors',
     'krea2_turbo_int8_convrot.safetensors',
     'ming_image_0.1_design_int8_convrot.safetensors',
     'ming_image_0.2_design_int8_convrot.safetensors',

@@ -1,0 +1,56 @@
+{
+  "_note": "Ideogram 4.6, from ComfyUI's template image_ideogram_4_6_text_to_image (12 steps, Ideogram4Scheduler with 4.6's profile at the picture's size, no CFG (BasicGuider), euler), in API format, without its magic prompt (Ideogram46MagicPrompt with its LoRA on the text encoder), which rewrites the prompt into a caption: from the app's prose it added people, signs and colours the prompt didn't have, while the prose as written renders right, its lettering too (docs/research/image-models.md). Attention is Comfy Kitchen's int8 (ModelAttentionBackend), as the other Image Models: PyTorch's where it can't run, as on a Mac. $names are filled in by server/images/comfyui/workflow.ts.",
+  "unet": {
+    "class_type": "UNETLoader",
+    "inputs": { "unet_name": "$unet", "weight_dtype": "default" }
+  },
+  "attention": {
+    "class_type": "ModelAttentionBackend",
+    "inputs": { "model": ["unet", 0], "attention": "comfy kitchen attention" }
+  },
+  "clip": {
+    "class_type": "CLIPLoader",
+    "inputs": { "clip_name": "$clip", "type": "ideogram4", "device": "default" }
+  },
+  "vae": { "class_type": "VAELoader", "inputs": { "vae_name": "$vae" } },
+  "text": {
+    "class_type": "CLIPTextEncode",
+    "inputs": { "clip": ["clip", 0], "text": "$prompt" }
+  },
+  "guider": {
+    "class_type": "BasicGuider",
+    "inputs": { "model": ["attention", 0], "conditioning": ["text", 0] }
+  },
+  "sampler": { "class_type": "KSamplerSelect", "inputs": { "sampler_name": "euler" } },
+  "sigmas": {
+    "class_type": "Ideogram4Scheduler",
+    "inputs": {
+      "steps": "$steps",
+      "width": "$width",
+      "height": "$height",
+      "mu": 1.25,
+      "std": 2.25,
+      "alpha": 0.25
+    }
+  },
+  "noise": { "class_type": "RandomNoise", "inputs": { "noise_seed": "$seed" } },
+  "latent": {
+    "class_type": "EmptyFlux2LatentImage",
+    "inputs": { "width": "$width", "height": "$height", "batch_size": 1 }
+  },
+  "sample": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": ["noise", 0],
+      "guider": ["guider", 0],
+      "sampler": ["sampler", 0],
+      "sigmas": ["sigmas", 0],
+      "latent_image": ["latent", 0]
+    }
+  },
+  "decode": {
+    "class_type": "VAEDecode",
+    "inputs": { "samples": ["sample", 0], "vae": ["vae", 0] }
+  },
+  "save": { "class_type": "SaveImageWebsocket", "inputs": { "images": ["decode", 0] } }
+}

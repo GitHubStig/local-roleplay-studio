@@ -286,6 +286,28 @@ export const COMFYUI_MODELS: readonly ComfyModel[] = [
       lora: { folder: 'loras', patterns: [/^Krea2_TextFusion_Refusal_Reduction\.safetensors$/] },
     },
   },
+  {
+    id: 'ideogram-4.6',
+    label: 'Ideogram 4.6',
+    // 4.6's profile in ComfyUI's template (Ideogram4Scheduler: mu 1.25, std 2.25, alpha 0.25).
+    defaultSteps: 12,
+    files: {
+      // Ideogram's own repack (gated, non-commercial licence): int8 on an NVIDIA card, else bf16.
+      unet: {
+        folder: 'diffusion_models',
+        patterns: [
+          /^ideogram_4\.6_int8_convrot\.safetensors$/,
+          /^ideogram_4\.6_bf16\.safetensors$/,
+        ],
+      },
+      // The same Qwen3-VL-8B as Qwen-Image 2.1, read through ComfyUI's `ideogram4` type. Its magic
+      // prompt LoRA, which rewrites a prompt into a caption, is left out: it added people, signs and
+      // colours the prompt didn't have (docs/research/image-models.md).
+      clip: QWEN_IMAGE_2_1_CLIP,
+      // The FLUX.2 VAE itself, not FIBO's or the small one beside it.
+      vae: { folder: 'vae', patterns: [/^flux2-vae\.safetensors$/] },
+    },
+  },
 ]
 
 export function findComfyModel(id: string): ComfyModel | undefined {

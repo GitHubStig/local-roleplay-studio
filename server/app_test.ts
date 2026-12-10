@@ -199,6 +199,7 @@ Deno.test('GET /api/settings/options lists Text and Image Models', async () => {
     'anima-aesthetic',
     'krea-2',
     'krea-2-lora',
+    'ideogram-4.6',
   ])
 })
 
