@@ -7,7 +7,7 @@ import { Act, ACT_1, ACT_2, ACT_2_SPOKEN, ACT_2_SUGGEST_TWICE, ACT_3, actSeconds
 import { voiceSpoken } from './beats/Voice.tsx'
 import { suggestTwice } from './beats/Message.tsx'
 import { clipsGrid } from './beats/Clips.tsx'
-import { orbitFlick, orbitFlickLoose } from './beats/OrbitFlick.tsx'
+import { orbitFlick } from './beats/OrbitFlick.tsx'
 import { FPS, frames, HEIGHT, WIDTH } from './video.ts'
 
 const size = { fps: FPS, width: WIDTH, height: HEIGHT }
@@ -65,7 +65,7 @@ export function Root() {
         ))}
       </Folder>
       <Folder name='Montage'>
-        {[orbitFlick, orbitFlickLoose].map((b) => (
+        {[orbitFlick].map((b) => (
           <Composition
             key={b.id}
             id={b.id}

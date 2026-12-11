@@ -219,17 +219,12 @@ function Flick({ match, zoom }: { match: number; zoom: number[] }) {
   )
 }
 
-const ZOOM = zoomCurve(1)
-/** Her size matched across the cuts: zoom 1.14–1.46×, typically 1.26×. */
+/** Her size matched three-quarters of the way (±8 % between cuts), for less zoom: 1.14–1.36×. The
+ * owner's pick over matching it fully (1.14–1.46×), 2026-12-11. */
+const MATCH = 0.75
+const ZOOM = zoomCurve(MATCH)
 export const orbitFlick: Beat = {
   id: 'Montage-orbit-flick',
   seconds: WHOLE + IDLE,
-  Component: () => <Flick match={1} zoom={ZOOM} />,
-}
-const LOOSE_ZOOM = zoomCurve(0.75)
-/** Her size matched three-quarters of the way (±8 % between cuts), for less zoom: 1.14–1.36×. */
-export const orbitFlickLoose: Beat = {
-  id: 'Montage-orbit-flick-loose',
-  seconds: WHOLE + IDLE,
-  Component: () => <Flick match={0.75} zoom={LOOSE_ZOOM} />,
+  Component: () => <Flick match={MATCH} zoom={ZOOM} />,
 }
