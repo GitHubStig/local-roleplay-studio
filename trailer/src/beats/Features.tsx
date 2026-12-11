@@ -5,13 +5,13 @@
  * light and dark, play anyone, the music. Each plays its take at its pace, but for waits and slow
  * scrolls, sped up: act 3 is trimmed later by speeding more of a beat up (its pieces).
  */
-import { clipMake, clipsGridNamed } from './Clips.tsx'
+import { clipMake, clipsGrid } from './Clips.tsx'
 import { featureBeat } from './Feature.tsx'
 
 /** A take played whole: its length (its `.json`), less a moment at its end. */
 const whole = (id: string, take: string, seconds: number) => featureBeat({ id, take }, seconds - 0.2)
 
-export const chain = whole('Act3-Chain', 'feature-chain', 31.537)
+export const chain = whole('Act3-Chain', 'feature-chain-dark', 31.525)
 /**
  * The Camera menu, From behind, Send, and the edit made (FLUX.3 Klein Edit, ~95 s on the Mac, at
  * 40×: played from a file of its own, made by `capture/speedup.ts`), then Compare edits, zoomed in on
@@ -20,29 +20,32 @@ export const chain = whole('Act3-Chain', 'feature-chain', 31.537)
  */
 export const camera = featureBeat({
   id: 'Act3-Camera',
-  take: 'feature-camera',
+  // In dark and clean (2026-12-11): the edit 8.8–107.3 s, at 43× to stay 2.3 s on screen; the zoom
+  // 111.8–123.8 s.
+  take: 'feature-camera-dark',
   pieces: [
     { from: 0, to: 8.8 },
-    { from: 8.8, to: 101.2, rate: 40 },
-    { from: 101.2, to: 105.8 },
-    { from: 105.8, to: 117.7, rate: 6 },
-    { from: 117.7, to: 120.5 },
+    { from: 8.8, to: 107.3, rate: 43 },
+    { from: 107.3, to: 111.8 },
+    { from: 111.8, to: 123.8, rate: 6 },
+    { from: 123.8, to: 126.6 },
   ],
 }, 0)
 /**
  * Compare's eleven models panned across and the scores scrolled: taken slowly, a few pixels a
  * screenshot, and sped up here, as a quick scroll at ~10 screenshots a second jumped (the owner,
- * 2026-12-09: janky). The pan (4.8–68.2 s) at 12.7×, the scroll (72.3–96.4 s) at 7×.
+ * 2026-12-09: janky). In dark (2026-12-11): the pan (4.9–70.6 s) at 13.2×, the scroll (74.8–98.5 s)
+ * at 7×, each as long on screen as in the light take.
  */
 export const models = featureBeat({
   id: 'Act3-Models',
-  take: 'feature-compare',
+  take: 'feature-compare-dark',
   pieces: [
-    { from: 0, to: 4.8 },
-    { from: 4.8, to: 68.2, rate: 12.7 },
-    { from: 68.2, to: 72.3 },
-    { from: 72.3, to: 96.4, rate: 7 },
-    { from: 96.4, to: 97.5 },
+    { from: 0, to: 4.9 },
+    { from: 4.9, to: 70.6, rate: 13.2 },
+    { from: 70.6, to: 74.8 },
+    { from: 74.8, to: 98.5, rate: 7 },
+    { from: 98.5, to: 99.6 },
   ],
 }, 0)
 /** The Session manager, the tavern with its clips, What to keep's parts opened, Export ticked. Out of act 3
@@ -50,17 +53,10 @@ export const models = featureBeat({
 export const sessions = whole('Act3-Sessions', 'feature-sessions', 18.535)
 /** Settings, out of act 3 (the owner, 2026-12-10: to trim it; a still for the README instead), kept for that. */
 export const settings = whole('Act3-Settings', 'feature-settings', 14.809)
-/** Light and dark on each kind of screen (the owner, 2026-12-09), for some to be cut in the edit. */
-export const theme = whole('Act3-Theme', 'feature-theme', 5.508)
-export const themeChain = whole('Act3-ThemeChain', 'feature-theme-chain', 5.508)
-export const themeRoleplay = whole('Act3-ThemeRoleplay', 'feature-theme-roleplay', 5.52)
-export const themeStoryboard = whole('Act3-ThemeStoryboard', 'feature-theme-storyboard', 5.462)
-export const themeSettings = whole('Act3-ThemeSettings', 'feature-theme-settings', 5.48)
-export const themeSessions = whole('Act3-ThemeSessions', 'feature-theme-sessions', 5.469)
-export const playRed = whole('Act3-PlayRed', 'feature-play-red', 7.77)
-export const playFenris = whole('Act3-PlayFenris', 'feature-play-fenris', 7.994)
-export const playGuest = whole('Act3-PlayGuest', 'feature-play-guest', 7.84)
-export const playDuchess = whole('Act3-PlayDuchess', 'feature-play-duchess', 8.097)
+export const playRed = whole('Act3-PlayRed', 'feature-play-red-dark', 8.003)
+export const playFenris = whole('Act3-PlayFenris', 'feature-play-fenris-dark', 8.011)
+export const playGuest = whole('Act3-PlayGuest', 'feature-play-guest-dark', 7.911)
+export const playDuchess = whole('Act3-PlayDuchess', 'feature-play-duchess-dark', 8.142)
 /**
  * A Storyboard's grid filling in: from Home into the Kestrel, Render all, All Frames, its eight
  * renders (Krea 2 on the PC, ~143 s) at 30×, from a file of its own.
@@ -132,30 +128,27 @@ export const upscale = featureBeat({
   ],
 }, 0)
 /**
- * SHARP (`capture/beats/sharp.ts`, the Mac): a Frame picked, Make a scene from the picture's 3D menu
- * (~14 s) at 8×, the scene opened and turned by hand, ±25° and back (~21 s, taken slowly) at 4×. The
- * sea cave (Frame 9) and the tunnel (Frame 8), for the cut to choose.
+ * SHARP (`capture/beats/sharp.ts`, the Mac, dark, 2026-12-11): the scene, TripoSplat's figure and LiTo
+ * made off camera beforehand (the owner: shorter), so a Frame picked, the 3D menu opened with its
+ * three View rows, View SHARP pressed, and the scene turned by hand, ±25° and back (~21 s, taken
+ * slowly) at 4×. The sea cave (Frame 9) and the tunnel (Frame 8), for the cut to choose.
  */
 export const sharpCave = featureBeat({
   id: 'Act3-SharpCave',
-  take: 'sharp-cave',
+  take: 'sharp-cave-dark',
   pieces: [
-    { from: 0, to: 5.4 },
-    { from: 5.4, to: 17.5, rate: 8 },
-    { from: 17.5, to: 23.1 },
-    { from: 23.1, to: 44.6, rate: 4 },
-    { from: 44.6, to: 46.5 },
+    { from: 0.6, to: 8.1 },
+    { from: 8.1, to: 29.7, rate: 4 },
+    { from: 29.7, to: 31.3 },
   ],
 }, 0)
 export const sharpTunnel = featureBeat({
   id: 'Act3-SharpTunnel',
-  take: 'sharp-tunnel',
+  take: 'sharp-tunnel-dark',
   pieces: [
-    { from: 0, to: 5.4 },
-    { from: 5.4, to: 18.5, rate: 8 },
-    { from: 18.5, to: 24 },
-    { from: 24, to: 45.4, rate: 4 },
-    { from: 45.4, to: 47.4 },
+    { from: 0.6, to: 8.1 },
+    { from: 8.1, to: 29.4, rate: 4 },
+    { from: 29.4, to: 31.0 },
   ],
 }, 0)
 /**
@@ -171,8 +164,10 @@ export const music = featureBeat({
 }, 0)
 
 export const FEATURES = [
-  chain, camera, models,
-  theme, themeChain, themeRoleplay, themeStoryboard, themeSettings, themeSessions,
+  camera,
   playRed, playFenris, playGuest, playDuchess, storyboard, sheets, modern, modernCompare, upscale,
-  sharpCave, sharpTunnel, clipMake, clipsGridNamed, music,
+  sharpCave, sharpTunnel, clipMake, clipsGrid,
 ]
+
+/** Put aside for the second, extended trailer (the owner, 2026-12-11), not in act 3. */
+export const EXTENDED = [chain, models, music]

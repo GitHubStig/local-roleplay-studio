@@ -512,6 +512,14 @@ const FEATURES: Feature[] = [
     path: '/storyboards/:id',
     clone: PAIR,
     clutter: [
+      // Clean, not literal (the owner, 2026-12-11): the Storyboard page it starts from without its
+      // Beat, Shows and sentences, or the picture's labels; in the viewer, the versions and the edit's
+      // own rows (Cancel, Redo, Delete, Same edit with…), Compare edits alone left to press, and the
+      // caption under the picture ("Editing · step 9 of 16" and the instruction): the sweep round the
+      // picture says it's being edited.
+      ...PICTURE, '[data-storyboard-side]', '[data-frame-editor]',
+      '[data-versions] [role="group"]', '[data-cancel-edit]', '[data-redo-edit]', '[data-delete-edit]',
+      '[data-same-edit]', '[data-viewer-caption]',
       '[data-viewer-label]', '[data-edit-source]', 'label:has([data-edit-model])',
       '[data-paint-tools] [role="group"]', 'label:has([data-brush-size])', 'label:has([data-brush-size]) ~ button',
       // In Compare edits: the header's painted-areas switch and its how-to, and a picture's size,

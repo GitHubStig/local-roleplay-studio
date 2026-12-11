@@ -7,15 +7,23 @@
  *
  * On a clone of 0b66, deleted after (SHARP is quick to make again). `--clean` fades the scene
  * viewer's header and its how-to.
+ *
+ * Made beforehand (the owner, 2026-12-11: shorter): the Frame's SHARP scene, TripoSplat figure and
+ * LiTo are made off camera, all on the Mac, so the take is only the Frame picked, the 3D menu opened
+ * with its three View rows read, View SHARP pressed and the scene turned. The takes of 2026-12-09
+ * made the scene on camera, a timelapse.
  */
 import type { Page } from 'playwright-core'
 import { idle, mainStory } from '../mainStory.ts'
-import { clear, clickAndMark, declutter, frameScale, mark, openApp, pace, pause, record } from '../record.ts'
+import { clear, clickAndMark, declutter, frameScale, mark, openApp, pause, record } from '../record.ts'
 
 const SCENES = [
   { name: 'sharp-cave', frame: 8 },
   { name: 'sharp-tunnel', frame: 7 },
 ]
+
+/** What's made of each Frame off camera, all on the Mac: the menu then reads a View row for each. */
+const MADE: ('scene' | 'figure' | 'lito')[] = ['scene', 'figure', 'lito']
 
 const KEEP_ALL = {
   imageModels: [], upscales: false, edits: false, beforeFaces: false, chosenOnly: false,
@@ -23,12 +31,12 @@ const KEEP_ALL = {
 }
 
 /** Opens the picture's 3D menu and presses `what` in it. */
-async function threeD(page: Page, what: string, label: string): Promise<void> {
+async function threeD(page: Page, what: string, label: string, read = 1100): Promise<void> {
   await page.locator('[data-picture-image]').first().hover()
   await pause(page, 300)
   await clickAndMark(page, '[data-3d-menu-button]', '3D')
   // The menu read before it's picked from: open 0.2 s, it blinked (2026-12-09).
-  await pause(page, 1100)
+  await pause(page, read)
   await clickAndMark(page, what, label)
 }
 
@@ -83,6 +91,12 @@ export default async function sharp(opts: { dark?: boolean; clean?: boolean }) {
       ])
     }
     await page.goto(`/roleplay/${clone}`)
+    // Off camera: each Frame's three made, one job after another, to their end.
+    for (const { frame } of SCENES) {
+      for (const kind of MADE) await page.request.post(`/api/sessions/${clone}/jobs`, { data: { kind, frameIndex: frame } })
+    }
+    await pause(page, 1000)
+    await idle(page, clone)
     const made = []
     for (const { name, frame } of SCENES) {
       // From the latest Frame, the Frame picked on camera.
@@ -97,18 +111,8 @@ export default async function sharp(opts: { dark?: boolean; clean?: boolean }) {
           await page.locator(`[data-exchange="${frame}"][aria-current="true"]`).waitFor()
           await clear(page)
           await pause(page, 1500)
-          await threeD(page, '[data-scene-button]', 'Make a scene')
-          await clear(page)
-          // SHARP as a timelapse, four frames a second, to the scene: marked for the edit.
-          await pause(page, 500)
-          mark('moment', 'making')
-          pace(250)
-          await pause(page, 1000)
-          await idle(page, clone)
-          pace(0)
-          mark('moment', 'made')
-          await pause(page, 1000)
-          await threeD(page, '[data-view-scene]', 'Scene')
+          // The menu held a little longer, for its three View rows to be read.
+          await threeD(page, '[data-view-scene]', 'View SHARP', 1800)
           await page.locator('[data-scene-viewer][open]').waitFor()
           await clear(page)
           await pause(page, 2500)

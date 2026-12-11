@@ -3,10 +3,10 @@
  * judge and scrub one at a time.
  */
 import { AbsoluteFill, Audio, Composition, Folder, staticFile } from 'remotion'
+import { EXTENDED } from './beats/Features.tsx'
 import { Act, ACT_1, ACT_2, ACT_2_SPOKEN, ACT_2_SUGGEST_TWICE, ACT_3, actSeconds } from './Trailer.tsx'
 import { voiceSpoken } from './beats/Voice.tsx'
 import { suggestTwice } from './beats/Message.tsx'
-import { clipsGrid } from './beats/Clips.tsx'
 import { orbitFlick } from './beats/OrbitFlick.tsx'
 import { endIcon } from './beats/EndIcon.tsx'
 import { FONTS, HorizonLine } from './beats/HorizonLine.tsx'
@@ -59,7 +59,19 @@ export function Root() {
       </Folder>
       <Composition id='Act3' component={() => <Act beats={ACT_3} room cue />} durationInFrames={actSeconds(ACT_3)} {...size} />
       <Folder name='Act3-beats'>
-        {[...ACT_3, clipsGrid].map((b) => (
+        {ACT_3.map((b) => (
+          <Composition
+            key={b.id}
+            id={b.id}
+            component={() => <Act beats={[b]} />}
+            durationInFrames={frames(b.seconds)}
+            {...size}
+          />
+        ))}
+      </Folder>
+      {/* Put aside for the second, extended trailer (the owner, 2026-12-11). */}
+      <Folder name='Extended-beats'>
+        {EXTENDED.map((b) => (
           <Composition
             key={b.id}
             id={b.id}

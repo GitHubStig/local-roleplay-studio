@@ -10,6 +10,7 @@ import { message, suggest, suggestTwice } from './beats/Message.tsx'
 import { music } from './beats/Music.tsx'
 import { compare, CueOn, renderAll } from './beats/RenderAll.tsx'
 import { FEATURES } from './beats/Features.tsx'
+import { themeSwitch } from './beats/Theme.tsx'
 import { scroll } from './beats/Scroll.tsx'
 import { begins } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
@@ -41,8 +42,11 @@ export const ACT_2_SPOKEN: Beat[] = [message, suggest, scroll, voiceSpoken, musi
  */
 export const ACT_2_SUGGEST_TWICE: Beat[] = [message, suggestTwice, scroll, voiceSpoken, music]
 
-/** Act 3, the tools, faster and faster: Render all across two machines, then Compare. Begun 2026-12-09. */
-export const ACT_3: Beat[] = [renderAll, compare, ...FEATURES]
+/**
+ * Act 3, the tools, faster and faster: opening on the theme switched to dark (the owner, 2026-12-11:
+ * every take after it dark), then Render all across two machines, Compare, and a beat per feature.
+ */
+export const ACT_3: Beat[] = [themeSwitch, renderAll, compare, ...FEATURES]
 
 export const actSeconds = (beats: Beat[]) => beats.reduce((sum, b) => sum + frames(b.seconds), 0)
 

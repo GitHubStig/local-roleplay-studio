@@ -94,23 +94,27 @@ const SETTINGS_VIEW: View = { x: 5120 - 1280 / SETTINGS_ZOOM, y: 720 / SETTINGS_
 /** The same corner for the All Frames button, below the header's buttons at the strip's end. */
 const ALL_FRAMES_VIEW = SETTINGS_VIEW
 /** The window whole, rail and all. */
-const WHOLE: View = { x: 2560, y: 1440, zoom: 0.5 }
+export const WHOLE: View = { x: 2560, y: 1440, zoom: 0.5 }
 /** A little closer on the Queue and the stage while the renders run. */
 const QUEUE_ZOOM = 0.56
 const QUEUE_VIEW: View = { x: 1280 / QUEUE_ZOOM, y: 1440, zoom: QUEUE_ZOOM }
 
-/** When the rail and the Message box come in: as the camera pulls back from the settings. */
-const railIn = (t: number) =>
-  interpolate(t, [inSettings(9.0), inQueue(15.175) - 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+/**
+ * When the rail and the Message box come in: as the camera pulls back from the settings; or there
+ * from the start, after the theme's switch has brought them in (`afterTheme`).
+ */
+const railIn = (t: number, afterTheme: boolean) =>
+  afterTheme ? 1 : interpolate(t, [inSettings(9.0), inQueue(15.175) - 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
 
-function keys(clickAt: (marks: Marks | undefined, what: string) => number | undefined, s?: Marks, f?: Marks): Key[] {
+function keys(clickAt: (marks: Marks | undefined, what: string) => number | undefined, afterTheme: boolean, s?: Marks, f?: Marks): Key[] {
   const open = clickAt(s, 'This Roleplay') ?? 1
   const moss = clickAt(s, 'Render all with MOSS-Image') ?? 6
   const queue = inQueue(clickOf(f, 'Queue')?.t ?? 15.175)
   const closed = inQueue(f?.marks.filter((m) => m.what === 'Queue')[1]?.t ?? 625.05)
+  const start = afterTheme ? WHOLE : PAGE_END
   return [
-    { t: 0, ...PAGE_END },
-    { t: open + 0.05, ...PAGE_END },
+    { t: 0, ...start },
+    { t: open + 0.05, ...start },
     { t: open + 0.8, ...SETTINGS_VIEW, edges: true },
     { t: moss + 0.5, ...SETTINGS_VIEW, zoom: SETTINGS_ZOOM + 0.03, x: SETTINGS_VIEW.x - 20, ease: (u) => u },
     { t: queue - 0.3, ...WHOLE, edges: true },
@@ -177,12 +181,12 @@ function Compare() {
   )
 }
 
-function RenderAll() {
+function RenderAll({ afterTheme }: { afterTheme: boolean }) {
   const { fps } = useVideoConfig()
   const t = useCurrentFrame() / fps
   const s = useMarks(SETTINGS)
   const f = useMarks(FULL)
-  const k = railIn(t)
+  const k = railIn(t, afterTheme)
   const settingsClick = (marks: Marks | undefined, what: string) => {
     const c = clickOf(marks, what)
     return c && inSettings(c.t)
@@ -207,7 +211,7 @@ function RenderAll() {
   const [opened, closed] = clicks.slice(5).map((c) => c.clickAt)
   return (
     <AbsoluteFill>
-      <Camera keys={keys(settingsClick, s, f)} width={SIZE.width} height={SIZE.height} background={STAGE_COLOUR}>
+      <Camera keys={keys(settingsClick, afterTheme, s, f)} width={SIZE.width} height={SIZE.height} background={STAGE_COLOUR}>
         <Only area={area} fade={28 * (1 - k)} background={STAGE_COLOUR}>
           <Capture name={SETTINGS} pieces={SETTINGS_PIECES} size={SIZE} />
           <Sequence from={Math.round(SETTINGS_SECONDS * fps)} layout='none'>
@@ -250,7 +254,7 @@ function RenderAll() {
 export const renderAll: Beat = {
   id: 'Act3-RenderAll',
   seconds: SECONDS,
-  Component: RenderAll,
+  Component: () => <RenderAll afterTheme />,
 }
 
 /** Compare, a beat of its own after Render all (the owner, 2026-12-09: a beat per feature, each to adjust alone). */

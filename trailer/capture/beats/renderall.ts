@@ -38,6 +38,11 @@
  * take's Queue. Render all is pressed for real (the line under the picker goes as the jobs queue),
  * and the jobs cancelled at once: Krea 2's as soon as it's pressed, MOSS-Image's once the panel has
  * closed (cancelled while it's open, its line would come back on camera). No Compare.
+ *
+ * `RENDERALL_THEME=1` with `--clean` (2026-12-11): act 3's opening instead (`theme-switch-clean`), the
+ * trailer turning dark (the owner: one screen, the theme switched, every take after it dark): the same
+ * page as act 2 ends it, light, and the rail's theme button pressed to Dark. Nothing rendered but
+ * Frame 6 again, as for the other takes; the Text Model left loaded.
  */
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -80,12 +85,13 @@ export default async function renderAll(opts: { dark?: boolean; rehearse?: boole
   const suffix = `${opts.dark ? '-dark' : ''}${opts.clean ? '-clean' : ''}${opts.rehearse ? '-rehearsal' : ''}`
   const wideTake = opts.clean ? { width: 5120 } : {}
   const settingsOnly = opts.clean && process.env.RENDERALL_SETTINGS === '1'
+  const themeOnly = opts.clean && process.env.RENDERALL_THEME === '1'
   let clone: string | undefined
   // Render replies on, as act 2's browser had it, so the settings panel shows the same switches.
   const app = await openApp('/', {
     ...opts,
     ...(opts.clean && { scale: 4 }),
-    store: { 'roleplay-render-replies': '1' },
+    store: { 'roleplay-render-replies': '1', ...(themeOnly && { theme: 'light' }) },
     // The Queue as the clone's alone (and so is what its Dismiss can reach).
     routes: async (context) => {
       await context.route((url) => url.pathname === '/api/queue', async (route) => {
@@ -109,7 +115,7 @@ export default async function renderAll(opts: { dark?: boolean; rehearse?: boole
     // Frame 6's picture without its "Without the face pass" label, as the voice beat shows it.
     if (!opts.rehearse) await renderAgain(page, clone, LAST)
     // Room on the Mac for Krea 2: the Text Model isn't needed while it renders.
-    await coldTextModel(main.settings.textModel)
+    if (!themeOnly) await coldTextModel(main.settings.textModel)
     if (opts.clean) {
       await cleanRoleplay(page)
       await declutter(page, QUEUE, settingsOnly ? [...SETTINGS, SWITCHES] : SETTINGS)
@@ -147,6 +153,14 @@ export default async function renderAll(opts: { dark?: boolean; rehearse?: boole
       await pause(page, 1000)
     }
 
+    if (themeOnly) {
+      return [await record(page, 'theme-switch-clean', async () => {
+        await pause(page, 1500)
+        await clickAndMark(page, '[data-theme-button]', 'Dark')
+        await clear(page)
+        await pause(page, 2500)
+      }, wideTake)]
+    }
     const made = await record(page, `render-all${settingsOnly ? '-settings' : ''}${suffix}`, async () => {
       await pause(page, 1500)
       await clickAndMark(page, '[data-session-settings-button]', 'This Roleplay')

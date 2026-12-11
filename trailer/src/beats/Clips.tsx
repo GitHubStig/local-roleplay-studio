@@ -2,13 +2,13 @@
  * The four kinds of clip as a 2×2 grid (stage 7): the storm's Frame 11 of the main story, each kind
  * made by MiniMax H3 at Large on the PC (2026-12-08, `capture/beats/clips.ts`; the clips copied
  * beside the captures, 1152×768, 24 fps, 5 s, with the storm's own sound). All four play together,
- * on the app's page colour, each sound at a quarter so the four mix to about one. Named under each
- * (the kind, as the Clip panel says it) or not, for the cut to choose.
+ * on the app's page colour in dark, each sound at a quarter so the four mix to about one, each named
+ * (the kind, as the Clip panel says it).
  */
 import { AbsoluteFill, Freeze, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { type Piece, shownAt } from '../timeline.ts'
 import { featureBeat } from './Feature.tsx'
-import { HEIGHT, PAGE, WIDTH } from '../video.ts'
+import { HEIGHT, PAGE_DARK, WIDTH } from '../video.ts'
 import type { Beat } from './beat.ts'
 
 /** In reading order: before the picture, the picture alive, after it, and on into the next. */
@@ -20,56 +20,68 @@ const KINDS = [
 ]
 const SECONDS = 5
 const GAP = 40
-/** Room under each clip for its name, when named. */
-const NAME_ROOM = 64
-/** The app's text colour in light. */
-const FG = '#3a2817'
+/** The app's text colour in dark (`--fg`), as act 3 is (the owner, 2026-12-11). */
+const FG = '#e9e2d3'
 
-function grid(named: boolean) {
-  const room = named ? NAME_ROOM : 0
-  const height = (HEIGHT - GAP * 3 - room * 2) / 2
+/**
+ * The clips as large as the grid holds them, each kind named over its lower edge (the owner,
+ * 2026-12-11: named, in dark, the frames as big as the plain grid's, which named under them were
+ * smaller), on a soft shade so the name reads on a light clip.
+ */
+function grid() {
+  const height = (HEIGHT - GAP * 3) / 2
   const width = (height * 3) / 2
   const left = (WIDTH - width * 2 - GAP) / 2
   return KINDS.map((k, i) => ({
     ...k,
     left: left + (i % 2) * (width + GAP),
-    top: GAP + Math.floor(i / 2) * (height + room + GAP),
+    top: GAP + Math.floor(i / 2) * (height + GAP),
     width,
     height,
   }))
 }
 
-function Grid({ named }: { named: boolean }) {
+function Grid() {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   // In over a few frames, each a beat after the last, so the eye goes round them in order.
   return (
-    <AbsoluteFill style={{ background: PAGE }}>
-      {grid(named).map((c, i) => {
+    <AbsoluteFill style={{ background: PAGE_DARK }}>
+      {grid().map((c, i) => {
         const shown = interpolate(frame / fps, [i * 0.12, i * 0.12 + 0.3], [0, 1], {
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
         })
         return (
-          <div key={c.file} style={{ position: 'absolute', left: c.left, top: c.top, width: c.width, opacity: shown }}>
+          <div
+            key={c.file}
+            style={{ position: 'absolute', left: c.left, top: c.top, width: c.width, height: c.height, opacity: shown, borderRadius: 14, overflow: 'hidden' }}
+          >
             <OffthreadVideo
               src={staticFile(`captures/${c.file}.mp4`)}
               volume={0.25}
-              style={{ width: c.width, height: c.height, borderRadius: 14, display: 'block' }}
+              style={{ width: c.width, height: c.height, display: 'block' }}
             />
-            {named && (
-              <div
-                style={{
-                  height: NAME_ROOM,
-                  lineHeight: `${NAME_ROOM}px`,
-                  textAlign: 'center',
-                  color: FG,
-                  font: '500 34px -apple-system, system-ui, sans-serif',
-                }}
-              >
-                {c.name}
-              </div>
-            )}
+            <div
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 120,
+                paddingBottom: 18,
+                boxSizing: 'border-box',
+                display: 'flex',
+                alignItems: 'flex-end',
+                justifyContent: 'center',
+                background: 'linear-gradient(to top, rgba(21,19,18,0.75), rgba(21,19,18,0))',
+                color: FG,
+                font: '500 36px -apple-system, system-ui, sans-serif',
+                textShadow: '0 1px 6px rgba(0,0,0,0.6)',
+              }}
+            >
+              {c.name}
+            </div>
           </div>
         )
       })}
@@ -77,13 +89,11 @@ function Grid({ named }: { named: boolean }) {
   )
 }
 
-/** The grid, a moment short of the clips' end, as MiniMax H3's go nearly still in their last second. */
-export const clipsGrid: Beat = { id: 'Act3-ClipsGrid', seconds: SECONDS - 0.4, Component: () => <Grid named={false} /> }
-export const clipsGridNamed: Beat = {
-  id: 'Act3-ClipsGridNamed',
-  seconds: SECONDS - 0.4,
-  Component: () => <Grid named />,
-}
+/**
+ * The grid, a moment short of the clips' end, as MiniMax H3's go nearly still in their last second.
+ * The plain grid, without names, went (the owner, 2026-12-11).
+ */
+export const clipsGrid: Beat = { id: 'Act3-ClipsGrid', seconds: SECONDS - 0.4, Component: Grid }
 
 /**
  * A clip made on camera (`feature-clip-make`, 2026-12-09, the Mac and the PC): the tavern's Frame 11
