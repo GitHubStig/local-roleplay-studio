@@ -2,13 +2,15 @@
  * The compositions the studio lists: each act whole, and each beat alone (under the same look), to
  * judge and scrub one at a time.
  */
-import { Composition, Folder } from 'remotion'
+import { AbsoluteFill, Composition, Folder } from 'remotion'
 import { Act, ACT_1, ACT_2, ACT_2_SPOKEN, ACT_2_SUGGEST_TWICE, ACT_3, actSeconds } from './Trailer.tsx'
 import { voiceSpoken } from './beats/Voice.tsx'
 import { suggestTwice } from './beats/Message.tsx'
 import { clipsGrid } from './beats/Clips.tsx'
 import { orbitFlick } from './beats/OrbitFlick.tsx'
 import { endIcon } from './beats/EndIcon.tsx'
+import { FONTS, HorizonLine } from './beats/HorizonLine.tsx'
+import { HorizonVoice } from './beats/HorizonVoice.tsx'
 import { FPS, frames, HEIGHT, WIDTH } from './video.ts'
 
 const size = { fps: FPS, width: WIDTH, height: HEIGHT }
@@ -92,6 +94,45 @@ export function Root() {
         <Composition
           id='Scratch-flick-into-end'
           component={() => <Act beats={[orbitFlick, endIcon]} />}
+          durationInFrames={actSeconds([orbitFlick, endIcon])}
+          {...size}
+        />
+        {/* The horizon pairs' line written over it, in several fonts to compare. */}
+        {FONTS.map((font) => (
+          <Composition
+            key={`line-${font.name}`}
+            id={`Scratch-flick-into-end-line-${font.name}`}
+            component={() => (
+              <AbsoluteFill>
+                <Act beats={[orbitFlick, endIcon]} />
+                <HorizonLine font={font} />
+              </AbsoluteFill>
+            )}
+            durationInFrames={actSeconds([orbitFlick, endIcon])}
+            {...size}
+          />
+        ))}
+        {/* The line whispered in Elara's voice, alone and with the written line in Parisienne. */}
+        <Composition
+          id='Scratch-flick-into-end-whisper'
+          component={() => (
+            <AbsoluteFill>
+              <Act beats={[orbitFlick, endIcon]} />
+              <HorizonVoice />
+            </AbsoluteFill>
+          )}
+          durationInFrames={actSeconds([orbitFlick, endIcon])}
+          {...size}
+        />
+        <Composition
+          id='Scratch-flick-into-end-whisper-line'
+          component={() => (
+            <AbsoluteFill>
+              <Act beats={[orbitFlick, endIcon]} />
+              <HorizonLine font={FONTS.find((f) => f.name === 'parisienne')!} />
+              <HorizonVoice />
+            </AbsoluteFill>
+          )}
           durationInFrames={actSeconds([orbitFlick, endIcon])}
           {...size}
         />
