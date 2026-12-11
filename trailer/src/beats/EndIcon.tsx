@@ -1,0 +1,96 @@
+/**
+ * A draft of the trailer's end (the plan's stage 6, 2026-12-11, to talk through with the owner): one
+ * round of Hired Hand's Idle Loop, then a clip made on MiniMax H3 from the loop's picture to the
+ * icon's own sunset (the owner's idea), the painting flattening into it as the camera pulls back until
+ * it sits in the icon's screen, the monitor coming in from outside the frame, on the app's page colour
+ * as act 1 is (the owner, 2026-12-11; black and the tile's own gradient tried). A 4 s dissolve from the
+ * loop into the icon's art was tried first and dropped: the clip's pair and the icon's showed at once. The icon is split in two for it (`assets/end/`, drafts, made from
+ * `docs/retrospectives/app-icon/final/icon.svg`): `monitor.svg`, the monitor, with the screen cut out
+ * and no tile, so no edge shows on the page; `masks.svg`, dropping onto it at the end; and `art.svg`,
+ * the screen's picture alone, faded in over the clip's last frame, which is that picture.
+ */
+import { AbsoluteFill, Easing, Img, interpolate, Loop, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import type { Beat } from './beat.ts'
+import { HEIGHT, PAGE, WIDTH } from '../video.ts'
+
+/** The icon's screen, in its 64-unit viewBox. */
+const SCREEN = { x: 8, y: 11, width: 48, height: 30 }
+const CLIP = { width: 1248, height: 704, seconds: 5 }
+/** The icon's size at the start, its screen a little past the frame's edges, and at the end. */
+const START = 1.12 * Math.max(WIDTH / (SCREEN.width / 64), HEIGHT / (SCREEN.height / 64))
+const END = 900
+/** The loop, and the clip from its picture to the icon's sunset (H3, first and last frames). */
+const LOOP = 'hired-v3'
+const MORPH = 'hired-to-icon'
+/**
+ * When the morph starts (after one round of the loop), the camera pulls back, the icon's art fades in
+ * over the clip's end, and the masks drop onto the frame (they'd hang into the shot before it), in seconds.
+ */
+const MORPH_AT = CLIP.seconds
+const PULL = [6.5, 10.2]
+const DISSOLVE = [9.8, 10.15]
+const MASKS = [10.4, 11.2]
+const SECONDS = 13
+
+function EndIcon() {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  const t = frame / fps
+  const ease = { easing: Easing.inOut(Easing.cubic), extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const
+  const pulled = interpolate(t, PULL, [0, 1], ease)
+  // Zoomed on a log scale, so the pull back reads as one steady move.
+  const size = Math.exp(interpolate(pulled, [0, 1], [Math.log(START), Math.log(END)]))
+  // The screen's middle at the frame's middle to start with, the icon's middle by the end.
+  const centre = { x: 32, y: interpolate(pulled, [0, 1], [SCREEN.y + SCREEN.height / 2, 32]) }
+  const left = WIDTH / 2 - (centre.x / 64) * size
+  const top = HEIGHT / 2 - (centre.y / 64) * size
+  const unit = size / 64
+  const hole = { left: SCREEN.x * unit, top: SCREEN.y * unit, width: SCREEN.width * unit, height: SCREEN.height * unit }
+  // The loop covers the screen, its sides cut, as it's wider (16:9 against 16:10).
+  const clipHeight = hole.height
+  const clipWidth = clipHeight * (CLIP.width / CLIP.height)
+  const clipStyle = { position: 'absolute', left: (hole.width - clipWidth) / 2, top: 0, width: clipWidth, height: clipHeight } as const
+  const art = interpolate(t, DISSOLVE, [0, 1], ease)
+  const masks = interpolate(t, MASKS, [0, 1], { easing: Easing.out(Easing.back(1.6)), extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+  return (
+    <AbsoluteFill style={{ background: PAGE, overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', left, top, width: size, height: size }}>
+        <div style={{ position: 'absolute', ...hole, overflow: 'hidden' }}>
+          {t >= MORPH_AT
+            ? (
+              <Sequence from={Math.round(MORPH_AT * fps)} layout='none'>
+                <OffthreadVideo src={staticFile(`orbits/close/idle/${MORPH}.mp4`)} muted style={clipStyle} />
+              </Sequence>
+            )
+            : (
+              <Loop durationInFrames={Math.round(CLIP.seconds * fps)} layout='none'>
+                <OffthreadVideo src={staticFile(`orbits/close/idle/${LOOP}.mp4`)} muted style={clipStyle} />
+              </Loop>
+            )}
+        </div>
+        <Img src={staticFile('end/art.svg')} style={{ position: 'absolute', inset: 0, width: size, height: size, opacity: art }} />
+        <Img src={staticFile('end/monitor.svg')} style={{ position: 'absolute', inset: 0, width: size, height: size }} />
+        <Img
+          src={staticFile('end/masks.svg')}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: size,
+            height: size,
+            opacity: Math.min(1, masks * 2),
+            transform: `translateY(${(masks - 1) * 12 * unit}px)`,
+          }}
+        />
+      </div>
+    </AbsoluteFill>
+  )
+}
+
+/** Hired Hand's loop: its sunset over fields is the nearest to the icon's. */
+export const endIcon: Beat = {
+  id: 'End-icon-morph',
+  seconds: SECONDS,
+  Component: EndIcon,
+  // The soft look's vignette suits the loop, not the page it pulls back onto: gone by the end.
+  vignette: [{ t: 0 }, { t: PULL[0] }, { t: PULL[1], strength: 0 }],
+}

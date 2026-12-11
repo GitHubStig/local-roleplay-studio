@@ -8,6 +8,7 @@ import { voiceSpoken } from './beats/Voice.tsx'
 import { suggestTwice } from './beats/Message.tsx'
 import { clipsGrid } from './beats/Clips.tsx'
 import { orbitFlick } from './beats/OrbitFlick.tsx'
+import { endIcon } from './beats/EndIcon.tsx'
 import { FPS, frames, HEIGHT, WIDTH } from './video.ts'
 
 const size = { fps: FPS, width: WIDTH, height: HEIGHT }
@@ -66,6 +67,17 @@ export function Root() {
       </Folder>
       <Folder name='Montage'>
         {[orbitFlick].map((b) => (
+          <Composition
+            key={b.id}
+            id={b.id}
+            component={() => <Act beats={[b]} />}
+            durationInFrames={frames(b.seconds)}
+            {...size}
+          />
+        ))}
+      </Folder>
+      <Folder name='End'>
+        {[endIcon].map((b) => (
           <Composition
             key={b.id}
             id={b.id}
