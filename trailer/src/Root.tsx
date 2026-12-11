@@ -7,6 +7,7 @@ import { Act, ACT_1, ACT_2, ACT_2_SPOKEN, ACT_2_SUGGEST_TWICE, ACT_3, actSeconds
 import { voiceSpoken } from './beats/Voice.tsx'
 import { suggestTwice } from './beats/Message.tsx'
 import { clipsGrid } from './beats/Clips.tsx'
+import { orbitFlick, orbitFlickLoose } from './beats/OrbitFlick.tsx'
 import { FPS, frames, HEIGHT, WIDTH } from './video.ts'
 
 const size = { fps: FPS, width: WIDTH, height: HEIGHT }
@@ -54,6 +55,17 @@ export function Root() {
       <Composition id='Act3' component={() => <Act beats={ACT_3} room cue />} durationInFrames={actSeconds(ACT_3)} {...size} />
       <Folder name='Act3-beats'>
         {[...ACT_3, clipsGrid].map((b) => (
+          <Composition
+            key={b.id}
+            id={b.id}
+            component={() => <Act beats={[b]} />}
+            durationInFrames={frames(b.seconds)}
+            {...size}
+          />
+        ))}
+      </Folder>
+      <Folder name='Montage'>
+        {[orbitFlick, orbitFlickLoose].map((b) => (
           <Composition
             key={b.id}
             id={b.id}
