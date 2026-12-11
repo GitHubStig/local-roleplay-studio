@@ -87,6 +87,15 @@ export function Root() {
           />
         ))}
       </Folder>
+      {/* Scratch (2026-12-11): the flick straight into the end, to judge the join. */}
+      <Folder name='Scratch'>
+        <Composition
+          id='Scratch-flick-into-end'
+          component={() => <Act beats={[orbitFlick, endIcon]} />}
+          durationInFrames={actSeconds([orbitFlick, endIcon])}
+          {...size}
+        />
+      </Folder>
     </>
   )
 }

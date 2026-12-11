@@ -1,6 +1,7 @@
 /**
  * A draft of the trailer's end (the plan's stage 6, 2026-12-11, to talk through with the owner): one
- * round of Hired Hand's Idle Loop, then a clip made on MiniMax H3 from the loop's picture to the
+ * moment of Hired Hand's Idle Loop (1.5 s from its middle, the owner: a whole round stood idle too
+ * long), then a clip made on MiniMax H3 from the loop's picture to the
  * icon's own sunset (the owner's idea), the painting flattening into it as the camera pulls back until
  * it sits in the icon's screen, the monitor coming in from outside the frame, on the app's page colour
  * as act 1 is (the owner, 2026-12-11; black and the tile's own gradient tried). A 4 s dissolve from the
@@ -9,28 +10,89 @@
  * and no tile, so no edge shows on the page; `masks.svg`, dropping onto it at the end; and `art.svg`,
  * the screen's picture alone, faded in over the clip's last frame, which is that picture.
  */
-import { AbsoluteFill, Easing, Img, interpolate, Loop, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import type { Beat } from './beat.ts'
 import { HEIGHT, PAGE, WIDTH } from '../video.ts'
+import { loopPlace } from './OrbitFlick.tsx'
 
 /** The icon's screen, in its 64-unit viewBox. */
 const SCREEN = { x: 8, y: 11, width: 48, height: 30 }
-const CLIP = { width: 1248, height: 704, seconds: 5 }
+const CLIP = { width: 1248, height: 704 }
 /** The icon's size at the start, its screen a little past the frame's edges, and at the end. */
 const START = 1.12 * Math.max(WIDTH / (SCREEN.width / 64), HEIGHT / (SCREEN.height / 64))
 const END = 900
 /** The loop, and the clip from its picture to the icon's sunset (H3, first and last frames). */
 const LOOP = 'hired-v3'
 const MORPH = 'hired-to-icon'
+/** The part of the loop played before the morph, in its own seconds (the owner, 2026-12-11). */
+const LOOP_PART = [3, 4.5]
 /**
- * When the morph starts (after one round of the loop), the camera pulls back, the icon's art fades in
- * over the clip's end, and the masks drop onto the frame (they'd hang into the shot before it), in seconds.
+ * When the morph starts (after that part), the camera pulls back, the icon's art fades in over the
+ * clip's end, and the masks drop onto the frame (they'd hang into the shot before it), in seconds.
  */
-const MORPH_AT = CLIP.seconds
-const PULL = [6.5, 10.2]
-const DISSOLVE = [9.8, 10.15]
-const MASKS = [10.4, 11.2]
-const SECONDS = 13
+const MORPH_AT = LOOP_PART[1] - LOOP_PART[0]
+/** The morph (124 frames at 24 fps, 5.17 s) played a second quicker (the owner, 2026-12-11). */
+const MORPH_RATE = 5.17 / 4.17
+const PULL = [MORPH_AT + 1.2, MORPH_AT + 4.2]
+const DISSOLVE = [MORPH_AT + 3.85, MORPH_AT + 4.15]
+const MASKS = [MORPH_AT + 4.4, MORPH_AT + 5.2]
+const SECONDS = MORPH_AT + 7
+
+/** The icon's place on screen at the start, before the pull back. */
+const AT_START = (() => {
+  const unit = START / 64
+  const left = WIDTH / 2 - 32 * unit, top = HEIGHT / 2 - (SCREEN.y + SCREEN.height / 2) * unit
+  return { left: left + SCREEN.x * unit, top: top + SCREEN.y * unit, width: SCREEN.width * unit, height: SCREEN.height * unit }
+})()
+/**
+ * The clip at the start, as a share of the screen's hole: as the flick frames Hired Hand's loop, so
+ * her head and size carry on from its cuts (the owner, 2026-12-11).
+ */
+const FROM = (() => {
+  const p = loopPlace('hired')
+  return {
+    left: (p.left - AT_START.left) / AT_START.width,
+    top: (p.top - AT_START.top) / AT_START.height,
+    width: p.width / AT_START.width,
+    height: p.height / AT_START.height,
+  }
+})()
+/** And by the end, covering the hole, its sides cut, as it's wider (16:9 against 16:10). */
+const TO = (() => {
+  const width = (SCREEN.height / SCREEN.width) * (CLIP.width / CLIP.height)
+  return { left: (1 - width) / 2, top: 0, width, height: 1 }
+})()
+
+/**
+ * The clip inside the hole, eased from the flick's framing to covering the hole as the camera pulls
+ * back, and enlarged about the middle of what's seen of the hole where it would leave any of it bare
+ * (at the start the hole runs past the frame's edges, which the flick's framing needn't reach).
+ */
+function clipIn(hole: { left: number; top: number; width: number; height: number }, left: number, top: number, pulled: number) {
+  const mix = (k: 'left' | 'top' | 'width' | 'height') => FROM[k] + (TO[k] - FROM[k]) * pulled
+  const clip = { left: mix('left') * hole.width, top: mix('top') * hole.height, width: mix('width') * hole.width, height: mix('height') * hole.height }
+  // What's seen of the hole, in the hole's own coordinates.
+  const seen = {
+    left: Math.max(0, -(left + hole.left)),
+    top: Math.max(0, -(top + hole.top)),
+    right: Math.min(hole.width, WIDTH - (left + hole.left)),
+    bottom: Math.min(hole.height, HEIGHT - (top + hole.top)),
+  }
+  const mid = { x: (seen.left + seen.right) / 2, y: (seen.top + seen.bottom) / 2 }
+  const need = (edge: number, from: number, at: number) => (at !== from && (edge - from) / (at - from) > 1 ? (edge - from) / (at - from) : 1)
+  const scale = Math.max(
+    need(seen.left, mid.x, clip.left),
+    need(seen.right, mid.x, clip.left + clip.width),
+    need(seen.top, mid.y, clip.top),
+    need(seen.bottom, mid.y, clip.top + clip.height),
+  )
+  return {
+    left: mid.x + (clip.left - mid.x) * scale,
+    top: mid.y + (clip.top - mid.y) * scale,
+    width: clip.width * scale,
+    height: clip.height * scale,
+  }
+}
 
 function EndIcon() {
   const frame = useCurrentFrame()
@@ -46,10 +108,7 @@ function EndIcon() {
   const top = HEIGHT / 2 - (centre.y / 64) * size
   const unit = size / 64
   const hole = { left: SCREEN.x * unit, top: SCREEN.y * unit, width: SCREEN.width * unit, height: SCREEN.height * unit }
-  // The loop covers the screen, its sides cut, as it's wider (16:9 against 16:10).
-  const clipHeight = hole.height
-  const clipWidth = clipHeight * (CLIP.width / CLIP.height)
-  const clipStyle = { position: 'absolute', left: (hole.width - clipWidth) / 2, top: 0, width: clipWidth, height: clipHeight } as const
+  const clipStyle = { position: 'absolute', ...clipIn(hole, left, top, pulled) } as const
   const art = interpolate(t, DISSOLVE, [0, 1], ease)
   const masks = interpolate(t, MASKS, [0, 1], { easing: Easing.out(Easing.back(1.6)), extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
   return (
@@ -59,13 +118,16 @@ function EndIcon() {
           {t >= MORPH_AT
             ? (
               <Sequence from={Math.round(MORPH_AT * fps)} layout='none'>
-                <OffthreadVideo src={staticFile(`orbits/close/idle/${MORPH}.mp4`)} muted style={clipStyle} />
+                <OffthreadVideo src={staticFile(`orbits/close/idle/${MORPH}.mp4`)} playbackRate={MORPH_RATE} muted style={clipStyle} />
               </Sequence>
             )
             : (
-              <Loop durationInFrames={Math.round(CLIP.seconds * fps)} layout='none'>
-                <OffthreadVideo src={staticFile(`orbits/close/idle/${LOOP}.mp4`)} muted style={clipStyle} />
-              </Loop>
+              <OffthreadVideo
+                src={staticFile(`orbits/close/idle/${LOOP}.mp4`)}
+                trimBefore={Math.round(LOOP_PART[0] * fps)}
+                muted
+                style={clipStyle}
+              />
             )}
         </div>
         <Img src={staticFile('end/art.svg')} style={{ position: 'absolute', inset: 0, width: size, height: size, opacity: art }} />

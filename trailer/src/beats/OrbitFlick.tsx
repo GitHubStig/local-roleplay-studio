@@ -30,32 +30,44 @@ import type { Beat } from './beat.ts'
 import { HEIGHT, WIDTH } from '../video.ts'
 import framing from './orbitFramingClose.json' with { type: 'json' }
 
-/**
- * Seconds each pair is on screen before the cut to the next (the owner, 2026-12-11): half a second
- * through the orbits, then slowing as they reach the Idle Loops, 0.6, 0.7, then 0.8 s from there
- * on. A cut can run across the switch from orbit to loop, as each orbit ends on its loop's first
- * frame.
- */
-const CUTS = [...Array(17).fill(0.5), 0.6, 0.7]
-const LAST_CUT = 0.8
-/** Where each cut starts, to past the end. */
-const STARTS = (() => {
-  const starts = [0]
-  for (let i = 0; starts[i] < 20; i++) starts.push(starts[i] + (CUTS[i] ?? LAST_CUT))
-  return starts
-})()
-/** Which cut is on screen at t, so which pair: the eight in turn. */
-const pairOn = (t: number) => (STARTS.findLastIndex((start) => start <= t + 1e-9)) % 8
-const CLIP_FPS = 24
+/** Light to dark, by mean brightness (luma 132 down to 18). */
+const FILES = ['market', 'train', 'hired', 'wolf', 'hollow', 'tavern', 'camp', 'rain']
 /** The clips' whole length, as the flick plays them. */
 const WHOLE = 10
+/**
+ * Seconds each pair is on screen before the cut to the next (the owner, 2026-12-11): from 0.4 s at
+ * the start, each cut a little longer, so the flick slows evenly all the way towards 1 s: 20 cuts,
+ * 13.7 s, ending on the Hollow God's loop at 0.97 s (the tavern's after it cut, the owner). Tried before: 0.5 s through the orbits, then 0.6, 0.7 and 0.8 s
+ * into the Idle Loops (and on to 1 s, too long). A cut can run across the switch from orbit to
+ * loop, as each orbit ends on its loop's first frame.
+ */
+const CUTS = Array.from({ length: 20 }, (_, i) => 0.4 + (0.6 * i) / 20)
+/** Where each cut starts, and where the last ends. */
+const STARTS = CUTS.reduce((starts, cut) => [...starts, starts[starts.length - 1] + cut], [0])
+/**
+ * Which pair each cut shows: the eight in turn, but for Hired Hand's Idle Loop, as the end opens on
+ * it (the owner, 2026-12-11).
+ */
+const PAIRS = CUTS.reduce((pairs: number[], _, i) => {
+  let n = i === 0 ? 0 : (pairs[i - 1] + 1) % 8
+  if (STARTS[i + 1] > WHOLE && FILES[n] === 'hired') n = (n + 1) % 8
+  return [...pairs, n]
+}, [])
+/** Which cut is on screen at t, so which pair. */
+const pairOn = (t: number) => PAIRS[Math.min(PAIRS.length - 1, Math.max(0, STARTS.findLastIndex((start) => start <= t + 1e-9)))]
+const CLIP_FPS = 24
 /** The least room above her head, as a share of the screen's height. */
 const HEAD_MARGIN = 0.05
 /** Over how many source frames (a Gaussian's sigma) her place and size are smoothed. */
 const SOFTEN = 12
 const CLIP = { width: 1248, height: 704 }
-/** How long the Idle Loops run after the orbits: to the last whole cut within their 5 s. */
-const IDLE = 4.6
+/** How long the Idle Loops run after the orbits: to the end of the last cut (within their 5 s). */
+const IDLE = STARTS[STARTS.length - 1] - WHOLE
+
+/** Over how many seconds at the turn's end the zoom pushes in to what the held loops need. */
+const PUSH = 3
+/** The pairs whose Idle Loops the flick shows. */
+const HELD = [...new Set(Array.from({ length: Math.round(IDLE * 60) }, (_, i) => pairOn(WHOLE + i / 60)))]
 
 type Framing = { x: number[]; size: number[]; shoulder: number[] }
 
@@ -75,8 +87,6 @@ function softened(f: Framing): Framing {
   return { x: smooth(f.x), size: smooth(f.size), shoulder: smooth(f.shoulder) }
 }
 
-/** Light to dark, by mean brightness (luma 132 down to 18). */
-const FILES = ['market', 'train', 'hired', 'wolf', 'hollow', 'tavern', 'camp', 'rain']
 /** The owner's pick of each pair's Idle Loop (2026-12-11). */
 const LOOPS: Record<string, string> = {
   market: 'market-v3',
@@ -171,15 +181,14 @@ function place(t: number, n: number, zoom: number, match: number) {
  * only zooms in where a clip needs it and eases there. Every clip shares it, so the cuts match.
  */
 function zoomCurve(match: number): number[] {
-  const need = Array.from({ length: WHOLE * 60 }, (_, frame) => {
-    const t = frame / 60
-    const n = pairOn(t)
+  const covering = (t: number, n: number) => {
     for (let zoom = 1; zoom < 3; zoom += 0.02) {
       const p = place(t, n, zoom, match)
       if (p.left <= 1 && p.top <= 1 && p.left + p.width >= WIDTH - 1 && p.top + p.height >= HEIGHT - 1) return zoom
     }
     return 3
-  })
+  }
+  const need = Array.from({ length: WHOLE * 60 }, (_, frame) => covering(frame / 60, pairOn(frame / 60)))
   const most = need.map((_, i) => Math.max(...need.slice(Math.max(0, i - 30), i + 31)))
   const smooth = most.map((_, i) => {
     let sum = 0, weight = 0
@@ -190,7 +199,14 @@ function zoomCurve(match: number): number[] {
     }
     return sum / weight
   })
-  return smooth.map((z, i) => Math.max(z, need[i]))
+  const curve = smooth.map((z, i) => Math.max(z, need[i]))
+  // The Idle Loops are held at the turn's end, so the last frame's zoom must cover each of them too
+  // (and Hired Hand's, which the end opens on), not only the pair on screen then: up to 1.27×, for
+  // Night Market. Reached by a steady push-in over the turn's last seconds, as squeezed into the
+  // last half second it read as Rain's clip growing (the owner, 2026-12-11).
+  const held = Math.max(...[...new Set([...HELD, FILES.indexOf('hired')])].map((n) => covering(WHOLE, n)))
+  const from = Math.round((WHOLE - PUSH) * 60), last = curve.length - 1
+  return curve.map((z, i) => i < from ? z : Math.max(z, curve[from] + ((held - curve[from]) * (i - from)) / (last - from)))
 }
 
 function Flick({ match, zoom }: { match: number; zoom: number[] }) {
@@ -223,6 +239,12 @@ function Flick({ match, zoom }: { match: number; zoom: number[] }) {
  * owner's pick over matching it fully (1.14–1.46×), 2026-12-11. */
 const MATCH = 0.75
 const ZOOM = zoomCurve(MATCH)
+/**
+ * Where a pair's Idle Loop sits on screen as the flick shows it (framed as its orbit's last frame),
+ * for the end to open on the same framing, her head where the flick's cuts had it.
+ */
+export const loopPlace = (file: string) => place(WHOLE, FILES.indexOf(file), ZOOM[ZOOM.length - 1], MATCH)
+
 export const orbitFlick: Beat = {
   id: 'Montage-orbit-flick',
   seconds: WHOLE + IDLE,
