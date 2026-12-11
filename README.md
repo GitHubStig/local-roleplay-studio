@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/retrospectives/app-icon/final/icon.svg" width="160" alt="The app's icon: a man and a woman watching a sunset over mountains on a computer's screen, comedy and tragedy masks on its frame">
+  <img src="docs/retrospectives/app-icon/icon.svg" width="160" alt="The app's icon: a man and a woman watching a sunset over mountains on a computer's screen, comedy and tragedy masks on its frame">
 </p>
 
 # Local Roleplay Studio

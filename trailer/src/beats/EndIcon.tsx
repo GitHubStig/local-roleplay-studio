@@ -1,22 +1,22 @@
 /**
- * A draft of the trailer's end (the plan's stage 6, 2026-12-11, to talk through with the owner): one
- * moment of Hired Hand's Idle Loop (1.5 s from its middle, the owner: a whole round stood idle too
- * long), then a clip made on MiniMax H3 from the loop's picture to the
- * icon's own sunset (the owner's idea), the painting flattening into it as the camera pulls back until
- * it sits in the icon's screen, the monitor coming in from outside the frame, on the app's page colour
- * as act 1 is (the owner, 2026-12-11; black and the tile's own gradient tried). A 4 s dissolve from the
- * loop into the icon's art was tried first and dropped: the clip's pair and the icon's showed at once. The icon is split in two for it (`assets/end/`, drafts, made from
- * `docs/retrospectives/app-icon/final/icon.svg`): `monitor.svg`, the monitor, with the screen cut out
- * and no tile, so no edge shows on the page; `masks.svg`, dropping onto it at the end; and `art.svg`,
- * the screen's picture alone, faded in over the clip's last frame, which is that picture.
+ * The trailer's end (the plan's stage 6, 2026-12-11): a moment of Hired Hand's Idle Loop (1.5 s from
+ * its middle, the owner: a whole round stood idle too long), then a clip made on MiniMax H3 from the
+ * loop's picture to the icon's own sunset (the owner's idea), the painting flattening into it as the
+ * camera pulls back until it sits in the icon's screen, the monitor coming in from outside the frame,
+ * on the app's page colour as act 1 is (the owner; black and the tile's own gradient tried). A 4 s
+ * dissolve from the loop into the icon's art was tried first and dropped: the clip's pair and the
+ * icon's showed at once. The icon (`docs/retrospectives/app-icon/icon.svg`) is drawn in layers that
+ * `deno task icons` writes into `assets/end/` on each machine: `monitor.svg`, the monitor, with the
+ * screen cut out and no tile, so no edge shows on the page; `masks.svg`, dropping onto it at the end;
+ * and `art.svg`, the screen's picture alone, faded in over the clip's last frame, which is that picture.
  */
 import { AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import type { Beat } from './beat.ts'
 import { HEIGHT, PAGE, WIDTH } from '../video.ts'
 import { loopPlace } from './OrbitFlick.tsx'
 
-/** The icon's screen, in its 64-unit viewBox. */
-const SCREEN = { x: 8, y: 11, width: 48, height: 30 }
+/** The icon's screen, in its 64-unit viewBox (its drawing moved 3 down on the tile, 2026-12-11). */
+const SCREEN = { x: 8, y: 14, width: 48, height: 30 }
 const CLIP = { width: 1248, height: 704 }
 /** The icon's size at the start, its screen a little past the frame's edges, and at the end. */
 const START = 1.12 * Math.max(WIDTH / (SCREEN.width / 64), HEIGHT / (SCREEN.height / 64))
