@@ -2,7 +2,7 @@
  * The compositions the studio lists: each act whole, and each beat alone (under the same look), to
  * judge and scrub one at a time.
  */
-import { AbsoluteFill, Composition, Folder } from 'remotion'
+import { AbsoluteFill, Audio, Composition, Folder, staticFile } from 'remotion'
 import { Act, ACT_1, ACT_2, ACT_2_SPOKEN, ACT_2_SUGGEST_TWICE, ACT_3, actSeconds } from './Trailer.tsx'
 import { voiceSpoken } from './beats/Voice.tsx'
 import { suggestTwice } from './beats/Message.tsx'
@@ -14,6 +14,8 @@ import { HorizonVoice } from './beats/HorizonVoice.tsx'
 import { FPS, frames, HEIGHT, WIDTH } from './video.ts'
 
 const size = { fps: FPS, width: WIDTH, height: HEIGHT }
+/** `assets/music/First_Step-from-20s.wav`'s length, in seconds. */
+const FIRST_STEP_SECONDS = 87.78229
 
 
 export function Root() {
@@ -97,6 +99,33 @@ export function Root() {
           durationInFrames={actSeconds([orbitFlick, endIcon])}
           {...size}
         />
+        {/* With the end of First Step under it (the owner, 2026-12-11): its last 23 s, ending as the
+            scratch does, so the music's ending lands on the icon (its first 0.8 s fall before the
+            start); alone, with the written line in Parisienne, whispered, and both. */}
+        {[
+          { id: 'music' },
+          { id: 'music-line', line: true },
+          { id: 'music-whisper', whisper: true },
+          { id: 'music-whisper-line', line: true, whisper: true },
+        ].map(({ id, line, whisper }) => (
+          <Composition
+            key={id}
+            id={`Scratch-flick-into-end-${id}`}
+            component={() => (
+              <AbsoluteFill>
+                <Act beats={[orbitFlick, endIcon]} />
+                {line && <HorizonLine font={FONTS.find((f) => f.name === 'parisienne')!} />}
+                {whisper && <HorizonVoice />}
+                <Audio
+                  src={staticFile('music/First_Step-from-20s.wav')}
+                  trimBefore={Math.round((FIRST_STEP_SECONDS - actSeconds([orbitFlick, endIcon]) / FPS) * FPS)}
+                />
+              </AbsoluteFill>
+            )}
+            durationInFrames={actSeconds([orbitFlick, endIcon])}
+            {...size}
+          />
+        ))}
         {/* The horizon pairs' line written over it, in several fonts to compare. */}
         {FONTS.map((font) => (
           <Composition
