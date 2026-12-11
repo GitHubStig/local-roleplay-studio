@@ -3,7 +3,7 @@
  * pair facing us, waist-up, round her side to their backs in a wide shot (2026-12-11: MiniMax H3 at
  * Large, 10 s, between a front framed alike for all eight and a widened back, in H3's own prompt
  * format, on the PC; in `assets/orbits/close/`, 1248×704, 24 fps). All eight run in step and the
- * screen cuts to the next every CUT seconds, light to dark and round again, so it reads as one
+ * screen cuts to the next every half second (CUTS), light to dark and round again, so it reads as one
  * camera going round while the world changes.
  *
  * Each clip is framed on the woman, so she's the same size, height and place across the cuts:
@@ -19,14 +19,33 @@
  * curve over the turn, the least that leaves no frame bare, eased (ZOOM below); and each clip is
  * paced by her size, how far it has pulled back, rather than by how far its camera has turned, so
  * they agree on her size (the owner's pick of the variants, 2026-12-11; the findings in the plan).
+ *
+ * Then the flick carries on through each pair's Idle Loop for IDLE seconds, the cuts in step: each
+ * loop starts on the back picture its orbit ends on, framed as that orbit's last frame, and held
+ * there, as the camera doesn't move (2026-12-11: MiniMax H3 at Large, 5 s, in its own prompt format,
+ * on the PC; the owner's picks in `assets/orbits/close/idle/`).
  */
 import { AbsoluteFill, Freeze, interpolate, OffthreadVideo, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import type { Beat } from './beat.ts'
 import { HEIGHT, WIDTH } from '../video.ts'
 import framing from './orbitFramingClose.json' with { type: 'json' }
 
-/** Seconds each pair is on screen before the cut to the next (the owner, 2026-12-11). */
-const CUT = 0.5
+/**
+ * Seconds each pair is on screen before the cut to the next (the owner, 2026-12-11): half a second
+ * through the orbits, then slowing as they reach the Idle Loops, 0.6, 0.7, then 0.8 s from there
+ * on. A cut can run across the switch from orbit to loop, as each orbit ends on its loop's first
+ * frame.
+ */
+const CUTS = [...Array(17).fill(0.5), 0.6, 0.7]
+const LAST_CUT = 0.8
+/** Where each cut starts, to past the end. */
+const STARTS = (() => {
+  const starts = [0]
+  for (let i = 0; starts[i] < 20; i++) starts.push(starts[i] + (CUTS[i] ?? LAST_CUT))
+  return starts
+})()
+/** Which cut is on screen at t, so which pair: the eight in turn. */
+const pairOn = (t: number) => (STARTS.findLastIndex((start) => start <= t + 1e-9)) % 8
 const CLIP_FPS = 24
 /** The clips' whole length, as the flick plays them. */
 const WHOLE = 10
@@ -35,6 +54,8 @@ const HEAD_MARGIN = 0.05
 /** Over how many source frames (a Gaussian's sigma) her place and size are smoothed. */
 const SOFTEN = 12
 const CLIP = { width: 1248, height: 704 }
+/** How long the Idle Loops run after the orbits: to the last whole cut within their 5 s. */
+const IDLE = 4.6
 
 type Framing = { x: number[]; size: number[]; shoulder: number[] }
 
@@ -56,6 +77,17 @@ function softened(f: Framing): Framing {
 
 /** Light to dark, by mean brightness (luma 132 down to 18). */
 const FILES = ['market', 'train', 'hired', 'wolf', 'hollow', 'tavern', 'camp', 'rain']
+/** The owner's pick of each pair's Idle Loop (2026-12-11). */
+const LOOPS: Record<string, string> = {
+  market: 'market-v3',
+  train: 'train',
+  hired: 'hired-v3',
+  wolf: 'wolf',
+  hollow: 'hollow-v3',
+  tavern: 'tavern-v3',
+  camp: 'camp-v5',
+  rain: 'rain-v3',
+}
 const FRAMING = Object.fromEntries(FILES.map((file) => [file, softened((framing as Record<string, Framing>)[file])]))
 
 /** 0, 5 % … 100 % of the way through the turn. */
@@ -141,7 +173,7 @@ function place(t: number, n: number, zoom: number, match: number) {
 function zoomCurve(match: number): number[] {
   const need = Array.from({ length: WHOLE * 60 }, (_, frame) => {
     const t = frame / 60
-    const n = Math.floor(t / CUT) % FILES.length
+    const n = pairOn(t)
     for (let zoom = 1; zoom < 3; zoom += 0.02) {
       const p = place(t, n, zoom, match)
       if (p.left <= 1 && p.top <= 1 && p.left + p.width >= WIDTH - 1 && p.top + p.height >= HEIGHT - 1) return zoom
@@ -165,16 +197,20 @@ function Flick({ match, zoom }: { match: number; zoom: number[] }) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const t = frame / fps
-  const n = Math.floor(t / CUT) % FILES.length
-  const { seconds, left, top, width, height } = place(t, n, zoom[Math.min(zoom.length - 1, Math.round(t * 60))], match)
+  const n = pairOn(t)
+  const looping = t >= WHOLE
+  // Past the orbits, framed as the orbit's last frame and held.
+  const at = Math.min(t, WHOLE)
+  const { seconds, left, top, width, height } = place(at, n, zoom[Math.min(zoom.length - 1, Math.round(at * 60))], match)
+  const src = looping ? `orbits/close/idle/${LOOPS[FILES[n]]}.mp4` : `orbits/close/${FILES[n]}.mp4`
   return (
     <AbsoluteFill style={{ background: 'black', overflow: 'hidden' }}>
       {/* Trimmed to the source frame and frozen at its start: a Freeze past the composition's
           own length doesn't seek. */}
       <Freeze frame={0}>
         <OffthreadVideo
-          src={staticFile(`orbits/close/${FILES[n]}.mp4`)}
-          trimBefore={Math.round(seconds * fps)}
+          src={staticFile(src)}
+          trimBefore={Math.round((looping ? t - WHOLE : seconds) * fps)}
           muted
           style={{ position: 'absolute', left, top, width, height }}
         />
@@ -187,13 +223,13 @@ const ZOOM = zoomCurve(1)
 /** Her size matched across the cuts: zoom 1.14–1.46×, typically 1.26×. */
 export const orbitFlick: Beat = {
   id: 'Montage-orbit-flick',
-  seconds: WHOLE,
+  seconds: WHOLE + IDLE,
   Component: () => <Flick match={1} zoom={ZOOM} />,
 }
 const LOOSE_ZOOM = zoomCurve(0.75)
 /** Her size matched three-quarters of the way (±8 % between cuts), for less zoom: 1.14–1.36×. */
 export const orbitFlickLoose: Beat = {
   id: 'Montage-orbit-flick-loose',
-  seconds: WHOLE,
+  seconds: WHOLE + IDLE,
   Component: () => <Flick match={0.75} zoom={LOOSE_ZOOM} />,
 }
