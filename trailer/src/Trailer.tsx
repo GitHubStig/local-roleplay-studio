@@ -10,7 +10,6 @@ import { message, suggest, suggestTwice } from './beats/Message.tsx'
 import { music } from './beats/Music.tsx'
 import { compare, CueOn, renderAll } from './beats/RenderAll.tsx'
 import { FEATURES } from './beats/Features.tsx'
-import { themeSwitch } from './beats/Theme.tsx'
 import { scroll } from './beats/Scroll.tsx'
 import { begins } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
@@ -39,10 +38,12 @@ export const ACT_2: Beat[] = [message, suggest, scroll, voice, music]
 export const ACT_2_SUGGEST_TWICE: Beat[] = [message, suggestTwice, scroll, voice, music]
 
 /**
- * Act 3, the tools, faster and faster: opening on the theme switched to dark (the owner, 2026-12-11:
- * every take after it dark), then Render all across two machines, Compare, and a beat per feature.
+ * Act 3, the tools, faster and faster: Render all across two machines and Compare, in light (the
+ * owner, 2026-12-12: the tavern's shots read better in light), and a beat per feature. The switch to
+ * dark deferred (the owner, the same day: later in the act, or the extended trailer), in the studio's
+ * Extended-beats.
  */
-export const ACT_3: Beat[] = [themeSwitch, renderAll, compare, ...FEATURES]
+export const ACT_3: Beat[] = [renderAll, compare, ...FEATURES]
 
 export const actSeconds = (beats: Beat[]) => beats.reduce((sum, b) => sum + frames(b.seconds), 0)
 

@@ -32,29 +32,69 @@ import { CUE, CUE_PLAYED_TO, LEVEL, PAGE_END } from './Music.tsx'
 import { SIZE, STAGE_HERE } from './Scroll.tsx'
 import { STAGE_COLOUR } from './Start.tsx'
 
-/**
- * In dark (2026-12-12), as act 3 is from its opening switch: taken again, the real run (Krea 2 on the
- * Mac, MOSS-Image on the PC, ~10 minutes; none of the six renders byte for byte 0b66's this time).
- */
-const SETTINGS = 'render-all-settings-dark-clean'
-const FULL = 'render-all-dark-clean'
-const COMPARE = 'compare-dark-clean'
+/** One run's takes and their timings: in light (2026-12-09) or in dark (2026-12-12). */
+interface Run {
+  settings: string
+  full: string
+  compare: string
+  /** The settings take to the panel closed, a little quicker than real time. */
+  settingsPieces: Piece[]
+  /** The full take from the same moment: the Queue, the renders in 3 s, the Queue closed. */
+  queuePieces: Piece[]
+  /** When the full take opens the Queue and closes it, if its marks haven't loaded. */
+  queueAt: number
+  closedAt: number
+  /** The Queue panel's colour, to cover its footer (Dismiss) while it's open. */
+  panel: string
+}
 
-/** The settings take to the panel closed (10.6 s), a little quicker than real time. */
-const SETTINGS_PIECES: Piece[] = [{ from: 0.3, to: 10.59, rate: 1.6 }]
 /**
- * The full take from the same moment (13.8 s, matched to the settings take's 10.59 s: the panel shut
- * in both, 0.04 of 255 apart): the Queue clicked (14.96 s) and opening at real time, the ten minutes
- * of renders in 3 s, the last render's end (621.9 s), the Queue closed (622.66 s), and the page after
- * it held while the camera pans to the All Frames button.
+ * In light (2026-12-09), as acts 1 and 2 are (the owner, 2026-12-12: the tavern's shots read better
+ * in light): the settings to the panel closed (10.4 s); the full take from the same moment (14.0 s),
+ * the Queue clicked (15.2 s) and opening at real time, the ten minutes of renders in 3 s, the last
+ * render's end (621.9 s), then, past the Dismiss the take clicks (622.7 s), the Queue closed (625.05
+ * s), and the page after it held while the camera pans to the All Frames button.
  */
-const QUEUE_PIECES: Piece[] = [
-  { from: 13.8, to: 16.2 },
-  { from: 16.2, to: 621.4, rate: 200 },
-  { from: 621.4, to: 622.3, rate: 1.2 },
-  { from: 622.3, to: 623.2 },
-  { from: 623.2, to: 624.2, rate: 0.6 },
-]
+const LIGHT: Run = {
+  settings: 'render-all-settings-clean',
+  full: 'render-all-clean',
+  compare: 'compare-clean',
+  settingsPieces: [{ from: 0.3, to: 10.4, rate: 1.6 }],
+  queuePieces: [
+    { from: 14.0, to: 16.4 },
+    { from: 16.4, to: 621.4, rate: 200 },
+    { from: 621.4, to: 622.6, rate: 1.2 },
+    { from: 624.6, to: 625.7 },
+    { from: 625.7, to: 626.7, rate: 0.6 },
+  ],
+  queueAt: 15.175,
+  closedAt: 625.05,
+  panel: '#f4eedc',
+}
+
+/**
+ * In dark (2026-12-12), taken again, the real run (Krea 2 on the Mac, MOSS-Image on the PC, ~10
+ * minutes; none of the six renders byte for byte 0b66's this time): the full take from 13.8 s,
+ * matched to the settings take's 10.59 s (the panel shut in both, 0.04 of 255 apart), the Queue
+ * clicked at 14.96 s, the last render's end at 621.9 s, the Queue closed at 622.66 s (no Dismiss).
+ */
+const DARK: Run = {
+  settings: 'render-all-settings-dark-clean',
+  full: 'render-all-dark-clean',
+  compare: 'compare-dark-clean',
+  settingsPieces: [{ from: 0.3, to: 10.59, rate: 1.6 }],
+  queuePieces: [
+    { from: 13.8, to: 16.2 },
+    { from: 16.2, to: 621.4, rate: 200 },
+    { from: 621.4, to: 622.3, rate: 1.2 },
+    { from: 622.3, to: 623.2 },
+    { from: 623.2, to: 624.2, rate: 0.6 },
+  ],
+  queueAt: 14.96,
+  closedAt: 622.66,
+  panel: '#141213',
+}
+
 /**
  * Compare, scrolled by the edit over one tall still of it (`compare-clean-tall.png`, stitched from the
  * take by `python/scroll-still/make.py`): the take, 5120 across, got ~6 screenshots a second, so its
@@ -66,27 +106,30 @@ const COMPARE_STILL = { header: 380, left: 192, scroll: 2880 }
 const COMPARE_SCROLL = { from: 1.8, to: 5.0 }
 const COMPARE_SECONDS = 5.4
 
-const SETTINGS_SECONDS = piecesSeconds(SETTINGS_PIECES)
-const QUEUE_SECONDS = piecesSeconds(QUEUE_PIECES)
-/** Compare cut to just after the All Frames button is pressed, at the Queue's take's end. */
-const COMPARE_AT = SETTINGS_SECONDS + QUEUE_SECONDS
-const ALL_FRAMES_CLICK = COMPARE_AT - 0.1
+/** A run's timings in the beat's seconds. */
+function timesOf(run: Run) {
+  const settingsSeconds = piecesSeconds(run.settingsPieces)
+  /** Compare cut to just after the All Frames button is pressed, at the Queue's take's end. */
+  const compareAt = settingsSeconds + piecesSeconds(run.queuePieces)
+  return {
+    settingsSeconds,
+    compareAt,
+    allFramesClick: compareAt - 0.1,
+    inSettings: (t: number) => shownAt(run.settingsPieces, t)!,
+    inQueue: (t: number) => settingsSeconds + shownAt(run.queuePieces, t)!,
+  }
+}
 /** The All Frames button at the strip's end, in the take's pixels (1246, 85 in the window). */
 const ALL_FRAMES_AT: [number, number] = [4984, 340]
-const SECONDS = COMPARE_AT
 /** The Queue panel's ✕, in the take's pixels (343, 22 in the window). */
 const QUEUE_CLOSE: [number, number] = [1372, 88]
 
 /**
  * The Queue's footer, covered while it's open: Dismiss, and the line above it (the panel 192–1466
- * across, its footer from 2742 down; the panel's colour). With no jobs it has no footer, so the panel
- * reads the same either way.
+ * across, its footer from 2742 down; in the panel's colour). With no jobs it has no footer, so the
+ * panel reads the same either way.
  */
-const FOOTER = { left: 192, right: 1466, top: 2742, bottom: 2880, colour: '#141213' }
-
-/** A moment of the settings take, or the full take, in the beat's seconds. */
-const inSettings = (t: number) => shownAt(SETTINGS_PIECES, t)!
-const inQueue = (t: number) => SETTINGS_SECONDS + shownAt(QUEUE_PIECES, t)!
+const FOOTER = { left: 192, right: 1466, top: 2742, bottom: 2880 }
 
 /**
  * Close on the settings: the panel (3392–5056 across, 180–640 down, as the page opens it) with the
@@ -107,14 +150,17 @@ const QUEUE_VIEW: View = { x: 1280 / QUEUE_ZOOM, y: 1440, zoom: QUEUE_ZOOM }
  * When the rail and the Message box come in: as the camera pulls back from the settings; or there
  * from the start, after the theme's switch has brought them in (`afterTheme`).
  */
-const railIn = (t: number, afterTheme: boolean) =>
-  afterTheme ? 1 : interpolate(t, [inSettings(9.0), inQueue(14.96) - 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+const railIn = (run: Run, t: number, afterTheme: boolean) => {
+  const { inSettings, inQueue } = timesOf(run)
+  return afterTheme ? 1 : interpolate(t, [inSettings(9.0), inQueue(run.queueAt) - 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+}
 
-function keys(clickAt: (marks: Marks | undefined, what: string) => number | undefined, afterTheme: boolean, s?: Marks, f?: Marks): Key[] {
+function keys(run: Run, clickAt: (marks: Marks | undefined, what: string) => number | undefined, afterTheme: boolean, s?: Marks, f?: Marks): Key[] {
+  const { inQueue, allFramesClick } = timesOf(run)
   const open = clickAt(s, 'This Roleplay') ?? 1
   const moss = clickAt(s, 'Render all with MOSS-Image') ?? 6
-  const queue = inQueue(clickOf(f, 'Queue')?.t ?? 14.96)
-  const closed = inQueue(f?.marks.filter((m) => m.what === 'Queue')[1]?.t ?? 622.66)
+  const queue = inQueue(clickOf(f, 'Queue')?.t ?? run.queueAt)
+  const closed = inQueue(f?.marks.filter((m) => m.what === 'Queue')[1]?.t ?? run.closedAt)
   const start = afterTheme ? WHOLE : PAGE_END
   return [
     { t: 0, ...start },
@@ -125,7 +171,7 @@ function keys(clickAt: (marks: Marks | undefined, what: string) => number | unde
     { t: queue + 0.9, ...WHOLE },
     { t: closed - 2.0, ...QUEUE_VIEW },
     { t: closed + 0.1, ...WHOLE },
-    { t: ALL_FRAMES_CLICK - 0.15, ...ALL_FRAMES_VIEW, edges: true },
+    { t: allFramesClick - 0.15, ...ALL_FRAMES_VIEW, edges: true },
   ]
 }
 
@@ -148,7 +194,7 @@ export function CueOn({ seconds }: { seconds: number }) {
  * Compare, cut to as the button is pressed, from the same corner, the camera pulling back to the
  * whole of it and easing in a little as it scrolls; the pointer drifting off from the button.
  */
-function Compare() {
+function Compare({ run }: { run: Run }) {
   const seconds = COMPARE_SECONDS
   const t = useCurrentFrame() / useVideoConfig().fps
   const down = interpolate(t, [COMPARE_SCROLL.from, COMPARE_SCROLL.to], [0, COMPARE_STILL.scroll], {
@@ -171,12 +217,12 @@ function Compare() {
       >
         <div style={{ position: 'absolute', left, top: header, width: SIZE.width - left, height: SIZE.height - header, overflow: 'hidden' }}>
           <Img
-            src={staticFile(`captures/${COMPARE}-tall.png`)}
+            src={staticFile(`captures/${run.compare}-tall.png`)}
             style={{ position: 'absolute', left: -left, top: -header - down, width: SIZE.width }}
           />
         </div>
         <Img
-          src={staticFile(`captures/${COMPARE}-first.png`)}
+          src={staticFile(`captures/${run.compare}-first.png`)}
           style={{ position: 'absolute', left: 0, top: 0, ...SIZE, clipPath: `polygon(0 0, 100% 0, 100% ${header}px, ${left}px ${header}px, ${left}px 100%, 0 100%)` }}
         />
         <PointerPath clicks={[{ at: ALL_FRAMES_AT, clickAt: -0.1 }]} from={ALL_FRAMES_AT} to={[4700, 900]} size={112} />
@@ -185,12 +231,13 @@ function Compare() {
   )
 }
 
-function RenderAll({ afterTheme }: { afterTheme: boolean }) {
+function RenderAll({ run, afterTheme }: { run: Run; afterTheme: boolean }) {
   const { fps } = useVideoConfig()
   const t = useCurrentFrame() / fps
-  const s = useMarks(SETTINGS)
-  const f = useMarks(FULL)
-  const k = railIn(t, afterTheme)
+  const { settingsSeconds, compareAt, allFramesClick, inSettings, inQueue } = timesOf(run)
+  const s = useMarks(run.settings)
+  const f = useMarks(run.full)
+  const k = railIn(run, t, afterTheme)
   const settingsClick = (marks: Marks | undefined, what: string) => {
     const c = clickOf(marks, what)
     return c && inSettings(c.t)
@@ -215,13 +262,13 @@ function RenderAll({ afterTheme }: { afterTheme: boolean }) {
   const [opened, closed] = clicks.slice(5).map((c) => c.clickAt)
   return (
     <AbsoluteFill>
-      <Camera keys={keys(settingsClick, afterTheme, s, f)} width={SIZE.width} height={SIZE.height} background={STAGE_COLOUR}>
+      <Camera keys={keys(run, settingsClick, afterTheme, s, f)} width={SIZE.width} height={SIZE.height} background={STAGE_COLOUR}>
         <Only area={area} fade={28 * (1 - k)} background={STAGE_COLOUR}>
-          <Capture name={SETTINGS} pieces={SETTINGS_PIECES} size={SIZE} />
-          <Sequence from={Math.round(SETTINGS_SECONDS * fps)} layout='none'>
-            <Capture name={FULL} pieces={QUEUE_PIECES} size={SIZE} />
+          <Capture name={run.settings} pieces={run.settingsPieces} size={SIZE} />
+          <Sequence from={Math.round(settingsSeconds * fps)} layout='none'>
+            <Capture name={run.full} pieces={run.queuePieces} size={SIZE} />
           </Sequence>
-          {opened !== undefined && t >= opened && t < (closed ?? SECONDS) && (
+          {opened !== undefined && t >= opened && t < (closed ?? compareAt) && (
             <div
               style={{
                 position: 'absolute',
@@ -229,7 +276,7 @@ function RenderAll({ afterTheme }: { afterTheme: boolean }) {
                 top: FOOTER.top,
                 width: FOOTER.right - FOOTER.left,
                 height: FOOTER.bottom - FOOTER.top,
-                background: FOOTER.colour,
+                background: run.panel,
               }}
             />
           )}
@@ -241,29 +288,45 @@ function RenderAll({ afterTheme }: { afterTheme: boolean }) {
         {/* Off while the renders run, rather than hovering over the list, and back for Dismiss. */}
         <PointerPath clicks={clicks.slice(0, 6)} from={[3900, 900]} to={[1500, 1300]} size={112} />
         <PointerPath
-          clicks={[...clicks.slice(6), { at: ALL_FRAMES_AT, clickAt: ALL_FRAMES_CLICK }]}
+          clicks={[...clicks.slice(6), { at: ALL_FRAMES_AT, clickAt: allFramesClick }]}
           from={[1500, 2200]}
           to={[4700, 900]}
           size={112}
         />
       </Camera>
-      <Sounds marks={s} pieces={SETTINGS_PIECES} />
-      <Sequence from={Math.round(SETTINGS_SECONDS * fps)} layout='none'>
-        <Sounds marks={f} pieces={QUEUE_PIECES} />
+      <Sounds marks={s} pieces={run.settingsPieces} />
+      <Sequence from={Math.round(settingsSeconds * fps)} layout='none'>
+        <Sounds marks={f} pieces={run.queuePieces} />
       </Sequence>
     </AbsoluteFill>
   )
 }
 
+/**
+ * In light, on from act 2's last framing (the owner, 2026-12-12: the tavern's shots read better in
+ * light), the rail coming in with the Queue.
+ */
 export const renderAll: Beat = {
   id: 'Act3-RenderAll',
-  seconds: SECONDS,
-  Component: () => <RenderAll afterTheme />,
+  seconds: timesOf(LIGHT).compareAt,
+  Component: () => <RenderAll run={LIGHT} afterTheme={false} />,
 }
 
 /** Compare, a beat of its own after Render all (the owner, 2026-12-09: a beat per feature, each to adjust alone). */
 export const compare: Beat = {
   id: 'Act3-Compare',
   seconds: COMPARE_SECONDS,
-  Component: Compare,
+  Component: () => <Compare run={LIGHT} />,
+}
+
+/** In dark, after the theme's switch, the rail in from the start: kept to compare. */
+export const renderAllDark: Beat = {
+  id: 'Act3-RenderAll-dark',
+  seconds: timesOf(DARK).compareAt,
+  Component: () => <RenderAll run={DARK} afterTheme />,
+}
+export const compareDark: Beat = {
+  id: 'Act3-Compare-dark',
+  seconds: COMPARE_SECONDS,
+  Component: () => <Compare run={DARK} />,
 }
