@@ -55,6 +55,8 @@ const NIGHT_MARKET = '20261204-134931-a799'
 const LANDSCAPE = '20261014-055900-affe'
 /** A horizon pair (Night Market), drawn facing us and turned round by a Camera move, From behind. */
 const PAIR = '20261206-100046-9ff5'
+/** The Night Market as eight Frames, the last the pair on the rooftop (`capture/nightMarketStoryboard.ts`, 2026-12-12). */
+const NIGHT_STORYBOARD = '20261212-070439-dbe4'
 /** The main story, the tavern as Elara: its Score and five Cues. */
 const TAVERN = '20261204-120425-0b66'
 /** The Music drawer's own clutter: counts, timings, the hindsight run, the Reply quoted again, the
@@ -81,6 +83,8 @@ interface Feature {
   leftOut?: Partial<typeof KEEP_ALL>
   /** A Session put on Home beside another (`[session, after]`), where the showcase's list hasn't it. */
   onHome?: [string, string]
+  /** On Home in this Session's place (its clone, where it has one). */
+  inPlaceOf?: string
   /** Hidden in both takes. */
   always?: string[]
   /** Hidden in the clean take. */
@@ -415,6 +419,117 @@ function clipFeature(): Feature {
   }
 }
 
+/**
+ * The Camera beat on a Storyboard's Frame (`frame`, counted from 0): the pair's one-Frame Storyboard
+ * (`feature-camera`), or the Night Market Storyboard's last Frame, the same pair (`feature-camera-night`,
+ * the owner, 2026-12-12: the Storyboard filling in, then its last Frame edited).
+ */
+function cameraOn(name: string, clone: string, frame: number): Feature {
+  return {
+    // The Camera menu, and what it makes: the picture's Edit, the menu opened (drawn, as headless
+    // Chromium draws a select's list outside the page), From behind picked, its move written into
+    // the box, Send (the owner, 2026-12-09); the edit made, a timelapse; then Compare edits, the
+    // original facing us beside the edit models' turned-round versions. On a clone, as it edits.
+    // FLUX.3 Klein Edit (the Mac's mflux) hasn't edited the picture, so it starts from the Original.
+    name,
+    path: '/storyboards/:id',
+    clone,
+    clutter: [
+      // Clean, not literal (the owner, 2026-12-11): the Storyboard page it starts from without its
+      // Beat, Shows and sentences, or the picture's labels; in the viewer, the versions and the edit's
+      // own rows (Cancel, Redo, Delete, Same edit with…), Compare edits alone left to press, and the
+      // caption under the picture ("Editing · step 9 of 16" and the instruction): the sweep round the
+      // picture says it's being edited.
+      ...PICTURE, '[data-storyboard-side]', '[data-frame-editor]',
+      '[data-versions] [role="group"]', '[data-cancel-edit]', '[data-redo-edit]', '[data-delete-edit]',
+      '[data-same-edit]', '[data-viewer-caption]',
+      '[data-viewer-label]', '[data-edit-source]', 'label:has([data-edit-model])',
+      '[data-paint-tools] [role="group"]', 'label:has([data-brush-size])', 'label:has([data-brush-size]) ~ button',
+      // In Compare edits: the header's painted-areas switch and its how-to, and a picture's size,
+      // shown where the pointer is.
+      'label:has([data-show-areas])', 'label:has([data-show-areas]) + span', '[data-size]',
+    ],
+    // Each version's instruction, Pick, Picked and "As rendered" or "Edit 1" taken out, each
+    // model's name kept: hidden, they kept their room, and a version told in two lines had its
+    // picture drawn smaller (the owner, 2026-12-09: Qwen-Image 2.1 Edit's).
+    collapse: [
+      '[data-paint-tools] > p', '[data-told]', '[data-pick-edit]', '[data-picked]',
+      '[data-edit-compare] figcaption span.text-white\\/60',
+    ],
+    // The pair's picture on its Original (the owner, 2026-12-12: the take opened on an edit, the
+    // back view the beat goes on to make).
+    setUp: async (page, id) => {
+      const picked = await page.request.put(`/api/sessions/${id}/pictures/${frame}/picked`, { data: { picked: 0 } })
+      if (!picked.ok()) throw new Error(`Picked: ${picked.status()} ${await picked.text()}`)
+      await page.reload()
+      await page.waitForLoadState('networkidle')
+      // On the Frame, picked in the strip, as the take before it left the page (`feature-storyboard-night`).
+      if (frame > 0) {
+        await page.locator(`[data-tile="${frame}"]`).click()
+        await page.locator(`[data-tile="${frame}"][aria-current="true"]`).waitFor()
+        await page.waitForLoadState('networkidle')
+      }
+    },
+    act: async (page, id) => {
+      await pause(page, 1500)
+      await page.locator('[data-picture-image]').first().hover()
+      await pause(page, 500)
+      await clickAndMark(page, '[data-edit-button]', 'Edit')
+      // Its picker hidden in the clean take, so picked as the app's own change event would.
+      await page.locator('[data-edit-model]').evaluate((el: HTMLSelectElement, label) => {
+        el.value = [...el.options].find((o) => o.label === label)!.value
+        el.dispatchEvent(new Event('change'))
+      }, 'FLUX.3 Klein Edit · mflux')
+      await page.locator('[data-edit-source]', { hasText: 'Original' }).waitFor({ state: 'attached' })
+      await clear(page)
+      await pause(page, 1500)
+      await pickFromMenu(page, '[data-camera-move]', 'From behind', 'Camera: From behind')
+      await clear(page)
+      await pause(page, 2000)
+      await clickAndMark(page, '[data-send-edit]', 'Send')
+      await clear(page)
+      // The edit made, as a timelapse: two frames a second to its end.
+      await pause(page, 1500)
+      pace(500)
+      await idle(page, id)
+      pace(0)
+      await clear(page)
+      await pause(page, 2500)
+      await clickAndMark(page, '[data-compare-edits]', 'Compare edits')
+      await clear(page)
+      await pause(page, 1000)
+      // Zoomed in, every version following: slowly, for the edit to speed up (`moment`
+      // marks), as scrolls are taken. By a trackpad's pinch (the wheel with Ctrl held), which zooms
+      // smoothly: a small wheel step without it reads as a trackpad's scroll, which pans (2026-12-09).
+      const last = page.locator('[data-edit-compare] figure img').last()
+      const box = (await last.boundingBox())!
+      // On the old man, where the versions differ, his head and the towel over his shoulder both
+      // in (the owner, 2026-12-09), not the middle: the point under the pointer stays put as it
+      // zooms, about 2.5×.
+      // The pointer to his head, marked (`move`, "zoom") for the edit's pointer to go there and hold
+      // through the zoom, drawn as a magnifier (the owner, 2026-12-12: it faded away).
+      const [hx, hy] = [box.x + box.width * 0.3, box.y + box.height * 0.22]
+      const s = frameScale(page)
+      await page.mouse.move(hx, hy, { steps: 12 })
+      mark('move', 'zoom', [Math.round(hx * s), Math.round(hy * s)])
+      await pause(page, 400)
+      mark('moment', 'zoom')
+      // Half a step a wheel event, as the four pictures let Chromium take only ~7.6 screenshots a
+      // second: at -2, each screenshot zoomed ~3% further and the zoom played in jumps (2026-12-09).
+      await page.keyboard.down('Control')
+      for (let i = 0; i < 92; i++) {
+        await page.mouse.wheel(0, -1)
+        await pause(page, 100)
+      }
+      await page.keyboard.up('Control')
+      mark('move', 'zoomed', [Math.round(hx * s), Math.round(hy * s)])
+      mark('moment', 'zoomed')
+      await clear(page)
+      await pause(page, 3000)
+    },
+   }
+}
+
 /** Light to dark and back by the rail's theme button, on the page at `path`. */
 function themeOn(name: string, path: string, clutter: string[], more: Partial<Feature> = {}): Feature {
   return {
@@ -503,103 +618,8 @@ const FEATURES: Feature[] = [
       await pause(page, 1800)
     },
   },
-  {
-    // The Camera menu, and what it makes: the picture's Edit, the menu opened (drawn, as headless
-    // Chromium draws a select's list outside the page), From behind picked, its move written into
-    // the box, Send (the owner, 2026-12-09); the edit made, a timelapse; then Compare edits, the
-    // original facing us beside the edit models' turned-round versions. On a clone, as it edits.
-    // FLUX.3 Klein Edit (the Mac's mflux) hasn't edited the picture, so it starts from the Original.
-    name: 'feature-camera',
-    path: '/storyboards/:id',
-    clone: PAIR,
-    clutter: [
-      // Clean, not literal (the owner, 2026-12-11): the Storyboard page it starts from without its
-      // Beat, Shows and sentences, or the picture's labels; in the viewer, the versions and the edit's
-      // own rows (Cancel, Redo, Delete, Same edit with…), Compare edits alone left to press, and the
-      // caption under the picture ("Editing · step 9 of 16" and the instruction): the sweep round the
-      // picture says it's being edited.
-      ...PICTURE, '[data-storyboard-side]', '[data-frame-editor]',
-      '[data-versions] [role="group"]', '[data-cancel-edit]', '[data-redo-edit]', '[data-delete-edit]',
-      '[data-same-edit]', '[data-viewer-caption]',
-      '[data-viewer-label]', '[data-edit-source]', 'label:has([data-edit-model])',
-      '[data-paint-tools] [role="group"]', 'label:has([data-brush-size])', 'label:has([data-brush-size]) ~ button',
-      // In Compare edits: the header's painted-areas switch and its how-to, and a picture's size,
-      // shown where the pointer is.
-      'label:has([data-show-areas])', 'label:has([data-show-areas]) + span', '[data-size]',
-    ],
-    // Each version's instruction, Pick, Picked and "As rendered" or "Edit 1" taken out, each
-    // model's name kept: hidden, they kept their room, and a version told in two lines had its
-    // picture drawn smaller (the owner, 2026-12-09: Qwen-Image 2.1 Edit's).
-    collapse: [
-      '[data-paint-tools] > p', '[data-told]', '[data-pick-edit]', '[data-picked]',
-      '[data-edit-compare] figcaption span.text-white\\/60',
-    ],
-    // The pair's picture on its Original (the owner, 2026-12-12: the take opened on an edit, the
-    // back view the beat goes on to make).
-    setUp: async (page, id) => {
-      const picked = await page.request.put(`/api/sessions/${id}/pictures/0/picked`, { data: { picked: 0 } })
-      if (!picked.ok()) throw new Error(`Picked: ${picked.status()} ${await picked.text()}`)
-      await page.reload()
-      await page.waitForLoadState('networkidle')
-    },
-    act: async (page, id) => {
-      await pause(page, 1500)
-      await page.locator('[data-picture-image]').first().hover()
-      await pause(page, 500)
-      await clickAndMark(page, '[data-edit-button]', 'Edit')
-      // Its picker hidden in the clean take, so picked as the app's own change event would.
-      await page.locator('[data-edit-model]').evaluate((el: HTMLSelectElement, label) => {
-        el.value = [...el.options].find((o) => o.label === label)!.value
-        el.dispatchEvent(new Event('change'))
-      }, 'FLUX.3 Klein Edit · mflux')
-      await page.locator('[data-edit-source]', { hasText: 'Original' }).waitFor({ state: 'attached' })
-      await clear(page)
-      await pause(page, 1500)
-      await pickFromMenu(page, '[data-camera-move]', 'From behind', 'Camera: From behind')
-      await clear(page)
-      await pause(page, 2000)
-      await clickAndMark(page, '[data-send-edit]', 'Send')
-      await clear(page)
-      // The edit made, as a timelapse: two frames a second to its end.
-      await pause(page, 1500)
-      pace(500)
-      await idle(page, id)
-      pace(0)
-      await clear(page)
-      await pause(page, 2500)
-      await clickAndMark(page, '[data-compare-edits]', 'Compare edits')
-      await clear(page)
-      await pause(page, 1000)
-      // Zoomed in, every version following: slowly, for the edit to speed up (`moment`
-      // marks), as scrolls are taken. By a trackpad's pinch (the wheel with Ctrl held), which zooms
-      // smoothly: a small wheel step without it reads as a trackpad's scroll, which pans (2026-12-09).
-      const last = page.locator('[data-edit-compare] figure img').last()
-      const box = (await last.boundingBox())!
-      // On the old man, where the versions differ, his head and the towel over his shoulder both
-      // in (the owner, 2026-12-09), not the middle: the point under the pointer stays put as it
-      // zooms, about 2.5×.
-      // The pointer to his head, marked (`move`, "zoom") for the edit's pointer to go there and hold
-      // through the zoom, drawn as a magnifier (the owner, 2026-12-12: it faded away).
-      const [hx, hy] = [box.x + box.width * 0.3, box.y + box.height * 0.22]
-      const s = frameScale(page)
-      await page.mouse.move(hx, hy, { steps: 12 })
-      mark('move', 'zoom', [Math.round(hx * s), Math.round(hy * s)])
-      await pause(page, 400)
-      mark('moment', 'zoom')
-      // Half a step a wheel event, as the four pictures let Chromium take only ~7.6 screenshots a
-      // second: at -2, each screenshot zoomed ~3% further and the zoom played in jumps (2026-12-09).
-      await page.keyboard.down('Control')
-      for (let i = 0; i < 92; i++) {
-        await page.mouse.wheel(0, -1)
-        await pause(page, 100)
-      }
-      await page.keyboard.up('Control')
-      mark('move', 'zoomed', [Math.round(hx * s), Math.round(hy * s)])
-      mark('moment', 'zoomed')
-      await clear(page)
-      await pause(page, 3000)
-    },
-  },
+  cameraOn('feature-camera', PAIR, 0),
+  cameraOn('feature-camera-night', NIGHT_STORYBOARD, 7),
   {
     // Compare: the landscape Chain's 11 Image Models, panned across; then its style scores.
     name: 'feature-compare',
@@ -799,6 +819,42 @@ const FEATURES: Feature[] = [
       await pause(page, 3000)
     },
   },
+  {
+    // The Night Market as a Storyboard (the owner, 2026-12-12), in place of the Kestrel: from Home
+    // into its eight Frames, Render all, All Frames, the renders (Krea 2 on the PC) as a timelapse,
+    // then its last Frame picked, the rooftop pair, which `feature-camera-night` goes on to edit. In
+    // light, as acts 1 and 2. Its Krea 2 pictures left out of the clone, so they're rendered on camera.
+    name: 'feature-storyboard-night',
+    path: '/',
+    clone: NIGHT_STORYBOARD,
+    inPlaceOf: KESTREL,
+    leftOut: { imageModels: ['krea-2-lora'] },
+    store: { 'all-frames-mode': 'frames' },
+    // The 1280 window of act 3's other takes (the owner, 2026-12-12: at 960 the page looked zoomed in
+    // beside them), All Frames laid out four across so the eight fill the frame, as at 960.
+    css: '[data-sheet] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }',
+    clutter: [...PICTURE, '[data-frame-count]', 'label:has([data-search])', '[data-sheet-tile] > span.line-clamp-1', '[data-sheet-star]'],
+    collapse: ['[data-frame-editor]', '[data-storyboard-side] > :not(:first-child)'],
+    act: async (page, id) => {
+      await openFromHome(page, id, '[data-render-all]')
+      await clickAndMark(page, '[data-render-all]', 'Render all')
+      await clear(page)
+      await pause(page, 1200)
+      await clickAndMark(page, '[data-all-frames-button]', 'All Frames')
+      await page.locator('[data-all-frames]').waitFor()
+      await clear(page)
+      await pause(page, 1500)
+      mark('moment', 'renders')
+      pace(250)
+      await idle(page, id)
+      pace(0)
+      mark('moment', 'rendered')
+      await pause(page, 1500)
+      await clickAndMark(page, '[data-sheet-tile="7"]', 'Frame 8')
+      await clear(page)
+      await pause(page, 1500)
+    },
+  },
   sheetsFeature(),
   {
     // An Upscale (SeedVR2 on the PC): from Home into the Kestrel, Frame 5 (Ruth's close-up, a gritty
@@ -892,6 +948,7 @@ export default async function features(opts: { dark?: boolean; clean?: boolean }
     }
     const sessions = HOME_SESSIONS.flatMap((s) => {
       const here = s === feature.clone ? clone! : s
+      if (s === feature.inPlaceOf) return [clone ?? feature.clone!]
       return feature.onHome?.[1] === s ? [here, feature.onHome[0]] : [here]
     })
     const viewport = feature.viewport ?? { width: 1280, height: 720 }

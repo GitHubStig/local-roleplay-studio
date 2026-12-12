@@ -114,11 +114,13 @@ function PlayedMusic({ marks, pieces, seconds }: { marks: Marks | undefined; pie
 }
 
 /** Clicks in runs, split where two are far apart. */
-function runsOf<T extends { clickAt: number }>(clicks: T[]): T[][] {
+function runsOf<T extends { clickAt: number; press?: boolean }>(clicks: T[]): T[][] {
   const runs: T[][] = []
   for (const c of clicks) {
     const run = runs[runs.length - 1]
-    if (run && c.clickAt - run[run.length - 1].clickAt < APART) run.push(c)
+    // A point the pointer only moves through (a drag's turn, a zoom's end) stays on its path, however
+    // long after: split there, the pointer left mid-zoom (2026-12-12, Act3-CameraNight's 2.58 s).
+    if (run && (c.press === false || c.clickAt - run[run.length - 1].clickAt < APART)) run.push(c)
     else runs.push([c])
   }
   return runs

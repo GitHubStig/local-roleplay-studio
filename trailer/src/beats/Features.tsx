@@ -72,6 +72,34 @@ export const storyboard = featureBeat({
   pieces: [{ from: 0, to: 8.7 }, { from: 8.7, to: 770.1, rate: 160 }, { from: 770.1, to: 772.9 }],
 }, 0)
 /**
+ * The Night Market as a Storyboard into the Camera edit (the owner, 2026-12-12): its eight Frames
+ * rendered (Krea 2 on the PC, ~142 s, at 30×, from a file of its own), its last Frame, the rooftop
+ * pair, picked in All Frames (`feature-storyboard-night`); then cut on that click to the Camera beat
+ * on it (`feature-camera-night`): From behind, Send, the edit (8.3–101.4 s) in a second at 93×, and
+ * Compare edits zoomed on Kenji's head, the pointer a magnifier. The pair leads on to the montage's
+ * orbit. In light.
+ */
+export const storyboardNight = featureBeat({
+  id: 'Act3-StoryboardNight',
+  take: 'feature-storyboard-night',
+  // At 1280, as act 3's other takes (2026-12-12); cut just after Frame 8's tile is clicked
+  // (152.86 s), before the page shows its Beat's words.
+  pieces: [{ from: 0, to: 8.7 }, { from: 8.7, to: 151.2, rate: 30 }, { from: 151.2, to: 153.0 }],
+}, 0)
+export const cameraNight = featureBeat({
+  id: 'Act3-CameraNight',
+  take: 'feature-camera-night',
+  pieces: [
+    { from: 1.0, to: 5.1 },
+    { from: 5.1, to: 7.5, rate: 2 },
+    { from: 7.5, to: 8.3 },
+    { from: 8.3, to: 101.4, rate: 93 },
+    { from: 101.4, to: 105.0 },
+    { from: 105.0, to: 116.9, rate: 6 },
+    { from: 116.9, to: 119.9 },
+  ],
+}, 0)
+/**
  * Looks and Cast: from Home, the tavern's Scenario, Start's menu with Reference sheets on, Start; the
  * wait for the page and the Cast and Look written at 4×, the five sheets (~210 s on the PC) at 40× from
  * a file of their own, and the scroll down the People at 10×, cut with the last sheet, the Nightjar's, in view (274 s).
@@ -176,10 +204,13 @@ export const music = featureBeat({
 }, 0)
 
 export const FEATURES = [
-  camera,
-  playRed, playFenris, playGuest, playDuchess, storyboard, sheets, modern, modernCompare, upscale,
+  storyboardNight, cameraNight,
+  playRed, playFenris, playGuest, playDuchess, sheets, modern, modernCompare, upscale,
   sharpCave, sharpTunnel, clipMake, clipsGrid,
 ]
+
+/** The Kestrel's Storyboard and the pair's own Camera beat, replaced in act 3 by the Night Market's (2026-12-12): to compare. */
+export const REPLACED = [storyboard, camera]
 
 /** Put aside for the second, extended trailer (the owner, 2026-12-11), not in act 3. */
 export const EXTENDED = [chain, models, music]
