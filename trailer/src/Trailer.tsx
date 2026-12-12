@@ -14,7 +14,7 @@ import { themeSwitch } from './beats/Theme.tsx'
 import { scroll } from './beats/Scroll.tsx'
 import { begins } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
-import { voice, voiceSpoken } from './beats/Voice.tsx'
+import { voice } from './beats/Voice.tsx'
 import { LOOK, ScreenLook, vignetteAt } from './ScreenLook.tsx'
 import { RoomTone } from './Sounds.tsx'
 import { FPS, frames } from './video.ts'
@@ -28,19 +28,15 @@ export const ACT_1: Beat[] = [brief, expand, storyToStart, begins]
 
 /**
  * Act 2, it comes alive: a Message sent and answered, Suggest, the story scrolled on to Frame 6,
- * then Kael's voice, the pointer pressing each Listen, and the music switched on, the first Cue
- * (fiddle and cello) playing out of the act.
+ * then Kael's voice, a ring round each speaker as it starts (the owner's pick, 2026-12-11, over the
+ * pointer pressing each Listen); a second into his line the camera goes for the Music switch, the
+ * line going on under it and faded as the switch is flipped, the first Cue (fiddle and cello)
+ * playing out of the act (2026-12-12).
  */
 export const ACT_2: Beat[] = [message, suggest, scroll, voice, music]
 
-/** Act 2 with the voice spoken with no click, a ring round each speaker as it starts: to compare. */
-export const ACT_2_SPOKEN: Beat[] = [message, suggest, scroll, voiceSpoken, music]
-
-/**
- * Act 2 with Suggest pressed twice, the first Message another, the second 0b66's (the owner,
- * 2026-12-09), and the voice spoken, the owner's preference: to compare.
- */
-export const ACT_2_SUGGEST_TWICE: Beat[] = [message, suggestTwice, scroll, voiceSpoken, music]
+/** Act 2 with Suggest pressed twice, the first Message another, the second 0b66's (the owner, 2026-12-09): for the extended trailer. */
+export const ACT_2_SUGGEST_TWICE: Beat[] = [message, suggestTwice, scroll, voice, music]
 
 /**
  * Act 3, the tools, faster and faster: opening on the theme switched to dark (the owner, 2026-12-11:

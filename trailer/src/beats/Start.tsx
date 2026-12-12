@@ -14,15 +14,17 @@ import { TitleBand } from '../TitleBand.tsx'
 import type { Beat } from './beat.ts'
 
 const FORMING: Piece[] = [
-  // The empty frame while the Text Model loads (2026-12-09's take, without the progress line).
-  { from: 1.5, to: 6.6, rate: 3 },
+  // The empty frame while the Text Model loads (2026-12-09's take, without the progress line), at 6×:
+  // about a second before the Reply comes (the owner, 2026-12-12: nearly 3 s of waiting).
+  { from: 1.5, to: 6.6, rate: 6 },
   // The Reply coming in as it's written (6.72 to 8.72 s): the Thought, what Kael does, his line.
-  { from: 6.6, to: 9.3 },
-  // The Image Prompt written and the render begun ("Rendering…"), the frame still empty.
-  { from: 9.3, to: 20.8, rate: 8 },
-  // The picture forming, from a dark first preview (20.88 s) to the finished one (25.95 s), and a
-  // moment held.
-  { from: 20.8, to: 26.1, rate: 1.1 },
+  { from: 6.6, to: 8.8 },
+  // From the line's last letter: the Image Prompt written and the render begun ("Rendering…"), the
+  // frame still empty, at 30× (0.4 s, from a file of its own), and the picture forming, from a dark
+  // first preview (20.88 s) to the finished one (25.95 s), at 9× (0.6 s): the picture there a second
+  // after the line's last letter (the owner, 2026-12-12: 6.7 s before); then a moment held.
+  { from: 8.8, to: 20.8, rate: 30 },
+  { from: 20.8, to: 26.1, rate: 9 },
   { from: 26.1, to: 27.1 },
 ]
 /** The empty frame giving way to the first, dark preview, eased (`Dissolve`). */

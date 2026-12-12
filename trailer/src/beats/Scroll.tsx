@@ -62,6 +62,8 @@ export const STAGE_END: View = stageAt(STAGE_ZOOM.to, K)
  */
 const STRIP_ZOOM = 0.515
 export const STRIP_END: View = { x: 2650, y: 720 / STRIP_ZOOM, zoom: STRIP_ZOOM }
+/** The scroll's end, a little wider (act 1's push in, undone). */
+const WIDER = STRIP_ZOOM * (STAGE_ZOOM.from / STAGE_ZOOM.to)
 
 /**
  * Close on Frame 6's Thought (its line and speaker at 2943–4723 × 1090–1201, measured), in a band of
@@ -115,7 +117,9 @@ function Scroll() {
   const fading = since < FADE && before !== picked
   const keys: Key[] = [
     { t: 0, ...STRIP_END },
-    { t: HOLD + SCROLLING, ...STRIP_END, zoom: STRIP_ZOOM * (STAGE_ZOOM.from / STAGE_ZOOM.to) },
+    // A little wider as it scrolls, its top kept at the page's (the owner, 2026-12-12: zooming out
+    // round a fixed centre showed a band of the stage's colour above the header).
+    { t: HOLD + SCROLLING, ...STRIP_END, zoom: WIDER, y: 720 / WIDER },
     { t: SECONDS, ...THOUGHT_VIEW },
   ]
   const picture = (frame: number, opacity = 1) => (

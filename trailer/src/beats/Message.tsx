@@ -11,7 +11,7 @@
  * Both takes wide, 3840 across (`record`'s `width`), so the camera can move over them and push in on
  * the box and stay sharp; act 1's framing, measured on a 2560 take, is scaled to match (`K`).
  */
-import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { AbsoluteFill, Audio, Freeze, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { Camera, type Key, type View } from '../camera.tsx'
 import { Capture, Dissolve, type Size } from '../Capture.tsx'
 import { PICTURE, STAGE, STAGE_COLOUR, STAGE_ZOOM, stageAt } from './Start.tsx'
@@ -78,16 +78,18 @@ function StageOnly({ bottom, stripFrom, children }: { bottom: [number, number][]
  * to Enter at 22.55 s, Kael's card waiting ("…", the Text Model thinking) to 30.43 s, his Reply
  * streaming in to 32.43 s, where the page moves to Frame 2's empty frame, "Rendering…" while its Image
  * Prompt is written and the render queued, to 46.63 s, then the picture forming from a dark first
- * preview (a preview a second) to 50.67 s.
+ * preview (a preview a second) to 50.67 s. The wait and the picture forming in 1 s together (the owner,
+ * 2026-12-12: they took 5.6 s), the wait at 35× (0.4 s, from a file of its own), the forming at 7×.
  */
 const PIECES: Piece[] = [
   { from: 0, to: 1.4 },
   { from: 1.4, to: 22.6, rate: 3.5 },
   { from: 22.6, to: 30.3, rate: 7 },
   { from: 30.3, to: 32.5 },
-  { from: 32.5, to: 46.6, rate: 8 },
-  { from: 46.6, to: 50.8, rate: 1.1 },
-  { from: 50.8, to: 52.4 },
+  { from: 32.5, to: 46.6, rate: 35 },
+  { from: 46.6, to: 50.8, rate: 7 },
+  // The finished picture held, at 2× (the owner, 2026-12-12: 2 s quicker from it to Suggest).
+  { from: 50.8, to: 52.4, rate: 2 },
 ]
 const at = (t: number) => shownAt(PIECES, t) ?? 0
 const ENTER = at(22.55)
@@ -138,17 +140,28 @@ interface Part {
 /**
  * Suggest (2026-12-09, wide): down from the stage to the box, Suggest pressed at 2.65 s, the box
  * empty while it writes (sped up), its Message in at 7.32 s and held to read, a little slowed (the
- * page doesn't move), then back up to the stage, where the scroll on to Frame 6 begins (`Scroll.tsx`).
+ * page doesn't move), then Send pressed (drawn by the edit: the take doesn't press it) and the box
+ * emptied, then back up to the stage, where the scroll on to Frame 6 begins (`Scroll.tsx`). The way
+ * down to Suggest at 1.8× and its wait at 8× (the owner, 2026-12-12: quicker, Suggest more instant).
  */
 const SUGGESTED: Part = {
   name: 'suggest-clean',
   pieces: [
-    { from: 0.3, to: 2.9 },
-    { from: 2.9, to: 7.25, rate: 4 },
-    { from: 7.25, to: 10.65, rate: 0.8 },
+    { from: 0.3, to: 2.9, rate: 1.8 },
+    { from: 2.9, to: 7.25, rate: 8 },
+    { from: 7.25, to: 10.58, rate: 0.8 },
   ],
   clicks: ['Suggest'],
 }
+/** When the camera starts down to the box, and is there: before Suggest is pressed (1.3 s in). */
+const DOWN_FROM = 0.15
+const DOWN_AT = 1.0
+/** Send, in the take's pixels, pressed this long before the camera goes back up (the owner, 2026-12-12). */
+const SEND: [number, number] = [2993, 2018]
+const SEND_BEFORE_UP = 0.35
+/** The box, a little beyond it, and when in the take it was empty (while Suggest wrote). */
+const BOX = { left: 800, right: 3200, top: 1800, bottom: 2160 }
+const EMPTY_AT = 5.0
 
 /**
  * Suggest pressed twice (the owner, 2026-12-09: a player who doesn't like what it wrote presses it
@@ -223,14 +236,15 @@ function Suggest({ parts }: { parts: Part[] }) {
   const t = useCurrentFrame() / useVideoConfig().fps
   const seconds = partsSeconds(parts)
   const toStage = seconds - 1.35
+  const sendAt = toStage - SEND_BEFORE_UP
   const starts = parts.map((_, i) => partsSeconds(parts.slice(0, i)))
   return (
     <AbsoluteFill>
       <Camera
         keys={[
           { t: 0, ...STAGE_END },
-          { t: 0.3, ...STAGE_END },
-          { t: 1.5, ...BOX_VIEW },
+          { t: DOWN_FROM, ...STAGE_END },
+          { t: DOWN_AT, ...BOX_VIEW },
           { t: toStage, ...boxView(BOX_VIEW.zoom + 0.04), ease: (u) => u },
           { t: seconds, ...RAISED },
         ]}
@@ -238,18 +252,23 @@ function Suggest({ parts }: { parts: Part[] }) {
         height={SIZE.height}
         background={STAGE_COLOUR}
       >
-        <StageOnly bottom={[[0.3, REPLY_BOTTOM], [1.5, BEYOND], [toStage, BEYOND], [seconds, REPLY_BOTTOM]]} stripFrom={STRIP_OPENS}>
+        <StageOnly bottom={[[DOWN_FROM, REPLY_BOTTOM], [DOWN_AT, BEYOND], [toStage, BEYOND], [seconds, REPLY_BOTTOM]]} stripFrom={STRIP_OPENS}>
           {parts.map((part, i) => <BoxTake key={i} part={part} from={starts[i]} />)}
+          <Sent at={sendAt} />
           {/* The scroll's strip, six Frames with Frame 2 picked, over this take's two: the same on both sides of the cut. */}
           <Img
             src={staticFile('captures/scroll-strip-2-clean.png')}
             style={{ position: 'absolute', left: STRIP_AT.left * (K / SCROLL_K), top: STRIP_AT.top * (K / SCROLL_K), width: 4928 * (K / SCROLL_K) }}
           />
           {parts.map((part, i) => <BoxPointers key={i} part={part} from={starts[i]} />)}
+          <Pointer at={SEND} clickAt={sendAt} from={[SEND[0] - 300, SEND[1] + 330]} to={[SEND[0] + 160, SEND[1] + 380]} size={84} />
         </StageOnly>
         <TitleBand k={K / SCROLL_K} strip={t >= STRIP_OPENS} />
       </Camera>
       {parts.map((part, i) => <BoxSounds key={i} part={part} from={starts[i]} />)}
+      <Sequence from={Math.round(sendAt * useVideoConfig().fps)} layout='none'>
+        <Audio src={staticFile('sounds/click.wav')} />
+      </Sequence>
     </AbsoluteFill>
   )
 }
@@ -288,5 +307,29 @@ export const suggestTwice: Beat = {
 
 function suggestVignette(parts: Part[]): VignetteKey[] {
   const seconds = partsSeconds(parts)
-  return [{ t: 0.3 }, { t: 1.5, ...ON_BOX }, { t: seconds - 1.35, ...ON_BOX }, { t: seconds }]
+  return [{ t: DOWN_FROM }, { t: DOWN_AT, ...ON_BOX }, { t: seconds - 1.35, ...ON_BOX }, { t: seconds }]
+}
+
+/**
+ * The box emptied as Send is pressed: the take's box from while Suggest wrote (the page the same
+ * either side), laid over it just after the click, faded in over a few frames.
+ */
+function Sent({ at }: { at: number }) {
+  const { fps } = useVideoConfig()
+  const t = useCurrentFrame() / fps - at - 0.08
+  if (t < 0) return null
+  const { left, right, top, bottom } = BOX
+  return (
+    <AbsoluteFill
+      style={{
+        ...SIZE,
+        opacity: interpolate(t, [0, 0.12], [0, 1], { extrapolateRight: 'clamp' }),
+        clipPath: `inset(${top}px ${SIZE.width - right}px ${SIZE.height - bottom}px ${left}px)`,
+      }}
+    >
+      <Freeze frame={0}>
+        <OffthreadVideo src={staticFile('captures/suggest-clean.mp4')} trimBefore={EMPTY_AT * fps} muted style={{ position: 'absolute', left: 0, top: 0, ...SIZE }} />
+      </Freeze>
+    </AbsoluteFill>
+  )
 }

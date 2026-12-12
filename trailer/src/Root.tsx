@@ -4,9 +4,7 @@
  */
 import { AbsoluteFill, Audio, Composition, Folder, staticFile } from 'remotion'
 import { EXTENDED } from './beats/Features.tsx'
-import { Act, ACT_1, ACT_2, ACT_2_SPOKEN, ACT_2_SUGGEST_TWICE, ACT_3, actSeconds } from './Trailer.tsx'
-import { voiceSpoken } from './beats/Voice.tsx'
-import { suggestTwice } from './beats/Message.tsx'
+import { Act, ACT_1, ACT_2, ACT_2_SUGGEST_TWICE, ACT_3, actSeconds } from './Trailer.tsx'
 import { orbitFlick } from './beats/OrbitFlick.tsx'
 import { endIcon } from './beats/EndIcon.tsx'
 import { FONTS, HorizonLine } from './beats/HorizonLine.tsx'
@@ -34,20 +32,8 @@ export function Root() {
         ))}
       </Folder>
       <Composition id='Act2' component={() => <Act beats={ACT_2} room />} durationInFrames={actSeconds(ACT_2)} {...size} />
-      <Composition
-        id='Act2-spoken'
-        component={() => <Act beats={ACT_2_SPOKEN} room />}
-        durationInFrames={actSeconds(ACT_2_SPOKEN)}
-        {...size}
-      />
-      <Composition
-        id='Act2-suggest-twice'
-        component={() => <Act beats={ACT_2_SUGGEST_TWICE} room />}
-        durationInFrames={actSeconds(ACT_2_SUGGEST_TWICE)}
-        {...size}
-      />
       <Folder name='Act2-beats'>
-        {[...ACT_2, voiceSpoken, suggestTwice].map((b) => (
+        {ACT_2.map((b) => (
           <Composition
             key={b.id}
             id={b.id}
@@ -71,6 +57,12 @@ export function Root() {
       </Folder>
       {/* Put aside for the second, extended trailer (the owner, 2026-12-11). */}
       <Folder name='Extended-beats'>
+        <Composition
+          id='Act2-suggest-twice'
+          component={() => <Act beats={ACT_2_SUGGEST_TWICE} room />}
+          durationInFrames={actSeconds(ACT_2_SUGGEST_TWICE)}
+          {...size}
+        />
         {EXTENDED.map((b) => (
           <Composition
             key={b.id}

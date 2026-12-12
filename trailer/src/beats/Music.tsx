@@ -1,5 +1,6 @@
 /**
- * Act 2's end: the Music switch flipped on after Kael's line, so a Cue plays out of the act. On from
+ * Act 2's end: the Music switch flipped on as Kael's line goes on, so a Cue plays out of the act: the
+ * line carried on from the voice beat under the camera's rise, faded from the click (2026-12-12). On from
  * the voice beat without a cut (the owner, 2026-12-09): the take (`music-clean.mp4`, `music.ts`) is
  * wide, 5120 across, on the page as the voice take leaves it (its first frame the voice take's last
  * but for the header, which the voice beat never shows: 0.1% of pixels differ noticeably), so the
@@ -11,7 +12,7 @@
  * owner's pick, 2026-12-08), which the app plays at Frames 1–3, rather than Frame 6's own (aa77b6bf,
  * driving, with a squeezebox), which the take played and the owner didn't like.
  */
-import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { AbsoluteFill, Audio, Freeze, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { Camera, type Key, type View } from '../camera.tsx'
 import { Capture } from '../Capture.tsx'
 import { clickOf, useMarks } from '../marks.ts'
@@ -23,7 +24,7 @@ import type { Beat } from './beat.ts'
 import { TitleBand } from '../TitleBand.tsx'
 import { SIZE, STAGE_AND_STRIP, STAGE_HERE } from './Scroll.tsx'
 import { STAGE_COLOUR } from './Start.tsx'
-import { SPOKEN_VIEW } from './Voice.tsx'
+import { LINE_CUT, LINE_HEARD, SPOKEN_VIEW } from './Voice.tsx'
 
 /**
  * The take (2026-12-09): the switch clicked at 2.064 s, on (`plays`) at 2.146 s, its icon lit from
@@ -93,6 +94,43 @@ function CueSound({ seconds }: { seconds: number }) {
   )
 }
 
+/**
+ * The rest of Kael's line, from where the voice beat left it, under the camera's rise to the switch,
+ * faded out from the click so the Cue is heard (the owner, 2026-12-12).
+ */
+const LINE_FADE = 0.5
+function LineGoesOn() {
+  const { fps } = useVideoConfig()
+  return (
+    <Sequence durationInFrames={Math.round((CLICK + LINE_FADE) * fps)} layout='none'>
+      <Audio
+        src={staticFile(LINE_CUT)}
+        trimBefore={Math.round(LINE_HEARD * fps)}
+        volume={(f) => interpolate(f / fps, [CLICK, CLICK + LINE_FADE], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}
+      />
+    </Sequence>
+  )
+}
+
+/**
+ * The line's speaker as it plays (■), from the voice take, laid over this take's (taken after the
+ * line had ended) while the line goes on, so the page agrees with what's heard.
+ */
+const SPEAKER = { left: 3915, top: 2305, right: 3995, bottom: 2375 }
+function StillPlaying() {
+  const { fps } = useVideoConfig()
+  const { left, top, right, bottom } = SPEAKER
+  return (
+    <Sequence durationInFrames={Math.round((CLICK + LINE_FADE) * fps)} layout='none'>
+      <AbsoluteFill style={{ ...SIZE, clipPath: `inset(${top}px ${SIZE.width - right}px ${SIZE.height - bottom}px ${left}px)` }}>
+        <Freeze frame={0}>
+          <OffthreadVideo src={staticFile('captures/voice-clean.mp4')} trimBefore={9 * fps} muted style={{ position: 'absolute', left: 0, top: 0, ...SIZE }} />
+        </Freeze>
+      </AbsoluteFill>
+    </Sequence>
+  )
+}
+
 function Music() {
   const t = useCurrentFrame() / useVideoConfig().fps
   const marks = useMarks('music-clean')
@@ -104,6 +142,7 @@ function Music() {
       <Camera keys={KEYS} width={SIZE.width} height={SIZE.height} background={STAGE_COLOUR}>
         <Only area={{ ...STAGE_HERE, top }} fade={28} background={STAGE_COLOUR}>
           <Capture name='music-clean' pieces={PIECES} size={SIZE} />
+          <StillPlaying />
         </Only>
         <TitleBand k={1} title={t < HEADER_IN} strip />
         {click && (
@@ -112,6 +151,7 @@ function Music() {
       </Camera>
       <Sounds marks={marks} pieces={PIECES} />
       <CueSound seconds={seconds} />
+      <LineGoesOn />
     </AbsoluteFill>
   )
 }

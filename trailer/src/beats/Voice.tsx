@@ -3,19 +3,18 @@
  * the first sound besides typing), on from the scroll down to it (`Scroll.tsx`) without a cut: the
  * take wide, 5120 across, on the same page as the scroll's stills, the camera closing on the Reply. The sound decided (the owner, 2026-12-08): the Thought to "This
  * one.", its 1.3 s pause after "looks." cut from picture and sound together (the close-up doesn't
- * change over it); then the line to "Now stay quiet.", where the beat ends. The camera starts close
- * on the Thought and glides down to the line as it's spoken, the paragraph between out of focus.
+ * change over it); then the line, a second of it, where the beat ends and the music beat carries the
+ * line on (the owner, 2026-12-12). The camera starts close on the Thought and glides down to the line
+ * as it's spoken, the paragraph between out of focus.
  *
- * Made two ways, to compare in the cut (the owner, 2026-12-08, as a viewer might think every line
- * has to be clicked): `voice`, the pointer clicking each speaker; `voiceSpoken`, no pointer, a soft
- * ring round each speaker as its clip starts, so it reads as spoken rather than worked for.
+ * No pointer: a soft ring round each speaker as its clip starts, so it reads as spoken rather than
+ * worked for (the owner's pick, 2026-12-11, over the pointer clicking each speaker, as a viewer might
+ * think every line has to be clicked; that version is in git).
  */
 import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { Camera, type Key, type View } from '../camera.tsx'
 import { Capture } from '../Capture.tsx'
 import { clickOf, type Mark, useMarks } from '../marks.ts'
-import { Pointer } from '../Pointer.tsx'
-import { Sounds } from '../Sounds.tsx'
 import { type Piece, piecesSeconds, shownAt } from '../timeline.ts'
 import { TitleBand } from '../TitleBand.tsx'
 import type { Beat } from './beat.ts'
@@ -35,17 +34,28 @@ const LINE = { cut: 'voices/speech-5-cut.wav', quiet: 7.18, fade: 0.25 }
 /** When the Thought started in the take (its `plays` mark, 2026-12-09's), and the line. */
 const THOUGHT_PLAYS = 2.696
 const LINE_PLAYS = 7.323
+/** Where "This one." starts and the Thought ends, in the take (its word times, 3.00 and 3.92 s in). */
+const THIS_ONE = THOUGHT_PLAYS + 3.0
+const THOUGHT_END = THOUGHT_PLAYS + 3.95
 
 /**
- * The capture, from the pointer's glide to the first speaker, with the Thought's pause cut (from
- * where "looks." ends to where "This one." starts, less a breath), to just after "quiet.".
+ * How much of the line is heard before the music beat takes over (the owner, 2026-12-12): a second
+ * in, the camera starts for the Music switch, the line going on under it until the switch is
+ * flipped, then faded so the Cue is heard (`Music.tsx`).
  */
-const take = (from: number): Piece[] => [
-  { from, to: THOUGHT_PLAYS + THOUGHT.looks },
-  { from: THOUGHT_PLAYS + THOUGHT.thisOne, to: LINE_PLAYS + LINE.quiet + LINE.fade + 0.15 },
+export const LINE_HEARD = 1.0
+export const LINE_CUT = LINE.cut
+/**
+ * The capture, with the Thought's pause cut (from where "looks." ends to where "This one." starts,
+ * less a breath), to a second into the line.
+ */
+const PIECES: Piece[] = [
+  { from: 2.25, to: THOUGHT_PLAYS + THOUGHT.looks },
+  { from: THOUGHT_PLAYS + THOUGHT.thisOne, to: THOUGHT_END },
+  // The wait from the Thought's end to the line, at 3× (the owner, 2026-12-12: the pan over it).
+  { from: THOUGHT_END, to: LINE_PLAYS - 0.05, rate: 3 },
+  { from: LINE_PLAYS - 0.05, to: LINE_PLAYS + LINE_HEARD },
 ]
-const WITH_POINTER = take(1.55)
-const SPOKEN = take(2.25)
 
 /** Close on the line as it's spoken, where the beat ends and the music beat begins. */
 export const SPOKEN_VIEW: View = { x: 3833, y: 2050, zoom: 1.02, blur: 7, focus: 3000, aspect: 0.3, fx: 3833, fy: 2180 }
@@ -58,10 +68,11 @@ function keys(pieces: Piece[]): Key[] {
   const line = shownAt(pieces, LINE_PLAYS)!
   const thought = THOUGHT_VIEW
   const spoken = SPOKEN_VIEW
+  // From as "This one." starts (the owner, 2026-12-12), landing on the line as it's spoken.
   return [
     { t: 0, ...thought },
-    { t: line - 0.7, ...thought },
-    { t: line + 0.5, ...spoken },
+    { t: shownAt(pieces, THIS_ONE)!, ...thought },
+    { t: line + 0.05, ...spoken },
   ]
 }
 
@@ -109,15 +120,15 @@ function Voices({ pieces }: { pieces: Piece[] }) {
       <Sequence from={f(shownAt(pieces, THOUGHT_PLAYS)!)} durationInFrames={f(THOUGHT.cutSeconds)} layout='none'>
         <Audio src={staticFile(THOUGHT.cut)} />
       </Sequence>
-      <Sequence from={f(shownAt(pieces, LINE_PLAYS)!)} durationInFrames={f(LINE.quiet + LINE.fade)} layout='none'>
+      <Sequence from={f(shownAt(pieces, LINE_PLAYS)!)} durationInFrames={f(LINE_HEARD)} layout='none'>
         <Audio src={staticFile(LINE.cut)} />
       </Sequence>
     </>
   )
 }
 
-function Voice({ pointer }: { pointer: boolean }) {
-  const pieces = pointer ? WITH_POINTER : SPOKEN
+function Voice() {
+  const pieces = PIECES
   const marks = useMarks('voice-clean')
   const thought = clickOf(marks, 'Listen to the Thought')
   const line = clickOf(marks, 'Listen')
@@ -130,16 +141,9 @@ function Voice({ pointer }: { pointer: boolean }) {
           <Capture name='voice-clean' pieces={pieces} size={SIZE} />
         </Only>
         <TitleBand k={1} strip />
-        {pointer && thought && at(thought) !== undefined && (
-          <Pointer at={thought.at} clickAt={at(thought)!} from={[thought.at[0] - 420, thought.at[1] + 520]} to={[thought.at[0] - 260, thought.at[1] + 760]} size={112} />
-        )}
-        {pointer && line && at(line) !== undefined && (
-          <Pointer at={line.at} clickAt={at(line)!} from={[line.at[0] - 560, line.at[1] + 180]} to={[line.at[0] - 760, line.at[1] + 240]} size={112} />
-        )}
-        {!pointer && thought && <Ring at={thought.at} start={playsAt('thought-5-7c66376b.mp3') ?? 0} />}
-        {!pointer && line && <Ring at={line.at} start={playsAt('speech-5-bd93a796.mp3') ?? 0} />}
+        {thought && <Ring at={thought.at} start={playsAt('thought-5-7c66376b.mp3') ?? 0} />}
+        {line && <Ring at={line.at} start={playsAt('speech-5-bd93a796.mp3') ?? 0} />}
       </Camera>
-      {pointer && <Sounds marks={marks} pieces={pieces} />}
       <Voices pieces={pieces} />
     </AbsoluteFill>
   )
@@ -147,12 +151,6 @@ function Voice({ pointer }: { pointer: boolean }) {
 
 export const voice: Beat = {
   id: 'Act2-Voice',
-  seconds: piecesSeconds(WITH_POINTER),
-  Component: () => <Voice pointer />,
-}
-
-export const voiceSpoken: Beat = {
-  id: 'Act2-Voice-spoken',
-  seconds: piecesSeconds(SPOKEN),
-  Component: () => <Voice pointer={false} />,
+  seconds: piecesSeconds(PIECES),
+  Component: Voice,
 }
