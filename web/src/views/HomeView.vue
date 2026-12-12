@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { useElementSize, useEventListener } from '@vueuse/core'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { imageUrl, KIND_LABELS } from '../api'
 import { ago } from '../ago'
@@ -32,8 +32,15 @@ const sessionsWidth = computed(() => {
   if (columns < 1) return undefined
   return `${columns * CARD_REM + (columns - 1) * GAP_REM}rem`
 })
-/** What's typed in the search over Your Sessions: a part of a title, a kind, or its folder's name (its id). */
-const search = ref('')
+/**
+ * What's typed in the search over Your Sessions: a part of a title, a kind, or its folder's name
+ * (its id). Kept for this tab, so it's still there coming back from a Session.
+ */
+const storedSearch = useStoredString('home.search', tabStorage())
+const search = computed({
+  get: () => storedSearch.value ?? '',
+  set: (words: string) => (storedSearch.value = words || null),
+})
 const shownSessions = computed(() => {
   const words = search.value.trim().toLowerCase()
   if (!words) return sessions.value ?? []
@@ -90,6 +97,34 @@ const startOpen = computed<boolean | null>({
       : sessions.value && sessions.value.length === 0,
   set: (open) => (openStored.value = open ? '1' : '0'),
 })
+
+/**
+ * How far the Sessions are scrolled, kept for this tab, so coming back from a Session (back, or
+ * Home) finds the same place. What scrolls is the Sessions' pane when split, Home itself otherwise,
+ * where it's kept from the Sessions' top: Start something new, above them, is still loading as Home
+ * opens, and grows (the browser keeps what's in view where it is as it does).
+ */
+const storedScroll = useStoredString('home.scroll', tabStorage())
+const scroller = computed(() => (split.value ? sessionsArea.value : home.value))
+/** Where the Sessions start in what scrolls. */
+function sessionsTop(el: HTMLElement) {
+  const list = sessionsArea.value
+  if (!list || list === el) return 0
+  return list.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop
+}
+/** Not kept until it's been put back: the layout settling as Home opens scrolls it to the top. */
+let scrollRestored = false
+watch([scroller, sessions, homeWidth], async ([el, list, width]) => {
+  if (scrollRestored || !el || !list || !width) return
+  scrollRestored = true
+  await nextTick()
+  const now = scroller.value
+  if (now) now.scrollTop = (Number(storedScroll.value) || 0) + sessionsTop(now)
+}, { immediate: true })
+useEventListener(scroller, 'scroll', () => {
+  const el = scroller.value
+  if (scrollRestored && el) storedScroll.value = String(el.scrollTop - sessionsTop(el))
+}, { passive: true })
 
 let poll: ReturnType<typeof setTimeout> | undefined
 let alive = true

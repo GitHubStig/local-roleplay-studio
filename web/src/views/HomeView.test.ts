@@ -138,6 +138,32 @@ describe('HomeView', () => {
     expect(wrapper.find('[data-no-match]').exists()).toBe(true)
   })
 
+  it('keeps the search and the scroll for this tab, coming back to Home', async () => {
+    homeIs(800)
+    // jsdom lays nothing out: here each box starts at the top of its parent, moved up as it scrolls.
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: Element) {
+        return { top: -(this.parentElement?.scrollTop ?? 0) } as DOMRect
+      },
+    )
+    vi.mocked(api.listSessions).mockResolvedValue([
+      { ...summary('a'), title: 'The Tavern' },
+      { ...summary('b'), title: 'A ship' },
+    ])
+    const first = await mountIt()
+    await first.wrapper.find('[data-session-search]').setValue('ship')
+    const scroller = first.wrapper.find('div').element
+    scroller.scrollTop = 300
+    scroller.dispatchEvent(new Event('scroll'))
+    first.wrapper.unmount()
+
+    const { wrapper } = await mountIt()
+    expect((wrapper.find('[data-session-search]').element as HTMLInputElement).value).toBe('ship')
+    expect(wrapper.findAll('[data-session]')).toHaveLength(1)
+    expect(wrapper.find('div').element.scrollTop).toBe(300)
+    rect.mockRestore()
+  })
+
   it('opens New Session as a screen of its own on a phone, with a way back', async () => {
     homeIs(390)
     const { wrapper } = await mountIt()
