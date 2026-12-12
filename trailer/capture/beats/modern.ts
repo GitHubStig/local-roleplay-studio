@@ -13,6 +13,10 @@
  * the run, and back after. `--rehearse` paints and types each without sending, to check the masks;
  * `--clean` hides or fades the viewer's and Compare's clutter. The clone is kept, its id in the
  * note, for an edit to be redone: delete it once the takes are kept.
+ *
+ * `MODERN_ON=mflux` (2026-12-11, the PC busy): the edits on the Mac instead, the three models on
+ * mflux (Qwen-Image 2.1 Edit ~3 min an edit there, against ~24 s on the PC). Frame 3's render still
+ * goes to the PC's ComfyUI, the tavern's own choice copied to the clone (a few seconds there).
  */
 import type { Page } from 'playwright-core'
 import { cloneMain, idle, mainStory, renderAgain } from '../mainStory.ts'
@@ -44,7 +48,11 @@ const EDITS = [
 ]
 
 /** The three edit models, each its own line of edits, the first on camera. */
-const MODELS = ['Qwen-Image 2.1 Edit · ComfyUI', 'FLUX.3 Klein Edit · ComfyUI', 'FIBO 2.0 Edit Turbo · ComfyUI']
+const ON = process.env.MODERN_ON === 'mflux' ? 'mflux' : 'comfyui'
+/** Where the run's edits go, as Settings' `runOn` names it. */
+const RUN_ON = ON === 'mflux' ? 'here' : 'comfyui'
+const LABEL = ON === 'mflux' ? 'mflux' : 'ComfyUI'
+const MODELS = ['Qwen-Image 2.1 Edit', 'FLUX.3 Klein Edit', 'FIBO 2.0 Edit Turbo'].map((m) => `${m} · ${LABEL}`)
 const PICTURE = { width: 1216, height: 832 }
 
 /** Paints `areas` (in the picture's pixels) with the brush at `size`: a zigzag over each. */
@@ -147,18 +155,16 @@ export default async function modern(opts: { dark?: boolean; rehearse?: boolean;
   const app = await openApp('/', { ...opts, scale: WIDE.scale })
   const { page } = app
   let clone: string | undefined
-  let editsOn: string | undefined
+  let editsBefore: string | undefined
   try {
     const main = await mainStory(page)
     clone = await cloneMain(page, main, FRAME, { speech: true })
     if (!opts.rehearse) {
       await renderAgain(page, clone, FRAME)
       const settings = await (await page.request.get('/api/settings')).json()
-      editsOn = settings.runOn.edits
-      if (editsOn !== 'comfyui') {
-        const put = await page.request.put('/api/settings', { data: { ...settings, runOn: { ...settings.runOn, edits: 'comfyui' } } })
-        if (!put.ok()) throw new Error(`Settings: ${put.status()} ${await put.text()}`)
-      }
+      editsBefore = settings.runOn.edits
+      const put = await page.request.put('/api/settings', { data: { ...settings, runOn: { ...settings.runOn, edits: RUN_ON } } })
+      if (!put.ok()) throw new Error(`Settings: ${put.status()} ${await put.text()}`)
     }
     if (opts.clean) await declutter(page, HIDE, OUT, FADE)
     await page.goto(`/roleplay/${clone}`)
@@ -211,9 +217,9 @@ export default async function modern(opts: { dark?: boolean; rehearse?: boolean;
     clone = undefined
     return made.map((m) => ({ ...m, note: `the clone kept: ${kept}` }))
   } finally {
-    if (editsOn && editsOn !== 'comfyui') {
+    if (editsBefore) {
       const now = await (await page.request.get('/api/settings')).json()
-      await page.request.put('/api/settings', { data: { ...now, runOn: { ...now.runOn, edits: editsOn } } })
+      await page.request.put('/api/settings', { data: { ...now, runOn: { ...now.runOn, edits: editsBefore } } })
     }
     if (clone) await page.request.delete(`/api/sessions/${clone}`).catch(() => {})
     await app.close()

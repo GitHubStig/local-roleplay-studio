@@ -763,6 +763,10 @@ const FEATURES: Feature[] = [
     clutter: [...PICTURE, '[data-frame-count]', 'label:has([data-search])', '[data-sheet-tile] > span.line-clamp-1', '[data-sheet-star]'],
     collapse: ['[data-frame-editor]', '[data-storyboard-side] > :not(:first-child)'],
     act: async (page, id) => {
+      // The Kestrel renders on the PC's ComfyUI (its own choice, copied to the clone);
+      // `KESTREL_BACKEND=mflux` renders it on the Mac instead, when the PC is busy (2026-12-11).
+      const on = process.env.KESTREL_BACKEND
+      if (on) await page.request.put(`/api/sessions/${id}/image-model`, { data: { imageModel: 'krea-2-lora', imageBackend: on } })
       await openFromHome(page, id, '[data-render-all]')
       await clickAndMark(page, '[data-render-all]', 'Render all')
       await clear(page)

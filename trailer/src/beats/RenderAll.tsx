@@ -32,24 +32,28 @@ import { CUE, CUE_PLAYED_TO, LEVEL, PAGE_END } from './Music.tsx'
 import { SIZE, STAGE_HERE } from './Scroll.tsx'
 import { STAGE_COLOUR } from './Start.tsx'
 
-const SETTINGS = 'render-all-settings-clean'
-const FULL = 'render-all-clean'
-const COMPARE = 'compare-clean'
-
-/** The settings take to the panel closed (10.4 s), a little quicker than real time. */
-const SETTINGS_PIECES: Piece[] = [{ from: 0.3, to: 10.4, rate: 1.6 }]
 /**
- * The full take from the same moment (14.0 s): the Queue clicked (15.2 s) and opening at real time,
- * the ten minutes of renders in 3 s, the last render's end (621.9 s), then, past the Dismiss the take
- * clicks (622.7 s), the Queue closed (625.05 s), and the page after it held while the camera pans to
- * the All Frames button.
+ * In dark (2026-12-12), as act 3 is from its opening switch: taken again, the real run (Krea 2 on the
+ * Mac, MOSS-Image on the PC, ~10 minutes; none of the six renders byte for byte 0b66's this time).
+ */
+const SETTINGS = 'render-all-settings-dark-clean'
+const FULL = 'render-all-dark-clean'
+const COMPARE = 'compare-dark-clean'
+
+/** The settings take to the panel closed (10.6 s), a little quicker than real time. */
+const SETTINGS_PIECES: Piece[] = [{ from: 0.3, to: 10.59, rate: 1.6 }]
+/**
+ * The full take from the same moment (13.8 s, matched to the settings take's 10.59 s: the panel shut
+ * in both, 0.04 of 255 apart): the Queue clicked (14.96 s) and opening at real time, the ten minutes
+ * of renders in 3 s, the last render's end (621.9 s), the Queue closed (622.66 s), and the page after
+ * it held while the camera pans to the All Frames button.
  */
 const QUEUE_PIECES: Piece[] = [
-  { from: 14.0, to: 16.4 },
-  { from: 16.4, to: 621.4, rate: 200 },
-  { from: 621.4, to: 622.6, rate: 1.2 },
-  { from: 624.6, to: 625.7 },
-  { from: 625.7, to: 626.7, rate: 0.6 },
+  { from: 13.8, to: 16.2 },
+  { from: 16.2, to: 621.4, rate: 200 },
+  { from: 621.4, to: 622.3, rate: 1.2 },
+  { from: 622.3, to: 623.2 },
+  { from: 623.2, to: 624.2, rate: 0.6 },
 ]
 /**
  * Compare, scrolled by the edit over one tall still of it (`compare-clean-tall.png`, stitched from the
@@ -78,7 +82,7 @@ const QUEUE_CLOSE: [number, number] = [1372, 88]
  * across, its footer from 2742 down; the panel's colour). With no jobs it has no footer, so the panel
  * reads the same either way.
  */
-const FOOTER = { left: 192, right: 1466, top: 2742, bottom: 2880, colour: '#f4eedc' }
+const FOOTER = { left: 192, right: 1466, top: 2742, bottom: 2880, colour: '#141213' }
 
 /** A moment of the settings take, or the full take, in the beat's seconds. */
 const inSettings = (t: number) => shownAt(SETTINGS_PIECES, t)!
@@ -104,13 +108,13 @@ const QUEUE_VIEW: View = { x: 1280 / QUEUE_ZOOM, y: 1440, zoom: QUEUE_ZOOM }
  * from the start, after the theme's switch has brought them in (`afterTheme`).
  */
 const railIn = (t: number, afterTheme: boolean) =>
-  afterTheme ? 1 : interpolate(t, [inSettings(9.0), inQueue(15.175) - 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+  afterTheme ? 1 : interpolate(t, [inSettings(9.0), inQueue(14.96) - 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
 
 function keys(clickAt: (marks: Marks | undefined, what: string) => number | undefined, afterTheme: boolean, s?: Marks, f?: Marks): Key[] {
   const open = clickAt(s, 'This Roleplay') ?? 1
   const moss = clickAt(s, 'Render all with MOSS-Image') ?? 6
-  const queue = inQueue(clickOf(f, 'Queue')?.t ?? 15.175)
-  const closed = inQueue(f?.marks.filter((m) => m.what === 'Queue')[1]?.t ?? 625.05)
+  const queue = inQueue(clickOf(f, 'Queue')?.t ?? 14.96)
+  const closed = inQueue(f?.marks.filter((m) => m.what === 'Queue')[1]?.t ?? 622.66)
   const start = afterTheme ? WHOLE : PAGE_END
   return [
     { t: 0, ...start },

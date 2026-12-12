@@ -63,8 +63,10 @@ export const playDuchess = whole('Act3-PlayDuchess', 'feature-play-duchess-dark'
  */
 export const storyboard = featureBeat({
   id: 'Act3-Storyboard',
-  take: 'feature-storyboard',
-  pieces: [{ from: 0, to: 8.7 }, { from: 8.7, to: 151.7, rate: 30 }, { from: 151.7, to: 154.5 }],
+  // In dark (2026-12-11), Krea 2 on the Mac's mflux (the PC busy): the eight renders ~761 s
+  // (8.7–770.1 s) at 160×, 4.8 s on screen as before.
+  take: 'feature-storyboard-dark',
+  pieces: [{ from: 0, to: 8.7 }, { from: 8.7, to: 770.1, rate: 160 }, { from: 770.1, to: 772.9 }],
 }, 0)
 /**
  * Looks and Cast: from Home, the tavern's Scenario, Start's menu with Reference sheets on, Start; the
@@ -73,15 +75,18 @@ export const storyboard = featureBeat({
  */
 export const sheets = featureBeat({
   id: 'Act3-Sheets',
-  take: 'feature-sheets',
+  // In dark (2026-12-11), the sheets on the Mac (the PC busy), so new People: the wait and the Cast
+  // written (8.1–26.1 s) at 4×, the five sheets (~505 s) at 96×, 5.3 s on screen as before, and the
+  // scroll down the People at 10× for as long as before (25.7 s of it).
+  take: 'feature-sheets-dark',
   pieces: [
-    { from: 0, to: 9.6 },
-    { from: 9.6, to: 31.4, rate: 4 },
-    { from: 31.4, to: 36.1 },
-    { from: 36.1, to: 246.4, rate: 40 },
-    { from: 246.4, to: 248.4 },
-    { from: 248.4, to: 274, rate: 10 },
-    { from: 274, to: 275 },
+    { from: 0, to: 8.1 },
+    { from: 8.1, to: 26.1, rate: 4 },
+    { from: 26.1, to: 31.3 },
+    { from: 31.3, to: 536.6, rate: 96 },
+    { from: 536.6, to: 538.6 },
+    { from: 538.6, to: 564.3, rate: 10 },
+    { from: 564.3, to: 565.3 },
   ],
 }, 0)
 /**
@@ -91,40 +96,44 @@ export const sheets = featureBeat({
  */
 export const modern = featureBeat({
   id: 'Act3-Modern',
-  take: 'modern',
+  // In dark (2026-12-11), the edits on the Mac's mflux (the PC busy): each ~95 s at 46×, 2.1 s on
+  // screen as before.
+  take: 'modern-dark',
   pieces: [
-    { from: 0, to: 9.8 },
-    { from: 9.8, to: 34.6, rate: 12 },
-    { from: 34.6, to: 52.6 },
-    { from: 52.6, to: 77.4, rate: 12 },
-    { from: 77.4, to: 91.6 },
-    { from: 91.6, to: 115.5, rate: 12 },
-    { from: 115.5, to: 133 },
-    { from: 133, to: 156.8, rate: 12 },
-    { from: 156.8, to: 158.5 },
+    { from: 0, to: 9.7 },
+    { from: 9.7, to: 105.1, rate: 46 },
+    { from: 105.1, to: 122.6 },
+    { from: 122.6, to: 217.9, rate: 46 },
+    { from: 217.9, to: 232.1 },
+    { from: 232.1, to: 325.3, rate: 46 },
+    { from: 325.3, to: 342.7 },
+    { from: 342.7, to: 436, rate: 46 },
+    { from: 436, to: 437.7 },
   ],
 }, 0)
-export const modernCompare = featureBeat({ id: 'Act3-ModernCompare', take: 'modern-compare' }, 6.423 - 0.2)
+export const modernCompare = featureBeat({ id: 'Act3-ModernCompare', take: 'modern-compare-dark' }, 6.52 - 0.2)
 /**
- * An Upscale: from Home into the Kestrel, Frame 5, Upscale (SeedVR2 on the PC, ~12 s) at 8×; the
+ * An Upscale: from Home into the Kestrel, Frame 5, Upscale (SeedVR2; on the PC ~12 s, at 8×); the
  * picture opened and pinched in on Ruth's eyes, dragged to her mouth, Upscaled off and on, pinched
  * in after each: the pinches (~13 s each, taken slowly) at 6×, the drag at 2×.
  */
 export const upscale = featureBeat({
   id: 'Act3-Upscale',
-  take: 'feature-upscale',
+  // In dark (2026-12-11), SeedVR2 on the Mac (the PC busy): the Upscale ~96 s (8.5–104.1 s) at 63×,
+  // 1.5 s on screen as before; the rest as the light take, 83.5 s later.
+  take: 'feature-upscale-dark',
   pieces: [
     { from: 0, to: 8.5 },
-    { from: 8.5, to: 20.6, rate: 8 },
-    { from: 20.6, to: 24 },
-    { from: 24, to: 36.8, rate: 6 },
-    { from: 36.8, to: 38.3 },
-    { from: 38.3, to: 41.9, rate: 2 },
-    { from: 41.9, to: 44.6 },
-    { from: 44.6, to: 57.5, rate: 6 },
-    { from: 57.5, to: 60.9 },
-    { from: 60.9, to: 73.8, rate: 6 },
-    { from: 73.8, to: 76.6 },
+    { from: 8.5, to: 104.1, rate: 63 },
+    { from: 104.1, to: 107.5 },
+    { from: 107.5, to: 120.2, rate: 6 },
+    { from: 120.2, to: 121.7 },
+    { from: 121.7, to: 125.3, rate: 2 },
+    { from: 125.3, to: 128.0 },
+    { from: 128.0, to: 140.7, rate: 6 },
+    { from: 140.7, to: 144.0 },
+    { from: 144.0, to: 156.9, rate: 6 },
+    { from: 156.9, to: 159.7 },
   ],
 }, 0)
 /**
