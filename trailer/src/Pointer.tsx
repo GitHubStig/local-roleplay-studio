@@ -76,7 +76,7 @@ export function PointerPath({ clicks, from, to, size = 56 }: {
    * `press: false` is a point the pointer passes without pressing (a brush stroke's turn), reached
    * at an even speed from the one before, as a hand painting moves.
    */
-  clicks: { at: Point; clickAt: number; press?: boolean }[]
+  clicks: { at: Point; clickAt: number; press?: boolean; zoom?: boolean }[]
   from: Point
   to: Point
   size?: number
@@ -112,5 +112,37 @@ export function PointerPath({ clicks, from, to, size = 56 }: {
     extrapolateRight: 'clamp',
   })
   if (opacity === 0) return null
+  // A magnifier while the page zooms round the point (from the first `zoom` point to the last).
+  const zooms = clicks.filter((c) => c.zoom)
+  if (zooms.length > 1 && s >= zooms[0].clickAt - 0.05 && s <= zooms[zooms.length - 1].clickAt + 0.1) {
+    return <Magnifier x={x} y={y} size={size} opacity={opacity} />
+  }
   return <Arrow x={x} y={y} size={size} press={press} opacity={opacity} />
+}
+
+/**
+ * A zoom-in pointer, as a Mac's: a magnifier with a plus in its lens, the lens's centre at (x, y),
+ * the point the page zooms round (the owner, 2026-12-12: what the pointer is doing in a pinch).
+ */
+function Magnifier({ x, y, size, opacity }: { x: number; y: number; size: number; opacity: number }) {
+  const h = size * 1.05
+  return (
+    <svg
+      viewBox='0 0 20 20'
+      style={{
+        position: 'absolute',
+        left: x - h * 0.4,
+        top: y - h * 0.4,
+        height: h,
+        opacity,
+        filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.35))',
+        overflow: 'visible',
+      }}
+    >
+      <path d='M12.6 12.6 L18 18' stroke='#fff' strokeWidth='4.6' strokeLinecap='round' />
+      <path d='M12.6 12.6 L18 18' stroke='#111' strokeWidth='2.4' strokeLinecap='round' />
+      <circle cx='8' cy='8' r='6.4' fill='#fff' stroke='#111' strokeWidth='1.6' />
+      <path d='M8 5 L8 11 M5 8 L11 8' stroke='#111' strokeWidth='1.6' strokeLinecap='round' />
+    </svg>
+  )
 }

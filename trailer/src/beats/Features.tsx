@@ -20,15 +20,18 @@ export const chain = whole('Act3-Chain', 'feature-chain-dark', 31.525)
  */
 export const camera = featureBeat({
   id: 'Act3-Camera',
-  // In dark and clean (2026-12-11): the edit 8.8–107.3 s, at 43× to stay 2.3 s on screen; the zoom
-  // 111.8–123.8 s.
+  // Taken again (2026-12-12), opening on the Original, the pointer marked on the old man's head
+  // through the zoom. The owner's cuts: the first second gone, From behind to Send at 2×, the edit
+  // (8.3–107.3 s) at 99×, a second (from a file of its own); the zoom 111.0–122.8 s at 6×.
   take: 'feature-camera-dark',
   pieces: [
-    { from: 0, to: 8.8 },
-    { from: 8.8, to: 107.3, rate: 43 },
-    { from: 107.3, to: 111.8 },
-    { from: 111.8, to: 123.8, rate: 6 },
-    { from: 123.8, to: 126.6 },
+    { from: 1.0, to: 5.1 },
+    { from: 5.1, to: 7.5, rate: 2 },
+    { from: 7.5, to: 8.3 },
+    { from: 8.3, to: 107.3, rate: 99 },
+    { from: 107.3, to: 111.0 },
+    { from: 111.0, to: 122.8, rate: 6 },
+    { from: 122.8, to: 125.6 },
   ],
 }, 0)
 /**

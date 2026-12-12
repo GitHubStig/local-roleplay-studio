@@ -44,7 +44,7 @@ export function near(x: number, y: number, zoom: number): View {
 function clicksOf(marks: Marks | undefined, pieces: Piece[]) {
   return (marks?.marks ?? []).flatMap((m) => {
     const t = (m.kind === 'click' || m.kind === 'move') && m.at ? shownAt(pieces, m.t) : undefined
-    return t === undefined ? [] : [{ at: m.at!, clickAt: t, press: m.kind === 'click' }]
+    return t === undefined ? [] : [{ at: m.at!, clickAt: t, press: m.kind === 'click', zoom: m.kind === 'move' && !!m.what?.startsWith('zoom') }]
   })
 }
 

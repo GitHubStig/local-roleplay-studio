@@ -96,7 +96,8 @@ interface Feature {
   /** The clone kept after the take, for what it made (its id logged). */
   keepClone?: boolean
   /** Off camera, once the page is open: only what a player would have done before (nothing seen). */
-  setUp?: (page: Page) => Promise<void>
+  /** Before the take, with the page open: `id` is the clone's (or the Session's). */
+  setUp?: (page: Page, id: string) => Promise<void>
   /** On camera: the lead-up and the feature. `id` is the clone's, or the Session's. */
   act: (page: Page, id: string) => Promise<void>
   /** After the take, whatever happened: Settings put back, a Session it started deleted. */
@@ -533,6 +534,14 @@ const FEATURES: Feature[] = [
       '[data-paint-tools] > p', '[data-told]', '[data-pick-edit]', '[data-picked]',
       '[data-edit-compare] figcaption span.text-white\\/60',
     ],
+    // The pair's picture on its Original (the owner, 2026-12-12: the take opened on an edit, the
+    // back view the beat goes on to make).
+    setUp: async (page, id) => {
+      const picked = await page.request.put(`/api/sessions/${id}/pictures/0/picked`, { data: { picked: 0 } })
+      if (!picked.ok()) throw new Error(`Picked: ${picked.status()} ${await picked.text()}`)
+      await page.reload()
+      await page.waitForLoadState('networkidle')
+    },
     act: async (page, id) => {
       await pause(page, 1500)
       await page.locator('[data-picture-image]').first().hover()
@@ -560,7 +569,7 @@ const FEATURES: Feature[] = [
       await pause(page, 2500)
       await clickAndMark(page, '[data-compare-edits]', 'Compare edits')
       await clear(page)
-      await pause(page, 2500)
+      await pause(page, 1000)
       // Zoomed in, every version following: slowly, for the edit to speed up (`moment`
       // marks), as scrolls are taken. By a trackpad's pinch (the wheel with Ctrl held), which zooms
       // smoothly: a small wheel step without it reads as a trackpad's scroll, which pans (2026-12-09).
@@ -569,7 +578,13 @@ const FEATURES: Feature[] = [
       // On the old man, where the versions differ, his head and the towel over his shoulder both
       // in (the owner, 2026-12-09), not the middle: the point under the pointer stays put as it
       // zooms, about 2.5×.
-      await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.22)
+      // The pointer to his head, marked (`move`, "zoom") for the edit's pointer to go there and hold
+      // through the zoom, drawn as a magnifier (the owner, 2026-12-12: it faded away).
+      const [hx, hy] = [box.x + box.width * 0.3, box.y + box.height * 0.22]
+      const s = frameScale(page)
+      await page.mouse.move(hx, hy, { steps: 12 })
+      mark('move', 'zoom', [Math.round(hx * s), Math.round(hy * s)])
+      await pause(page, 400)
       mark('moment', 'zoom')
       // Half a step a wheel event, as the four pictures let Chromium take only ~7.6 screenshots a
       // second: at -2, each screenshot zoomed ~3% further and the zoom played in jumps (2026-12-09).
@@ -579,6 +594,7 @@ const FEATURES: Feature[] = [
         await pause(page, 100)
       }
       await page.keyboard.up('Control')
+      mark('move', 'zoomed', [Math.round(hx * s), Math.round(hy * s)])
       mark('moment', 'zoomed')
       await clear(page)
       await pause(page, 3000)
@@ -885,7 +901,7 @@ export default async function features(opts: { dark?: boolean; clean?: boolean }
     const { page } = app
     try {
       await page.waitForLoadState('networkidle')
-      await feature.setUp?.(page)
+      await feature.setUp?.(page, clone ?? feature.clone ?? '')
       await declutter(
         page,
         [...(feature.always ?? []), ...(opts.clean ? [...feature.clutter, ...SESSION_PAGE] : [])],
