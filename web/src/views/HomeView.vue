@@ -301,7 +301,7 @@ const ACTIVITY_LABELS = {
                 />
                 <p
                   v-else-if="s.excerpt"
-                  class="line-clamp-[9] p-4 font-serif text-sm italic leading-relaxed text-muted"
+                  class="m-4 line-clamp-[9] font-serif text-sm italic leading-relaxed text-muted"
                   data-excerpt
                 >
                   {{ s.kind === 'roleplay' ? `“${s.excerpt}”` : s.excerpt }}

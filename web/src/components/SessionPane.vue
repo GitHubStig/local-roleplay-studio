@@ -289,7 +289,7 @@ const counts = computed(() => {
         data-session-play
       >
         <img v-if="session.thumbnail" :src="imageUrl(session.id, session.thumbnail)" alt="" class="absolute inset-0 h-full w-full object-cover" />
-        <p v-else-if="session.excerpt" class="absolute inset-0 line-clamp-6 p-3 font-serif text-sm italic text-muted">
+        <p v-else-if="session.excerpt" class="absolute inset-0 m-3 line-clamp-6 font-serif text-sm italic text-muted">
           {{ session.excerpt }}
         </p>
         <span class="relative flex items-center gap-1.5 rounded-full bg-surface/95 px-4 py-2 font-semibold text-fg shadow group-hover:bg-surface">

@@ -219,7 +219,7 @@ function pick(index: number) {
                 class="h-full w-full object-cover"
                 :class="{ 'opacity-50': tile.dimmed }"
               />
-              <span v-else class="line-clamp-4 p-2 text-xs text-fg">{{ tile.words }}</span>
+              <span v-else class="m-2 line-clamp-4 text-xs text-fg">{{ tile.words }}</span>
             </span>
             <span class="line-clamp-1 text-xs" :class="matches?.has(tile.index) ? 'text-fg' : 'text-muted'">
               {{ tile.index + 1 }} · {{ tile.words }}
