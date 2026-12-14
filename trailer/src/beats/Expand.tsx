@@ -17,7 +17,8 @@ import type { Beat } from './beat.ts'
 
 /** Up to the click on Open: the page that follows shows the Expand's whole sentence, wide. */
 const CLICK: Piece[] = [{ from: 0.4, to: 1.44 }]
-const SPINNER: Piece[] = [{ from: 1.75, to: 5.25 }]
+/** The spinner, 2.5 s (the owner, 2026-12-14: a second quicker than the 3.5 s it was). */
+const SPINNER: Piece[] = [{ from: 1.75, to: 4.25 }]
 
 /** The spinner and the word, in the capture's pixels, and nothing else of the page. */
 const WORD = { left: 196, right: 580, top: 660, bottom: 740 }
@@ -38,7 +39,7 @@ function Expand() {
         <Sounds marks={marks} pieces={CLICK} />
       </Sequence>
       <Sequence from={frames(pieceSeconds(CLICK[0]))}>
-        <Camera keys={[{ t: 0, x: 388, y: 700, zoom: 1.1 }, { t: 3.5, x: 388, y: 700, zoom: 2.1, ease: (u) => u * (2 - u) }]}>
+        <Camera keys={[{ t: 0, x: 388, y: 700, zoom: 1.1 }, { t: pieceSeconds(SPINNER[0]), x: 388, y: 700, zoom: 2.1, ease: (u) => u * (2 - u) }]}>
           <Only area={WORD}>
             <Capture name='expand-clean' pieces={SPINNER} />
           </Only>

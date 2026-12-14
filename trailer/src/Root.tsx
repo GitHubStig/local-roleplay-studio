@@ -12,6 +12,8 @@ import { orbitFlick } from './beats/OrbitFlick.tsx'
 import { endIcon } from './beats/EndIcon.tsx'
 import { BRIDGE, JOIN, JOIN_COMPARE, SHORT_CLIPS, SHORT_FLIP, STORY_CLIPS, STORY_FLIP } from './beats/Stories.tsx'
 import { music, MUSIC_ON, musicNoCue } from './beats/Music.tsx'
+import { beginsCut } from './beats/Start.tsx'
+import { storyToStart } from './beats/Story.tsx'
 import { FONTS, HorizonLine } from './beats/HorizonLine.tsx'
 import { HorizonVoice } from './beats/HorizonVoice.tsx'
 import { FPS, frames, HEIGHT, WIDTH } from './video.ts'
@@ -42,6 +44,14 @@ export function Root() {
   return (
     <>
       <Composition id='Act1' component={() => <Act beats={ACT_1} room />} durationInFrames={actSeconds(ACT_1)} {...size} />
+      {/* Into the story from Start Roleplay's click by the hard cut it was, kept beside the push the
+          act has (the owner, 2026-12-14: the cut was jumpy). */}
+      <Composition
+        id='Act1-cut'
+        component={() => <Act beats={[...ACT_1.slice(0, -1), beginsCut]} room />}
+        durationInFrames={actSeconds(ACT_1)}
+        {...size}
+      />
       <Folder name='Act1-beats'>
         {ACT_1.map((b) => (
           <Composition
@@ -120,6 +130,7 @@ export function Root() {
       {/* Beats without the act's look (its vignette), for a still another beat holds
           (`capture/still.ts`): act 2's and Compare's last frames, which the joins into the stories push in on. */}
       <Folder name='Raw'>
+        <Composition id='Raw-Act1-StoryToStart' component={storyToStart.Component} durationInFrames={frames(storyToStart.seconds)} {...size} />
         <Composition id='Raw-Act2-Music' component={music.Component} durationInFrames={frames(music.seconds)} {...size} />
         <Composition id='Raw-Act3-Compare' component={compare.Component} durationInFrames={frames(compare.seconds)} {...size} />
       </Folder>

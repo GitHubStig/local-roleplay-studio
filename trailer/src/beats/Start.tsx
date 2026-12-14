@@ -4,7 +4,7 @@
  * line) at real time, then his picture forming in the frame; the waits between sped up. The Begin
  * pressed before it is cut, as Start Roleplay is the click shown (`storyToStart`).
  */
-import { AbsoluteFill } from 'remotion'
+import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { Camera, type Key, type View } from '../camera.tsx'
 import { Capture, Dissolve } from '../Capture.tsx'
 import { Only } from '../Only.tsx'
@@ -57,7 +57,31 @@ export const stageKeys = (seconds: number): Key[] => [
  */
 export const stageAt = (zoom: number, k = 1): View => ({ x: STAGE_VIEW.x * k, y: (720 / zoom) * k, zoom: zoom / k })
 
-function Begins() {
+/**
+ * Into the story from Start Roleplay's click, over the cut that jumped from the Scenario page's bar,
+ * close, to the wide, empty stage (the owner, 2026-12-14): the click's last frame (a still,
+ * `capture/still.ts Raw-Act1-StoryToStart last act1-start-click`) fading out over the stage in 0.45 s,
+ * the camera going on into the button (at 2120, 100 in the frame) as it fades.
+ */
+const INTO_SECONDS = 0.45
+const BUTTON = [2120, 100] as const
+
+function Into() {
+  const { fps } = useVideoConfig()
+  const p = interpolate(useCurrentFrame() / fps, [0, INTO_SECONDS], [0, 1], { extrapolateRight: 'clamp' })
+  if (p >= 1) return null
+  const scale = 1 + 1.5 * Easing.in(Easing.cubic)(p)
+  return (
+    <AbsoluteFill style={{ opacity: 1 - Easing.inOut(Easing.sin)(p) }}>
+      <Img
+        src={staticFile('stills/act1-start-click.png')}
+        style={{ width: '100%', height: '100%', transformOrigin: `${BUTTON[0]}px ${BUTTON[1]}px`, transform: `scale(${scale})` }}
+      />
+    </AbsoluteFill>
+  )
+}
+
+function Begins({ into }: { into: boolean }) {
   return (
     <AbsoluteFill>
       <Camera
@@ -71,13 +95,21 @@ function Begins() {
         </Only>
         <TitleBand k={0.5} />
       </Camera>
+      {into && <Into />}
     </AbsoluteFill>
   )
 }
 
-/** The story beginning, after the pointer clicks Start Roleplay over the Scenario page's stills (`storyToStart`). */
+/**
+ * The story beginning, after the pointer clicks Start Roleplay over the Scenario page's stills
+ * (`storyToStart`), pushing on through the button into it (the owner's pick, 2026-12-14, over a
+ * dissolve, since dropped, and the hard cut).
+ */
 export const begins: Beat = {
   id: 'Act1-Begins',
   seconds: piecesSeconds(FORMING),
-  Component: Begins,
+  Component: () => <Begins into />,
 }
+
+/** The same by the hard cut it was, kept to compare. */
+export const beginsCut: Beat = { ...begins, id: 'Act1-Begins-cut', Component: () => <Begins into={false} /> }
