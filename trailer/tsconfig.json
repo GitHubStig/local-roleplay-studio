@@ -18,6 +18,7 @@
   "include": [
     "capture",
     "src",
-    "remotion.config.ts"
+    "remotion.config.ts",
+    "remotion.ts"
   ]
 }

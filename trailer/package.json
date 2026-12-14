@@ -6,7 +6,8 @@
   "scripts": {
     "capture": "node capture/run.ts",
     "studio": "remotion studio",
-    "render": "remotion render",
+    "render": "node remotion.ts render",
+    "still": "node remotion.ts still",
     "check": "tsc -p ."
   },
   "devDependencies": {
