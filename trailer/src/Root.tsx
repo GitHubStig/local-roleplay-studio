@@ -10,8 +10,8 @@ import { Act, ACT_1, ACT_2, ACT_2_SUGGEST_TWICE, ACT_3, actSeconds } from './Tra
 import { Sequence } from 'remotion'
 import { orbitFlick } from './beats/OrbitFlick.tsx'
 import { endIcon } from './beats/EndIcon.tsx'
-import { BRIDGE, JOIN, JOIN_COMPARE, SHORT_CLIPS, SHORT_FLIP, STORY_CLIPS, STORY_FLIP } from './beats/Stories.tsx'
-import { music, MUSIC_ON, musicNoCue } from './beats/Music.tsx'
+import { BRIDGE, JOIN_COMPARE, SHORT_CLIPS, SHORT_FLIP, STORY_CLIPS, STORY_FLIP } from './beats/Stories.tsx'
+import { MUSIC_ON, musicNoCue } from './beats/Music.tsx'
 import { beginsCut } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
 import { FONTS, HorizonLine } from './beats/HorizonLine.tsx'
@@ -22,16 +22,9 @@ const size = { fps: FPS, width: WIDTH, height: HEIGHT }
 /** `assets/music/First_Step-from-20s.wav`'s length, in seconds. */
 const FIRST_STEP_SECONDS = 87.78229
 /**
- * Act 2, the join and the stories into the end (the owner, 2026-12-14): no app Cue at all, First Step
- * from 20 s straight in from the moment the Music switch turns music on, ending where it ends (1.25 s
- * before the icon finishes, which stays silent).
- */
-const ACT_2_INTO_END = [...ACT_2.slice(0, -1), musicNoCue, JOIN, ...STORY_FLIP, BRIDGE, ...STORY_CLIPS, orbitFlick, endIcon]
-const MUSIC_STARTS = actSeconds(ACT_2.slice(0, -1)) / FPS + MUSIC_ON
-/**
  * The short trailer, whole (the owner, 2026-12-14): act 1, act 2, Render all and Compare, the join
  * from Compare and the shorter run of stories into the end, First Step from 20 s from the Music
- * switch, as above.
+ * switch (no app Cue at all), ending where it ends, on the icon.
  */
 const SHORT_TRAILER = [
   ...ACT_1, ...ACT_2.slice(0, -1), musicNoCue, renderAll, compare, JOIN_COMPARE,
@@ -128,26 +121,11 @@ export function Root() {
         ))}
       </Folder>
       {/* Beats without the act's look (its vignette), for a still another beat holds
-          (`capture/still.ts`): act 2's and Compare's last frames, which the joins into the stories push in on. */}
+          (`capture/still.ts`): Start Roleplay's click, which act 1 pushes on through, and Compare's last frame, which the join into the stories pushes in on. */}
       <Folder name='Raw'>
         <Composition id='Raw-Act1-StoryToStart' component={storyToStart.Component} durationInFrames={frames(storyToStart.seconds)} {...size} />
-        <Composition id='Raw-Act2-Music' component={music.Component} durationInFrames={frames(music.seconds)} {...size} />
         <Composition id='Raw-Act3-Compare' component={compare.Component} durationInFrames={frames(compare.seconds)} {...size} />
       </Folder>
-      {/* The short trailer's run of stories, the bridge and the clips, each beat alone (2026-12-14). */}
-      <Composition
-        id='Scratch-act2-into-end'
-        component={() => (
-          <AbsoluteFill>
-            <Act beats={ACT_2_INTO_END} room />
-            <Sequence from={Math.round(MUSIC_STARTS * FPS)} layout='none'>
-              <Audio src={staticFile('music/First_Step-from-20s.wav')} />
-            </Sequence>
-          </AbsoluteFill>
-        )}
-        durationInFrames={actSeconds(ACT_2_INTO_END)}
-        {...size}
-      />
       <Composition
         id='Scratch-short-trailer'
         component={() => (
@@ -161,16 +139,8 @@ export function Root() {
         durationInFrames={actSeconds(SHORT_TRAILER)}
         {...size}
       />
-      {/* Act 2 into the stories: the join alone, to put in where wanted, and in its place between
-          act 2's last beat and the first stories, to judge (the owner, 2026-12-14). */}
-      <Composition id='Act2-into-stories' component={() => <Act beats={[JOIN]} />} durationInFrames={frames(JOIN.seconds)} {...size} />
+      {/* The join from Compare into the stories, alone (2026-12-14). */}
       <Composition id='Compare-into-stories' component={() => <Act beats={[JOIN_COMPARE]} />} durationInFrames={frames(JOIN_COMPARE.seconds)} {...size} />
-      <Composition
-        id='Scratch-act2-into-stories'
-        component={() => <Act beats={[music, JOIN, ...STORY_FLIP.slice(0, 3)]} />}
-        durationInFrames={actSeconds([music, JOIN, ...STORY_FLIP.slice(0, 3)])}
-        {...size}
-      />
       <Folder name='Stories-beats'>
         {[...STORY_FLIP, BRIDGE, ...STORY_CLIPS, ...SHORT_FLIP, ...SHORT_CLIPS].map((b) => (
           <Composition key={b.id} id={b.id} component={() => <Act beats={[b]} />} durationInFrames={frames(b.seconds)} {...size} />

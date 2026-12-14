@@ -239,21 +239,9 @@ function joinFrom(still: string, picture: { left: number; top: number; width: nu
 }
 
 /**
- * Act 2 into the run of stories (the owner, 2026-12-14): from act 2's last frame
- * (`capture/still.ts Raw-Act2-Music last act2-end`), in on the tavern's Frame 6 (measured on the
- * still), the page's ground (the colour act 2's stage stands on) left behind as the frame moves right.
- * Its own beat, to put in where wanted; the story takes hide the rail and the Message box, which act
- * 2's page doesn't show.
- */
-export const JOIN: Beat = {
-  id: 'Act2-into-stories',
-  seconds: JOIN_SECONDS,
-  Component: joinFrom('stills/act2-end.png', { left: 55, top: 291, width: 1285 }, 'rgb(237, 225, 191)'),
-}
-
-/**
  * Compare into the run of stories, for the short trailer, where act 3's Render all and Compare come
- * between act 2 and the stories (the owner, 2026-12-14): from Compare's last frame
+ * between act 2 and the stories (the owner, 2026-12-14, over a join from act 2's last frame, since
+ * dropped): from Compare's last frame
  * (`capture/still.ts Raw-Act3-Compare last compare-end`), in on Krea 2's Frame 4, in the middle of the
  * grid (measured on the still).
  */

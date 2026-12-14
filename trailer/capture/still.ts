@@ -1,10 +1,10 @@
 /**
  * Renders one frame of a composition as a PNG in `assets/stills/`, for a beat that holds another
- * beat's frame (the join from act 2 into the run of stories holds act 2's last, 2026-12-14): a still
+ * beat's frame (the join from Compare into the run of stories holds Compare's last, 2026-12-14): a still
  * rather than a `<Freeze>` of the beat, which would bring its sound along. Made again whenever the
  * beat it's taken from changes.
  *
- *   node capture/still.ts <composition> <frame | last> <name>     e.g. Act2 last act2-end
+ *   node capture/still.ts <composition> <frame | last> <name>     e.g. Raw-Act3-Compare last compare-end
  */
 import { join } from 'node:path'
 import { bundle } from '@remotion/bundler'
