@@ -113,9 +113,34 @@ async function openFromHome(page: Page, id: string, ready: string): Promise<void
   await pause(page, 1500)
   // Scrolled to smoothly, as a person would: Playwright brings what it clicks into view at once,
   // and a card further down Home jumped the page just before the click (the owner, 2026-12-09).
+  // Slowly, a few pixels a screenshot, and sped up in the edit (the owner, 2026-12-14: Home's smooth
+  // scroll came out as a jump, ~5 screenshots in 0.35 s at 3840), its start and end marked.
   const card = `[data-session] a[href$="/${id}"]`
-  await page.locator(card).first().evaluate((el) => el.scrollIntoView({ behavior: 'smooth', block: 'center' }))
-  await pause(page, 1300)
+  const offCentre = () =>
+    page.locator(card).first().evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return r.top + r.height / 2 - innerHeight / 2
+    })
+  // Scrolled by the page, not the wheel: a mouse over the list lit the card under it ("Manage"), where
+  // the pointer drawn in the edit wasn't.
+  const scrollBy = (dy: number) =>
+    page.locator(card).first().evaluate((el, dy) => {
+      let box: HTMLElement | null = el.parentElement
+      while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement
+      ;(box ?? document.scrollingElement!).scrollBy(0, dy)
+    }, dy)
+  let off = await offCentre()
+  if (Math.abs(off) > 8) {
+    mark('moment', 'scroll')
+    for (let last = Infinity; Math.abs(off) > 4 && Math.abs(off) < last; ) {
+      last = Math.abs(off)
+      await scrollBy(Math.sign(off) * Math.min(4, Math.abs(off)))
+      await pause(page, 100)
+      off = await offCentre()
+    }
+    mark('moment', 'scrolled')
+  }
+  await pause(page, 1000)
   await clickAndMark(page, card, 'the Session')
   await page.locator(ready).first().waitFor()
   await clear(page)

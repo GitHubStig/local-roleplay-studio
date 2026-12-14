@@ -83,8 +83,18 @@ export const storyboardNight = featureBeat({
   id: 'Act3-StoryboardNight',
   take: 'feature-storyboard-night',
   // At 1280, as act 3's other takes (2026-12-12); cut just after Frame 8's tile is clicked
-  // (152.86 s), before the page shows its Beat's words.
-  pieces: [{ from: 0, to: 8.7 }, { from: 8.7, to: 151.2, rate: 30 }, { from: 151.2, to: 153.0 }],
+  // (156.68 s), before the page shows its Beat's words. Taken again 2026-12-14: the waiting tiles show
+  // as much of their Image Prompts as fits, and Home's scroll to the Session is taken slowly (66
+  // screenshots, against 5 in a smooth scroll) and played at 8×, about 1 s.
+  pieces: [
+    // (the owner, 2026-12-14) from a second in, as Home stood still till then; the renders sped up
+    // from just after All Frames is pressed (13.42 s), at 38×, 3.7 s against 4.7.
+    { from: 1.0, to: 1.43 },
+    { from: 1.43, to: 8.9, rate: 8 },
+    { from: 8.9, to: 13.5 },
+    { from: 13.5, to: 155, rate: 38 },
+    { from: 155, to: 156.83 },
+  ],
 }, 0)
 export const cameraNight = featureBeat({
   id: 'Act3-CameraNight',
@@ -209,7 +219,7 @@ export const FEATURES = [
   sharpCave, sharpTunnel, clipMake, clipsGrid,
 ]
 
-/** The Kestrel's Storyboard and the pair's own Camera beat, replaced in act 3 by the Night Market's (2026-12-12): to compare. */
+/** The Kestrel's Storyboard and the pair's own Camera beat, replaced in act 3 by the Night Market's (2026-12-12)): to compare. */
 export const REPLACED = [storyboard, camera]
 
 /** Put aside for the second, extended trailer (the owner, 2026-12-11), not in act 3. */
