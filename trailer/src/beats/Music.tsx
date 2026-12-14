@@ -131,7 +131,7 @@ function StillPlaying() {
   )
 }
 
-function Music() {
+function Music({ cue = true }: { cue?: boolean }) {
   const t = useCurrentFrame() / useVideoConfig().fps
   const marks = useMarks('music-clean')
   const click = clickOf(marks, 'Music on')
@@ -150,7 +150,7 @@ function Music() {
         )}
       </Camera>
       <Sounds marks={marks} pieces={PIECES} />
-      <CueSound seconds={seconds} />
+      {cue && <CueSound seconds={seconds} />}
       <LineGoesOn />
     </AbsoluteFill>
   )
@@ -173,3 +173,9 @@ export const music: Beat = {
   vignette: VIGNETTE,
   Component: Music,
 }
+
+/** When the app's music comes on, in the beat's seconds: where the trailer's own piece can start. */
+export const MUSIC_ON = shownAt(PIECES, PLAYS)!
+
+/** The same without the app's Cue, for the trailer's own piece to come in on the switch instead (2026-12-14). */
+export const musicNoCue: Beat = { ...music, id: 'Act2-Music-no-cue', Component: () => <Music cue={false} /> }

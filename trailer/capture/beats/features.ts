@@ -348,12 +348,18 @@ function clipFeature(): Feature {
   const kind = process.env.CLIP_KIND ?? 'play-out'
   let sizesBefore: Record<string, string> | undefined
   return {
-    name: 'feature-clip-make',
+    // `CLIP_TAKE=…` names a take of its own (the owner, 2026-12-14: the short trailer's bridge into the
+    // montage, in light), so the kept takes aren't written over.
+    name: process.env.CLIP_TAKE ?? 'feature-clip-make',
     path: '/roleplay/:id',
     clone: CLIPS_TAVERN,
     leftOut: { clips: { [CLIP_MODEL]: ['lead-in', 'idle-loop', 'play-out', 'into-next'] } },
     keepClone: true,
-    clutter: [...PICTURE, `${CLIP_PANEL} [data-clip-by] > span`],
+    clutter: [
+      ...PICTURE, `${CLIP_PANEL} [data-clip-by] > span`,
+      // The bridge as the run of stories shows the page (2026-12-14): no rail or Message box.
+      ...(process.env.CLIP_TAKE === 'feature-clip-bridge' ? ['[data-rail]', '[data-floating-box]'] : []),
+    ],
     // Each kind's how-to and Into Next's warning; the prompt's Change box, a clip's Change it and
     // Compare, as they only fix one.
     collapse: [
@@ -362,7 +368,22 @@ function clipFeature(): Feature {
     ],
     // The opened picture's own words (its label, Open full size and Close, Edit), faded as the Upscale
     // take fades them; its Play out stays, as it's clicked.
-    fade: ['[data-viewer-caption]', '[data-viewer-label]', '[data-viewer-controls]', '[data-image-side] [data-edit]'],
+    fade: [
+      '[data-viewer-caption]', '[data-viewer-label]', '[data-viewer-controls]', '[data-image-side] [data-edit]',
+      // The bridge's clean take (the owner, 2026-12-14): of the picture's toolbar only Clip, and of the
+      // panel only the kinds and Make clip: the model, length and speech, the written prompt and
+      // Write prompt faded (still clicked, so not hidden).
+      ...(process.env.CLIP_TAKE === 'feature-clip-bridge'
+        ? [
+          '[data-picture-toolbar] button:not([data-clip-menu-button])', '[data-picture-toolbar] .w-px',
+          `${CLIP_PANEL} label:has([data-clip-model])`, `${CLIP_PANEL} label:has([data-clip-seconds])`,
+          `${CLIP_PANEL} label:has([data-clip-speech])`, `${CLIP_PANEL} [data-clip-prompt]`,
+          `${CLIP_PANEL} [data-write-clip-prompt]`,
+          // Make clip too (the owner, 2026-12-14): its press is cut, and disabled it still showed.
+          `${CLIP_PANEL} [data-make-clip]`,
+        ]
+        : []),
+    ],
     // The empty prompt's how-to; and the clip's own "Play out · 5 s" over it as it plays.
     css: `${CLIP_PANEL} [data-clip-prompt]::placeholder { color: transparent; } [data-clip-overlay] > span { visibility: hidden; }`,
     // The models by their names alone, as the plan has them, without "(turbo)" or the size.
@@ -594,7 +615,80 @@ function playAs(who: string, session: string, frame: number): Feature {
   }
 }
 
+/**
+ * A story flipped through (the owner, 2026-12-14: the short trailer's run of stories before the
+ * montage): its Roleplay page opened at a Frame, then a few of its Frames in story order, ending on
+ * the one its montage clip is made from, each held long enough for a clean screenshot and marked
+ * (`moment`, "Frame N"), so the edit cuts from one to the next with no pointer. In light. A Session
+ * whose Krea 2 pictures aren't the ones it shows is cloned and switched to Krea 2 first.
+ */
+/** What act 2's page doesn't show, beside its stage and strip: the rail and the Message box. */
+const ACT_2_PAGE = ['[data-rail]', '[data-floating-box]']
+
+function storyPages(name: string, session: string, frames: number[], krea = false): Feature {
+  return {
+    name: `feature-story-${name}`,
+    path: krea ? '/roleplay/:id' : `/roleplay/${session}`,
+    clone: krea ? session : undefined,
+    store: { theme: 'light' },
+    // The rail and the Message box hidden (not taken out, so nothing moves), as act 2's page shows
+    // neither: the run is joined to act 2's last frame by a push into the picture (2026-12-14).
+    clutter: [...PICTURE, ...ACT_2_PAGE],
+    setUp: async (page, id) => {
+      if (!krea) return
+      await page.request.put(`/api/sessions/${id}/image-model`, { data: { imageModel: 'krea-2-lora', imageBackend: 'comfyui' } })
+      await page.reload()
+      await page.waitForLoadState('networkidle')
+    },
+    // The Reply column scrolls to each Frame smoothly by itself, which a take's 8–10 screenshots a
+    // second show in jumps (the owner, 2026-12-14), so each Frame is held once the column has stopped,
+    // and the text cuts with the picture. (Its scroll done slowly by the take and sped up in the edit
+    // was tried, and dropped: "bad".)
+    act: async (page) => {
+      const columnTop = () => page.locator('[data-transcript]').evaluate((el) => el.scrollTop)
+      for (const frame of frames) {
+        await page.locator(`[data-tile="${frame - 1}"]`).click()
+        await page.locator(`[data-exchange="${frame - 1}"][aria-current="true"]`).waitFor()
+        await page.locator('[data-picture-image]').first().evaluate((img) => (img as HTMLImageElement).decode?.())
+        await clear(page)
+        // Until the column has stood still for 0.3 s.
+        for (let last = -1, still = 0; still < 3; ) {
+          await pause(page, 100)
+          const top = await columnTop()
+          still = top === last ? still + 1 : 0
+          last = top
+        }
+        mark('moment', `Frame ${frame}`)
+        await pause(page, 1200)
+      }
+    },
+  }
+}
+
+/** The run of stories, the first five (2026-12-14), for a draft. */
+const STORIES: Feature[] = [
+  storyPages('wolf', '20261201-091630-7983', [1, 3, 5], true),
+  storyPages('night-market', '20261203-124444-e0c3', [1, 2, 3]),
+  storyPages('area-51', '20261204-084706-1da9', [1, 2, 4, 5]),
+  storyPages('hired-hand', '20261205-005850-be23', [1, 3, 6]),
+  storyPages('rain', '20261205-011328-60fb', [1, 3, 4]),
+  // The rest (the owner, 2026-12-14), each ending on its montage clip's Frame, or where the clip is
+  // from a one-Frame Storyboard, the nearest Roleplay Frame with the same people (the audit).
+  storyPages('camp', '20261202-090433-cb91', [2, 10, 12]),
+  storyPages('buffet', '20261203-075220-710d', [1]),
+  storyPages('wizard', '20261204-035208-728d', [1, 2]),
+  storyPages('lighthouse', '20261205-011426-af49', [1, 3, 5]),
+  storyPages('inside-job', '20261204-082248-6b69', [2, 5, 7]),
+  storyPages('heaven', '20261203-082215-adf4', [1, 2, 3]),
+  storyPages('tranquility', '20261203-131818-9634', [1, 3, 6]),
+  storyPages('hollow-god', '20261214-023845-cea8', [2, 3, 6]),
+  storyPages('last-train', '20261201-100943-9147', [1, 4, 9]),
+  // The tavern last, ending on the Frame its clip is made from on camera (`feature-clip-bridge`).
+  storyPages('tavern', CLIPS_TAVERN, [1, 6, 11]),
+]
+
 const FEATURES: Feature[] = [
+  ...STORIES,
   {
     name: 'feature-chain',
     path: '/',
