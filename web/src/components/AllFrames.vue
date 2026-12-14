@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="F extends PicturedFrame">
-import { onKeyStroke } from '@vueuse/core'
+import { onKeyStroke, useElementSize } from '@vueuse/core'
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { homeImage, type PicturedFrame, shownPicture } from '../api'
 import { useCloseOnLeave } from '../composables/useCloseOnLeave'
@@ -102,6 +102,15 @@ const matches = computed(() => {
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const sheet = useTemplateRef<HTMLElement>('sheet')
+// A tile without its picture shows as many lines of its Image Prompt as fit, rather than a fixed few
+// (the owner, 2026-12-14: four lines in a tile with room for ten): the tiles are all one size, so
+// the first is measured. A line of text-xs is 1rem; the text keeps 0.5rem from each edge.
+const boxes = useTemplateRef<HTMLElement[]>('boxes')
+const { height: boxHeight } = useElementSize(() => boxes.value?.[0])
+const wordLines = computed(() => {
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+  return boxHeight.value ? Math.max(1, Math.floor((boxHeight.value - rem) / rem)) : 'none'
+})
 useCloseOnLeave(dialog)
 function follow(now: boolean) {
   if (now) {
@@ -203,6 +212,7 @@ function pick(index: number) {
             @click="pick(tile.index)"
           >
             <span
+              ref="boxes"
               class="relative block aspect-[3/2] w-full overflow-hidden rounded-md"
               :class="[
                 tile.thumb ? '' : 'border border-dashed border-line bg-surface',
@@ -219,7 +229,7 @@ function pick(index: number) {
                 class="h-full w-full object-cover"
                 :class="{ 'opacity-50': tile.dimmed }"
               />
-              <span v-else class="m-2 line-clamp-4 text-xs text-fg">{{ tile.words }}</span>
+              <span v-else class="m-2 line-clamp-(--lines) text-xs text-fg" :style="{ '--lines': wordLines }">{{ tile.words }}</span>
             </span>
             <span class="line-clamp-1 text-xs" :class="matches?.has(tile.index) ? 'text-fg' : 'text-muted'">
               {{ tile.index + 1 }} · {{ tile.words }}
