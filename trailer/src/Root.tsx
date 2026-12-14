@@ -10,7 +10,7 @@ import { Act, ACT_1, ACT_2, ACT_2_SUGGEST_TWICE, ACT_3, actSeconds } from './Tra
 import { Sequence } from 'remotion'
 import { orbitFlick } from './beats/OrbitFlick.tsx'
 import { endIcon } from './beats/EndIcon.tsx'
-import { BRIDGE, JOIN_COMPARE, SHORT_CLIPS, SHORT_FLIP, STORY_CLIPS, STORY_FLIP } from './beats/Stories.tsx'
+import { BRIDGE, JOIN_COMPARE, STORY_CLIPS, STORY_FLIP } from './beats/Stories.tsx'
 import { MUSIC_ON, musicNoCue } from './beats/Music.tsx'
 import { beginsCut } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
@@ -23,12 +23,12 @@ const size = { fps: FPS, width: WIDTH, height: HEIGHT }
 const FIRST_STEP_SECONDS = 87.78229
 /**
  * The short trailer, whole (the owner, 2026-12-14): act 1, act 2, Render all and Compare, the join
- * from Compare and the shorter run of stories into the end, First Step from 20 s from the Music
+ * from Compare and the run of stories into the end, First Step from 20 s from the Music
  * switch (no app Cue at all), ending where it ends, on the icon.
  */
 const SHORT_TRAILER = [
   ...ACT_1, ...ACT_2.slice(0, -1), musicNoCue, renderAll, compare, JOIN_COMPARE,
-  ...SHORT_FLIP, BRIDGE, ...SHORT_CLIPS, orbitFlick, endIcon,
+  ...STORY_FLIP, BRIDGE, ...STORY_CLIPS, orbitFlick, endIcon,
 ]
 const SHORT_MUSIC_STARTS = actSeconds([...ACT_1, ...ACT_2.slice(0, -1)]) / FPS + MUSIC_ON
 
@@ -142,34 +142,12 @@ export function Root() {
       {/* The join from Compare into the stories, alone (2026-12-14). */}
       <Composition id='Compare-into-stories' component={() => <Act beats={[JOIN_COMPARE]} />} durationInFrames={frames(JOIN_COMPARE.seconds)} {...size} />
       <Folder name='Stories-beats'>
-        {[...STORY_FLIP, BRIDGE, ...STORY_CLIPS, ...SHORT_FLIP, ...SHORT_CLIPS].map((b) => (
+        {[...STORY_FLIP, BRIDGE, ...STORY_CLIPS].map((b) => (
           <Composition key={b.id} id={b.id} component={() => <Act beats={[b]} />} durationInFrames={frames(b.seconds)} {...size} />
         ))}
       </Folder>
       {/* Scratch (2026-12-11): the flick straight into the end, to judge the join. */}
       <Folder name='Scratch'>
-        {/* The run of stories, their clips in the page's picture, the flick and the end (the owner,
-            2026-12-14: a draft of five stories), with First Step ending on the icon as above. */}
-        {[{ id: 'Scratch-stories-into-end', flip: STORY_FLIP }].map(({ id, flip }) => {
-          const beats = [...flip, BRIDGE, ...STORY_CLIPS, orbitFlick, endIcon]
-          return (
-            <Composition
-              key={id}
-              id={id}
-              component={() => (
-                <AbsoluteFill>
-                  <Act beats={beats} />
-                  <Audio
-                    src={staticFile('music/First_Step-from-20s.wav')}
-                    trimBefore={Math.round((FIRST_STEP_SECONDS - actSeconds(beats) / FPS) * FPS)}
-                  />
-                </AbsoluteFill>
-              )}
-              durationInFrames={actSeconds(beats)}
-              {...size}
-            />
-          )
-        })}
         <Composition
           id='Scratch-flick-into-end'
           component={() => <Act beats={[orbitFlick, endIcon]} />}

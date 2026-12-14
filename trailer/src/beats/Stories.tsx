@@ -24,50 +24,49 @@ const FULL_ZOOM = WIDTH / BOX.width
 
 /**
  * Each story: when each Frame was marked in its take, once the Reply column had stopped; and its
- * clip's pieces, from after the still each clip opens on (the owner, 2026-12-14: ~0.3 s on most,
- * ~0.5 s on the Wolf, the camp, Area 51, the Buffet, the Hired Hand, Inside Job, the Hollow God,
- * Rain and the Lighthouse); and `cut`, its best second or two for the shorter run, picked by eye from a
- * contact sheet of each clip, on the action (the owner, 2026-12-14).
+ * clip's pieces, its best second or two, picked by eye from a contact sheet of each clip, on the
+ * action (2026-12-14, to fit First Step: the first draft played each clip nearly whole, from after
+ * the still it opens on).
  */
-const STORIES: { id: string; marks: number[]; clip: string; clipPieces: Piece[]; cut: Piece[]; mirror?: boolean }[] = [
+const STORIES: { id: string; marks: number[]; clip: string; clipPieces: Piece[]; mirror?: boolean }[] = [
   {
     id: 'wolf', marks: [1.016, 3.013, 5.046],
-    clip: 'wolf-door', clipPieces: [{ from: 0.5, to: 5.5, rate: 2 }], cut: [{ from: 2.25, to: 6.5, rate: 2 }],
+    clip: 'wolf-door', clipPieces: [{ from: 2.25, to: 6.5, rate: 2 }],
   },
   {
     id: 'night-market', marks: [0.97, 2.871, 4.879],
-    clip: 'night-market-spill', clipPieces: [{ from: 0.3, to: 3.5, rate: 1.25 }], cut: [{ from: 2.0, to: 4.6, rate: 1.25 }],
+    clip: 'night-market-spill', clipPieces: [{ from: 2.0, to: 4.6, rate: 1.25 }],
   },
   {
     id: 'area-51', marks: [1.119, 3.033, 5.141, 7.167],
-    clip: 'area-51-camcorder', clipPieces: [{ from: 0.5, to: 4.0 }], cut: [{ from: 1.5, to: 3.5 }],
+    clip: 'area-51-camcorder', clipPieces: [{ from: 1.5, to: 3.5 }],
   },
   {
     id: 'hired-hand', marks: [1.239, 3.26, 5.543],
-    clip: 'hired-hand-run', clipPieces: [{ from: 0.5, to: 2.9, rate: 1.3 }], cut: [{ from: 0.5, to: 2.9, rate: 1.3 }],
+    clip: 'hired-hand-run', clipPieces: [{ from: 0.5, to: 2.9, rate: 1.3 }],
   },
   {
     id: 'rain', marks: [1.078, 3.12, 5.136],
-    clip: 'rain-headlights', clipPieces: [{ from: 0.5, to: 2.7 }], cut: [{ from: 1.0, to: 2.75 }],
+    clip: 'rain-headlights', clipPieces: [{ from: 1.0, to: 2.75 }],
   },
-  { id: 'camp', marks: [1.553, 4.105, 6.139], clip: 'camp-jess', clipPieces: [{ from: 0.5, to: 2.5, rate: 1.25 }], cut: [{ from: 0.5, to: 3.0, rate: 1.25 }] },
-  { id: 'buffet', marks: [0.657], clip: 'buffet-patrick', clipPieces: [{ from: 0.5, to: 3.5 }], cut: [{ from: 0.5, to: 2.4 }] },
-  { id: 'wizard', marks: [0.993, 2.956], clip: 'wizard-chop', clipPieces: [{ from: 0.3, to: 4.05, rate: 1.25 }], cut: [{ from: 0.6, to: 2.85, rate: 1.25 }] },
-  { id: 'lighthouse', marks: [1.075, 3.122, 5.263], clip: 'lighthouse-wave', clipPieces: [{ from: 0.5, to: 3.5 }], cut: [{ from: 0.6, to: 2.3 }] },
-  { id: 'inside-job', marks: [1.207, 3.474, 5.62], clip: 'inside-job-escape', clipPieces: [{ from: 0.5, to: 3.5 }], cut: [{ from: 0.5, to: 2.15 }] },
-  { id: 'heaven', marks: [1.188, 3.089, 5.09], clip: 'heaven-tom', clipPieces: [{ from: 0.3, to: 3.3 }], cut: [{ from: 1.5, to: 3.1 }] },
-  { id: 'tranquility', marks: [1.056, 3.04, 5.288], clip: 'tranquility-crash', clipPieces: [{ from: 0.3, to: 4.3, rate: 1.25 }], cut: [{ from: 2.0, to: 4.0, rate: 1.3 }] },
+  { id: 'camp', marks: [1.553, 4.105, 6.139], clip: 'camp-jess', clipPieces: [{ from: 0.5, to: 3.0, rate: 1.25 }] },
+  { id: 'buffet', marks: [0.657], clip: 'buffet-patrick', clipPieces: [{ from: 0.5, to: 2.4 }] },
+  { id: 'wizard', marks: [0.993, 2.956], clip: 'wizard-chop', clipPieces: [{ from: 0.6, to: 2.85, rate: 1.25 }] },
+  { id: 'lighthouse', marks: [1.075, 3.122, 5.263], clip: 'lighthouse-wave', clipPieces: [{ from: 0.6, to: 2.3 }] },
+  { id: 'inside-job', marks: [1.207, 3.474, 5.62], clip: 'inside-job-escape', clipPieces: [{ from: 0.5, to: 2.15 }] },
+  { id: 'heaven', marks: [1.188, 3.089, 5.09], clip: 'heaven-tom', clipPieces: [{ from: 1.5, to: 3.1 }] },
+  { id: 'tranquility', marks: [1.056, 3.04, 5.288], clip: 'tranquility-crash', clipPieces: [{ from: 2.0, to: 4.0, rate: 1.3 }] },
   { id: 'hollow-god', marks: [1.199, 3.198, 5.48], clip: 'hollow-god-kick',
     // Made again (the owner, 2026-12-14: the sword coming down on the fallen cultist looked grisly):
     // he gets up and Brann kicks him down the steps, past the lens; its first second a slow stir.
-    clipPieces: [{ from: 1.0, to: 5.1, rate: 1.25 }], cut: [{ from: 2.1, to: 4.0, rate: 1.3 }] },
-  { id: 'last-train', marks: [1.566, 3.78, 6.279], clip: 'last-train-farewell', clipPieces: [{ from: 0.3, to: 2.5 }], cut: [{ from: 0.9, to: 2.65, rate: 1.25 }],
+    clipPieces: [{ from: 2.1, to: 4.0, rate: 1.3 }] },
+  { id: 'last-train', marks: [1.566, 3.78, 6.279], clip: 'last-train-farewell', clipPieces: [{ from: 0.9, to: 2.65, rate: 1.25 }],
     // Mirrored, so its camera turns right, as the horizon flick after it does (the owner, 2026-12-14).
     mirror: true },
   {
     // Last, on the Frame its clip is made from on camera (`BRIDGE`), then first of the clips.
     id: 'tavern', marks: [1.516, 3.917, 6.287],
-    clip: 'tavern-play-out', clipPieces: [{ from: 0.3, to: 4.3, rate: 1.25 }], cut: [{ from: 0.3, to: 3.15, rate: 1.3 }],
+    clip: 'tavern-play-out', clipPieces: [{ from: 0.3, to: 3.15, rate: 1.3 }],
   },
 ]
 
@@ -113,72 +112,51 @@ function clipIn(clip: string, pieces: Piece[], mirror = false) {
 }
 
 /**
- * The run: the flip, one beat per story, a piece per Frame shown, held still from just after it was
- * marked, the holds quickening evenly from `holds[0]` to `holds[1]` across the run; then the clips,
- * each story's page held on its last Frame, its clip over the picture, the camera pushing in steadily
- * from the flip's view to the picture filling the frame across all of them.
+ * The flip (the owner, 2026-12-14: all fifteen stories, less of each, to fit First Step from act 2's
+ * Music switch to the end): one beat per story, two of its Frames, the first and the one its clip is
+ * made from (the Buffet has one), each held still from just after it was marked, the holds quickening
+ * evenly from 0.43 s to 0.2 s across the run. The first draft showed every marked Frame, 0.55 s to
+ * 0.25 s.
  */
-function storyRun({ prefix, frames, clipOf, holds }: {
-  prefix: string
-  /** Which of a story's marked Frames the flip shows. */
-  frames: (marks: number[]) => number[]
-  clipOf: (s: (typeof STORIES)[number]) => Piece[]
-  holds: [number, number]
-}): { flip: Beat[]; clips: Beat[] } {
-  const count = STORIES.reduce((n, s) => n + frames(s.marks).length, 0)
-  const hold = (i: number) => holds[0] - ((holds[0] - holds[1]) * i) / (count - 1)
-  let shown = 0
-  const flip = STORIES.map((s) =>
-    featureBeat({
-      id: `${prefix}-${s.id}`,
-      take: `feature-story-${s.id}`,
-      pieces: frames(s.marks).map((t) => ({ from: t + 0.05, to: t + 0.05 + hold(shown++) })),
-      keys: still(PAGE_ZOOM),
-    }, 0)
-  )
-  const total = STORIES.reduce((n, s) => n + clipSeconds(clipOf(s)), 0)
-  let pushed = 0
-  const clips = [STORIES[STORIES.length - 1], ...STORIES.slice(0, -1)].map((s) => {
-    const pieces = clipOf(s)
-    const seconds = clipSeconds(pieces)
-    const last = s.marks[s.marks.length - 1]
-    const [from, to] = [pushed / total, (pushed += seconds) / total]
-    const zoom = (u: number) => PAGE_ZOOM * Math.pow(FULL_ZOOM / PAGE_ZOOM, u)
-    const keys: Key[] = [
-      { t: 0, ...near(CENTRE[0], CENTRE[1], zoom(from)) },
-      { t: seconds, ...near(CENTRE[0], CENTRE[1], zoom(to)), ease: (u: number) => u },
-    ]
-    return featureBeat({
-      id: `${prefix}-clip-${s.id}`,
-      take: `feature-story-${s.id}`,
-      // The page still on its last Frame, slowed to last as long as the clip (it doesn't move).
-      pieces: [{ from: last + 0.05, to: last + 0.05 + seconds * 0.25, rate: 0.25 }],
-      keys: () => keys,
-      InShot: clipIn(s.clip, pieces, s.mirror),
-    }, 0)
-  })
-  return { flip, clips }
-}
+const shownOf = (marks: number[]) => marks.length > 1 ? [marks[0], marks[marks.length - 1]] : marks
+const SHOWN = STORIES.reduce((n, s) => n + shownOf(s.marks).length, 0)
+const hold = (i: number) => 0.43 - (0.23 * i) / (SHOWN - 1)
 
-/** The first draft (2026-12-14): every marked Frame, 0.55 s to 0.25 s, and each clip whole. */
-export const { flip: STORY_FLIP, clips: STORY_CLIPS } = storyRun({
-  prefix: 'Stories',
-  frames: (marks) => marks,
-  clipOf: (s) => s.clipPieces,
-  holds: [0.55, 0.25],
-})
+let shown = 0
+export const STORY_FLIP: Beat[] = STORIES.map((s) =>
+  featureBeat({
+    id: `Stories-${s.id}`,
+    take: `feature-story-${s.id}`,
+    pieces: shownOf(s.marks).map((t) => ({ from: t + 0.05, to: t + 0.05 + hold(shown++) })),
+    keys: still(PAGE_ZOOM),
+  }, 0)
+)
 
+const CLIPS_SECONDS = STORIES.reduce((n, s) => n + clipSeconds(s.clipPieces), 0)
+
+let pushed = 0
 /**
- * Shorter, to fit First Step from act 2's Music switch to the end (the owner, 2026-12-14: all fifteen
- * stories kept, less of each): two Frames each, the first and the one its clip is made from, 0.43 s
- * quickening to 0.2 s; each clip cut to its best second or two (`cut`), from 2.2 s for the first to
- * 1.4 s for the last.
+ * The clips, the tavern's first: each story's page held on its last Frame, its clip over the
+ * picture, from 2.2 s for the first to 1.4 s for the last, the camera pushing in steadily from the
+ * flip's view to the picture filling the frame across all of them.
  */
-export const { flip: SHORT_FLIP, clips: SHORT_CLIPS } = storyRun({
-  prefix: 'Stories-short',
-  frames: (marks) => marks.length > 1 ? [marks[0], marks[marks.length - 1]] : marks,
-  clipOf: (s) => s.cut,
-  holds: [0.43, 0.2],
+export const STORY_CLIPS: Beat[] = [STORIES[STORIES.length - 1], ...STORIES.slice(0, -1)].map((s) => {
+  const seconds = clipSeconds(s.clipPieces)
+  const last = s.marks[s.marks.length - 1]
+  const [from, to] = [pushed / CLIPS_SECONDS, (pushed += seconds) / CLIPS_SECONDS]
+  const zoom = (u: number) => PAGE_ZOOM * Math.pow(FULL_ZOOM / PAGE_ZOOM, u)
+  const keys: Key[] = [
+    { t: 0, ...near(CENTRE[0], CENTRE[1], zoom(from)) },
+    { t: seconds, ...near(CENTRE[0], CENTRE[1], zoom(to)), ease: (u: number) => u },
+  ]
+  return featureBeat({
+    id: `Stories-clip-${s.id}`,
+    take: `feature-story-${s.id}`,
+    // The page still on its last Frame, slowed to last as long as the clip (it doesn't move).
+    pieces: [{ from: last + 0.05, to: last + 0.05 + seconds * 0.25, rate: 0.25 }],
+    keys: () => keys,
+    InShot: clipIn(s.clip, s.clipPieces, s.mirror),
+  }, 0)
 })
 
 /**
