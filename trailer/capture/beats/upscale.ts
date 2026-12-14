@@ -1,5 +1,5 @@
 /**
- * Act 3, an Upscale (docs/showcase-plans.md, stage 2): the Kestrel's Frame 5, a close-up of Ruth
+ * Act 3, an Upscale (docs/research/trailer-making.md, stage 2): the Kestrel's Frame 5, a close-up of Ruth
  * made for it (a gritty film still, which SeedVR2 sharpens well, where it muddies a painting).
  * `upscale`: Upscale pressed on the picture and the wait as a timelapse (SeedVR2 on the PC's
  * ComfyUI); then the picture opened, zoomed in on her eyes with the wheel, panned down to her mouth,

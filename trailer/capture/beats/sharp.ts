@@ -1,5 +1,5 @@
 /**
- * Act 3, SHARP, tilted to show its depth (docs/showcase-plans.md, stage 7): a Frame of the main story
+ * Act 3, SHARP, tilted to show its depth (docs/research/trailer-making.md, stage 7): a Frame of the main story
  * made into a 2.5D scene by Apple's SHARP on the Mac, from the picture's 3D menu (the wait as a
  * timelapse), then opened and turned slowly with the mouse, left and back. Two Frames, for the cut
  * to choose: the sea cave (Frame 9, the plan's, the Nightjar and the waves at the cave's mouth) and

@@ -1,5 +1,5 @@
 /**
- * The horizon pairs' orbit flick (docs/showcase-plans.md, the montage): eight orbits, each from a
+ * The horizon pairs' orbit flick (docs/research/trailer-making.md, the montage): eight orbits, each from a
  * pair facing us, waist-up, round her side to their backs in a wide shot (2026-12-11: MiniMax H3 at
  * Large, 10 s, between a front framed alike for all eight and a widened back, in H3's own prompt
  * format, on the PC; in `assets/orbits/close/`, 1248×704, 24 fps). All eight run in step and the

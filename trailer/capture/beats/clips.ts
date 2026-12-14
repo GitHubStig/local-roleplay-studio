@@ -1,5 +1,5 @@
 /**
- * Act 3, the four kinds of clip (docs/showcase-plans.md, stage 7): from the storm, Frame 11 of the
+ * Act 3, the four kinds of clip (docs/research/trailer-making.md, stage 7): from the storm, Frame 11 of the
  * main story, all MiniMax H3 at Large on the PC's ComfyUI, their prompts written by the Text Model
  * as a player's would be. `clip-menu`: the picture's Clip panel, close, its kinds pressed in turn and
  * the video model switched through its three (LTX 2.5, Wan 2.2, MiniMax H3); `clip-make`: Play out

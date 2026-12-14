@@ -1,6 +1,6 @@
 /**
  * What the captures show of the machine's own Sessions: Home's list, made of the showcase Sessions
- * (docs/showcase-plans.md, stage 2) in this order, whatever else the machine has. One per Scenario,
+ * (docs/research/trailer-making.md, stage 2) in this order, whatever else the machine has. One per Scenario,
  * a mix of kinds, the most striking first; the tavern left off, as the trailer starts it anew.
  */
 export const HOME_SESSIONS = [

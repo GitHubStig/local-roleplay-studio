@@ -1,5 +1,5 @@
 /**
- * Act 3, the tavern brought into the present (docs/showcase-plans.md, stage 2): on Frame 3 of the
+ * Act 3, the tavern brought into the present (docs/research/trailer-making.md, stage 2): on Frame 3 of the
  * main story, Kael and Elara at the bar, four masked edits in turn, each sillier, each told a few
  * open words: a watch on Kael's wrist, a modern raincoat for Elara's cloak, a takeaway cup for the
  * tin one, a neon sign on the shelves. `modern`: the four by Qwen-Image 2.1 Edit, each a mask

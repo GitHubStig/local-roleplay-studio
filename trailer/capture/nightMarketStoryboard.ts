@@ -1,5 +1,5 @@
 /**
- * Makes the Night Market Storyboard for act 3's Storyboard-into-Camera beat (docs/showcase-plans.md,
+ * Makes the Night Market Storyboard for act 3's Storyboard-into-Camera beat (docs/research/trailer-making.md,
  * the owner, 2026-12-12): eight Frames of the market's last night from the Night Market Scenario,
  * the last the rooftop pair at dawn, the same picture as the one-Frame Storyboard 9ff5 (which the
  * montage's orbit starts from), so the Storyboard leads into the Camera edit and on to the montage.

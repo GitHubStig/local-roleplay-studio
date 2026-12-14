@@ -1,5 +1,5 @@
 /**
- * The horizon pairs' line (docs/showcase-plans.md, "A line for the horizon pairs"; a scratch,
+ * The horizon pairs' line (docs/research/trailer-making.md, "A line for the horizon pairs"; a scratch,
  * 2026-12-11): "There are so many worlds…" top left over the flick as the pairs turn, then "…and yet
  * they share the same sky" bottom right as they reach their backs and into the Idle Loops, gone just
  * before the end's morph, both clear of the pairs (the owner). Each is written from left to right by a

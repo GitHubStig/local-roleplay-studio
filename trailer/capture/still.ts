@@ -6,6 +6,7 @@
  *
  *   node capture/still.ts <composition> <frame | last> <name>     e.g. Raw-Act3-Compare last compare-end
  */
+import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { bundle } from '@remotion/bundler'
 import { openBrowser, renderStill, selectComposition } from '@remotion/renderer'
@@ -16,11 +17,17 @@ if (!id || !which || !name) {
   process.exit(1)
 }
 const root = new URL('..', import.meta.url).pathname
+// The bundle copies all of `assets/` (4.4 GB) into the temp folder: removed however the run ends
+// (13 left there in a day, 57 GB, 2026-12-14).
 const serveUrl = await bundle({ entryPoint: join(root, 'src/index.ts'), publicDir: join(root, 'assets') })
-const browser = await openBrowser('chrome', { chromiumOptions: { gl: 'angle' } })
-const composition = await selectComposition({ serveUrl, id, puppeteerInstance: browser })
-const frame = which === 'last' ? composition.durationInFrames - 1 : Number(which)
-const output = join(root, 'assets/stills', `${name}.png`)
-await renderStill({ serveUrl, composition, frame, output, imageFormat: 'png', puppeteerInstance: browser, chromiumOptions: { gl: 'angle' } })
-await browser.close({ silent: true })
-console.log(output)
+try {
+  const browser = await openBrowser('chrome', { chromiumOptions: { gl: 'angle' } })
+  const composition = await selectComposition({ serveUrl, id, puppeteerInstance: browser })
+  const frame = which === 'last' ? composition.durationInFrames - 1 : Number(which)
+  const output = join(root, 'assets/stills', `${name}.png`)
+  await renderStill({ serveUrl, composition, frame, output, imageFormat: 'png', puppeteerInstance: browser, chromiumOptions: { gl: 'angle' } })
+  await browser.close({ silent: true })
+  console.log(output)
+} finally {
+  rmSync(serveUrl, { recursive: true, force: true })
+}
