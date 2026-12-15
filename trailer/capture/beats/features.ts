@@ -63,7 +63,7 @@ const TAVERN = '20261204-120425-0b66'
  * reading of it, and the buttons to direct again or make a new take. */
 const MUSIC = [
   '[data-cue-counts]', '[data-hindsight]', '[data-direct]', '[data-line]', '[data-reading]',
-  '[data-cue-track-timings]', '[data-direct-timings]', '[data-cue-take]', '[data-score-timings]',
+  '[data-cue-track]', '[data-timings-button]', '[data-cue-take]',
 ]
 /** The recording's width: wide, for the edit's camera to pan and push in. */
 const WIDE = { scale: 3, width: 3840 }
@@ -699,7 +699,7 @@ const FEATURES: Feature[] = [
     clutter: ['[data-picture-label]', '[data-edited]', '[data-see-changes]', '[data-viewing]'],
     collapse: [
       // The drawer's how-to line, not its header: Edit is clicked on camera.
-      '[data-prompt-panel] > .mb-1 > p', '[data-timings]', '[data-prompt-panel] div:has(> label > [data-show-removed])',
+      '[data-prompt-panel] > [data-prompt-heading] > p', '[data-timings-button]', '[data-prompt-panel] div:has(> label > [data-show-removed])',
       '[data-prompt-editor] > p.text-xs',
     ],
     act: async (page, id) => {

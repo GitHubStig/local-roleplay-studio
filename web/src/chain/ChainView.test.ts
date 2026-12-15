@@ -9,6 +9,7 @@ import * as api from '../api'
 import { ALL_AVAILABLE, IMAGE_MODELS, promptFor } from '../testing'
 import { loadSettingsOptions } from '../composables/useSettingsOptions'
 import ChainView from './ChainView.vue'
+import { timingsOf } from '../testing'
 
 vi.mock('../ask', () => ({ ask: vi.fn() }))
 vi.mock('../api', async (importOriginal) => ({
@@ -393,11 +394,12 @@ describe('ChainView', () => {
     )
     const { wrapper } = await mountIt()
     // Not rendered yet.
-    expect(wrapper.find('[data-timings]').text()).toBe('Text 3.0 s by x')
+    expect(await timingsOf(wrapper)).toEqual(['Text 3.0 s by x'])
     await tiles(wrapper)[0].trigger('click')
-    expect(wrapper.find('[data-timings]').text()).toBe(
-      'Text 9.8 s by x · Waited 12.3 s · Image 5.1 s · by Qwen-Image 2.1',
-    )
+    expect(await timingsOf(wrapper)).toEqual([
+      'Text 9.8 s by x',
+      'Waited 12.3 s · Image 5.1 s · by Qwen-Image 2.1',
+    ])
   })
 
   it('shows the Opening prompt without any diff', async () => {
@@ -581,9 +583,7 @@ describe('ChainView', () => {
     expect((select.element as HTMLSelectElement).value).toBe('comfyui/qwen-image-2.1')
     // Its picture says where it was made.
     expect(wrapper.find('[data-picture-label]').text()).toBe('Frame 2 of 2')
-    expect(wrapper.find('[data-timings]').text()).toBe(
-      'Text 3.0 s by x · by Qwen-Image 2.1 · mflux',
-    )
+    expect(await timingsOf(wrapper)).toEqual(['Text 3.0 s by x', 'by Qwen-Image 2.1 · mflux'])
 
     // Picked on mflux, the Session keeps that kind; the same model's picture stays up to date.
     vi.mocked(api.setImageModel).mockResolvedValue({

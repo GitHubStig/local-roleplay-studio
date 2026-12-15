@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { saveLine } from '../composables/useAutosave'
 import * as roleplay from './api'
 import MusicTab from './MusicTab.vue'
+import { timingsOf } from '../testing'
 
 vi.mock('./api', async (importOriginal) => ({
   ...(await importOriginal<typeof roleplay>()),
@@ -72,7 +73,7 @@ describe('MusicTab', () => {
 
     await wrapper.setProps({ session: written })
     expect(wrapper.find('[data-write-score]').text()).toBe('Write again')
-    expect(wrapper.find('[data-score-timings]').text()).toBe('Written in 2.5 s by gemma')
+    expect(await timingsOf(wrapper.find('[data-score]'))).toEqual(['Written in 2.5 s by gemma'])
     expect((wrapper.find('[data-score-genre]').element as HTMLInputElement).value).toBe('dark folk')
   })
 
@@ -275,9 +276,12 @@ describe('MusicTab', () => {
     const wrapper = mount(MusicTab, { props: { session: s, line: saveLine(), frame: frames[1] } })
     expect(wrapper.find('[data-cue-take]').text()).toBe('New take')
     // What the model made of it: its length, tempo and key, and its own plan.
-    expect(wrapper.find('[data-cue-track-timings]').text().replace(/\s+/g, ' ')).toBe(
-      '57 s at 68 beats a minute, in A minor, by ACE Music V1 Flash, made in 39 s',
+    expect(wrapper.find('[data-cue-track]').text().replace(/\s+/g, ' ')).toBe(
+      '57 s at 68 beats a minute, in A minor',
     )
+    expect(await timingsOf(wrapper.find('[data-frame-cue]'))).toEqual([
+      'Made in 39 s by ACE Music V1 Flash',
+    ])
     expect(wrapper.find('[data-cue-planned]').text()).toContain('A slow cello piece.')
     await wrapper.find('[data-cue-take]').trigger('click')
     // By the Frame the Cue begins on, from any of its Frames.
@@ -349,7 +353,7 @@ describe('MusicTab', () => {
     expect(at(2).attributes('style')).toContain('66.')
   })
 
-  it('shows a Frame scored with hindsight: no reading where the music continues, and its stinger', () => {
+  it('shows a Frame scored with hindsight: no reading where the music continues, and its stinger', async () => {
     const frame: roleplay.RoleplayFrame = {
       index: 1,
       message: 'Hi.',
@@ -382,9 +386,13 @@ describe('MusicTab', () => {
     expect(wrapper.find('[data-decision]').text()).toBe('The music continues')
     expect(wrapper.find('[data-reading]').exists()).toBe(false)
     expect(wrapper.find('[data-stinger]').text()).toContain('Hold still.')
-    expect(wrapper.find('[data-direct-timings]').text()).toBe('Scored with hindsight by gemma')
+    expect(await timingsOf(wrapper.find('[data-frame-music]'))).toEqual([
+      'Scored with hindsight by gemma',
+    ])
     expect(wrapper.find('[data-cue-counts]').text()).toMatch(/1 with a stinger/)
-    expect(wrapper.find('[data-hindsight]').text()).toMatch(/in 12 s by\s+gemma, in 1\s+part/)
+    expect(await timingsOf(wrapper.find('[data-hindsight]'))).toEqual([
+      'Took 12 s by gemma, in 1 part',
+    ])
     expect(wrapper.find('[data-hindsight-course]').text()).toBe('Small talk, then trust.')
   })
 })

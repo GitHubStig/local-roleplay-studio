@@ -8,10 +8,12 @@ import { cueRows } from './cueRows'
 import CollapsibleTextarea from '../components/CollapsibleTextarea.vue'
 import ItemList from '../components/ItemList.vue'
 import SaveStatus from '../components/SaveStatus.vue'
+import TimingsInfo from '../components/TimingsInfo.vue'
 import type { MusicPosition } from './musicEngine'
 import { MUSIC_BEHAVIOURS, type MusicSettings, musicSettingsOf } from '../music'
 import {
   type Cue,
+  type FrameMusic,
   type RoleplayEvent,
   type RoleplayFrame,
   type RoleplaySession,
@@ -62,6 +64,18 @@ const cues = computed(() => props.session.cues)
 const frameCue = computed(() =>
   props.frame?.music ? cues.value.find((c) => c.id === props.frame!.music!.cue) : undefined
 )
+/** How the Frame's music was directed, and by which model; with hindsight, how its Cue was written. */
+function directedIn({ hindsight, written }: FrameMusic): string {
+  const seconds = written.seconds.toFixed(1)
+  if (!hindsight) return `Directed in ${seconds} s by ${written.model}`
+  return `Scored with hindsight by ${written.model}` +
+    (written.seconds ? `, its Cue written in ${seconds} s` : '')
+}
+
+/** How the last scoring with hindsight went: how long, by which model, and in how many parts. */
+const hindsightIn = ({ written, chunks }: NonNullable<RoleplaySession['hindsight']>) =>
+  `Took ${written.seconds.toFixed(0)} s by ${written.model}, in ${chunks} part${chunks === 1 ? '' : 's'}`
+
 /** What the Director decided, in words. */
 function decisionText(frame: RoleplayFrame): string {
   const m = frame.music!
@@ -302,11 +316,11 @@ defineExpose({ flush })
         {{ counts.silent }} fell silent<template v-if="counts.stingers">,
           {{ counts.stingers }} with a stinger</template>
       </p>
-      <details v-if="session.hindsight" class="text-xs text-muted" data-hindsight>
-        <summary class="cursor-pointer select-none">
-          Last scored with hindsight in {{ session.hindsight.written.seconds.toFixed(0) }} s by
-          {{ session.hindsight.written.model }}, in {{ session.hindsight.chunks }}
-          part{{ session.hindsight.chunks === 1 ? '' : 's' }}
+      <details v-if="session.hindsight" class="group/hindsight text-xs text-muted" data-hindsight>
+        <summary class="flex cursor-pointer select-none flex-wrap items-center gap-x-1.5 hover:text-fg">
+          <span class="shrink-0 transition-transform group-open/hindsight:rotate-90">›</span>
+          <span class="flex-1">Scored with hindsight</span>
+          <TimingsInfo :lines="[hindsightIn(session.hindsight)]" />
         </summary>
         <p
           v-for="(course, i) in session.hindsight.courses"
@@ -318,12 +332,13 @@ defineExpose({ flush })
     </section>
 
     <section v-if="frame" class="flex flex-col gap-2 border-b border-line p-4" data-frame-music>
-      <div class="flex items-baseline gap-1.5">
+      <div class="flex flex-wrap items-baseline gap-x-1.5">
         <h2 class="shrink-0 text-base font-semibold">{{ frameName(frame.index) }}</h2>
-        <span class="min-w-0 truncate text-muted">· its music</span>
+        <span class="min-w-0 flex-1 truncate text-muted">· its music</span>
+        <TimingsInfo v-if="frame.music" class="self-center" :lines="[directedIn(frame.music)]" />
         <button
           type="button"
-          class="action ml-auto shrink-0"
+          class="action shrink-0"
           :disabled="directing || disabled"
           data-direct
           @click="emit('direct', frame.index)"
@@ -364,20 +379,22 @@ defineExpose({ flush })
               <summary class="cursor-pointer hover:text-fg">What {{ frameCue.track.model }} made of it</summary>
               <p class="mt-1 leading-relaxed">{{ frameCue.track.planned }}</p>
             </details>
-            <div class="mt-2 flex items-center justify-between gap-2">
+            <div class="mt-2 flex flex-wrap items-center gap-x-2">
               <p
                 v-if="makingMusic?.includes(frameCue.start)"
-                class="animate-pulse text-xs text-muted"
+                class="flex-1 animate-pulse text-xs text-muted"
                 data-cue-making
               >
                 {{ frameCue.track ? 'Making a new take…' : 'Making its music…' }}
               </p>
-              <p v-else-if="frameCue.track" class="text-xs text-muted" data-cue-track-timings>
-                {{ frameCue.track.seconds.toFixed(0) }} s at {{ frameCue.track.bpm }} beats a
-                minute<template v-if="frameCue.track.key">, in {{ frameCue.track.key }}</template>, by
-                {{ frameCue.track.model }}, made in {{ frameCue.track.timings.music.toFixed(0) }} s
-              </p>
-              <span v-else />
+              <template v-else-if="frameCue.track">
+                <p class="flex-1 text-xs text-muted" data-cue-track>
+                  {{ frameCue.track.seconds.toFixed(0) }} s at {{ frameCue.track.bpm }} beats a
+                  minute<template v-if="frameCue.track.key">, in {{ frameCue.track.key }}</template>
+                </p>
+                <TimingsInfo :lines="[`Made in ${frameCue.track.timings.music.toFixed(0)} s by ${frameCue.track.model}`]" />
+              </template>
+              <span v-else class="flex-1" />
               <button
                 type="button"
                 class="action shrink-0"
@@ -427,13 +444,6 @@ defineExpose({ flush })
           </template>
           <p v-else class="mt-1 text-muted">Silence</p>
         </div>
-        <p v-if="frame.music.hindsight" class="text-xs text-muted" data-direct-timings>
-          Scored with hindsight by {{ frame.music.written.model }}<template v-if="frame.music.written.seconds">,
-            its Cue written in {{ frame.music.written.seconds.toFixed(1) }} s</template>
-        </p>
-        <p v-else class="text-xs text-muted" data-direct-timings>
-          Directed in {{ frame.music.written.seconds.toFixed(1) }} s by {{ frame.music.written.model }}
-        </p>
       </template>
       <p v-else-if="!directing" class="text-muted">
         Not directed yet: Score as you play directs each new reply, Direct does this one, and Score
@@ -449,15 +459,20 @@ defineExpose({ flush })
         data-collapsible="roleplay.music.score"
         @toggle="scoreCollapsed = !($event.target as HTMLDetailsElement).open"
       >
-        <summary class="flex cursor-pointer select-none items-baseline gap-1.5 hover:text-fg">
+        <summary class="flex cursor-pointer select-none flex-wrap items-baseline gap-x-1.5 hover:text-fg">
           <span class="shrink-0 text-muted transition-transform group-open/score:rotate-90">›</span>
           <h2 class="shrink-0 text-base font-semibold">Score</h2>
-          <span class="min-w-0 truncate text-muted">
+          <span class="min-w-0 flex-1 truncate text-muted">
             · {{ scoreCollapsed && session.score ? session.score.genre : 'the sound every Cue shares' }}
           </span>
+          <TimingsInfo
+            class="self-center"
+            v-if="session.score && session.scoreWritten"
+            :lines="[`Written in ${session.scoreWritten.seconds.toFixed(1)} s by ${session.scoreWritten.model}`]"
+          />
           <button
             type="button"
-            class="action ml-auto shrink-0"
+            class="action shrink-0"
             :disabled="writing || disabled || !session.cast"
             data-write-score
             @click="write"
@@ -466,9 +481,6 @@ defineExpose({ flush })
           </button>
         </summary>
         <div class="mt-3 flex flex-col gap-3">
-          <p v-if="session.score && session.scoreWritten" class="text-xs text-muted" data-score-timings>
-            Written in {{ session.scoreWritten.seconds.toFixed(1) }} s by {{ session.scoreWritten.model }}
-          </p>
           <p v-if="failed" class="text-danger" role="alert">{{ failed }}</p>
           <p v-if="writing" class="animate-pulse text-muted">Writing the Score…</p>
           <p v-else-if="!scoreDraft" class="text-muted">

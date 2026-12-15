@@ -51,6 +51,7 @@ import SessionDrawer from '../components/SessionDrawer.vue'
 import SessionPicture from '../components/SessionPicture.vue'
 import SessionSettings from '../components/SessionSettings.vue'
 import SessionStage from '../components/SessionStage.vue'
+import TimingsInfo from '../components/TimingsInfo.vue'
 import { imageRatioOf } from '../components/sessionPictureRatio'
 import { useDrawer } from '../composables/useDrawer'
 import { useImageModels, writtenPart } from '../composables/useSettingsOptions'
@@ -579,12 +580,11 @@ const waitingToWrite = (f: { index: number }) =>
 
 const { renderedParts, labelOf } = useImageModels()
 /** Writing the Frame, then rendering the picture it shows, once it has one, and by which model. */
-const timingsLabel = (f: StoryboardFrame) => {
+const timingsOf = (f: StoryboardFrame) => {
   // Written with its sentences; none before.
-  if (!f.image) return ''
+  if (!f.image) return []
   const picture = pictureOf(f)
-  return [writtenPart(f.image.written), ...(picture ? renderedParts(picture) : [])]
-    .join(' · ')
+  return [writtenPart(f.image.written), ...(picture ? [renderedParts(picture).join(' · ')] : [])]
 }
 
 /** The Frame whose picture is open in the viewer, if any. */
@@ -1104,7 +1104,10 @@ const pickFromAll = (index: number) => pick(index)
             <template #prompt>
               <div class="flex flex-col gap-3 p-4 text-sm" data-prompt-panel>
                 <template v-if="current">
-                  <p v-if="current.image" class="text-xs text-muted" data-timings>{{ timingsLabel(current) }}</p>
+                  <div class="flex flex-wrap items-center gap-x-2">
+                    <h3 class="flex-1 text-base font-semibold">{{ frameName(current.index) }}</h3>
+                    <TimingsInfo :lines="timingsOf(current)" />
+                  </div>
                   <p v-if="currentWritten" class="leading-relaxed" data-prompt-text>{{ current.image?.prompt }}</p>
                   <p v-else class="text-muted">Its prompt is written with its sentences.</p>
                 </template>

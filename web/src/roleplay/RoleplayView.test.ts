@@ -8,6 +8,7 @@ import { useFeatures } from '../composables/useFeatures'
 import { ALL_AVAILABLE, ALL_ON } from '../testing'
 import * as roleplay from './api'
 import RoleplayView from './RoleplayView.vue'
+import { timingsOf } from '../testing'
 
 vi.mock('../ask', () => ({ ask: vi.fn() }))
 vi.mock('../api', async (importOriginal) => ({
@@ -1094,9 +1095,7 @@ describe('RoleplayView', () => {
       'Elena',
       'the barkeep',
     ])
-    expect(wrapper.find('[data-picture-timings]').text()).toBe(
-      'Pictured in 24.6 s by gemma4',
-    )
+    expect(await timingsOf(wrapper)).toContain('Pictured in 24.6 s by gemma4')
     expect(wrapper.find('[data-picture-button]').text()).toBe('Write again')
 
     vi.mocked(roleplay.saveLook).mockResolvedValue({ ...roleplaySession(), look })

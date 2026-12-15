@@ -29,6 +29,7 @@ import SessionSettings from '../components/SessionSettings.vue'
 import SessionStage from '../components/SessionStage.vue'
 import { imageRatioOf } from '../components/sessionPictureRatio'
 import SessionDrawer from '../components/SessionDrawer.vue'
+import TimingsInfo from '../components/TimingsInfo.vue'
 import ToggleSwitch from '../components/ToggleSwitch.vue'
 import Icon from '../components/Icon.vue'
 import AllFrames from '../components/AllFrames.vue'
@@ -169,6 +170,17 @@ watch(forming, (now) => {
   if (now) formingIndex.value = runningJob.value!.frameIndex
 })
 const { byOf, labelOf, renderedParts } = useImageModels()
+/** Writing a Frame's Reply, then its Image Prompt, then rendering the picture it shows. */
+function timingsOf(frame: RoleplayFrame): string[] {
+  const picture = pictureOf(frame)
+  return [
+    `Replied in ${frame.written.seconds.toFixed(1)} s by ${frame.written.model}`,
+    ...(frame.image
+      ? [`Pictured in ${frame.image.written.seconds.toFixed(1)} s by ${frame.image.written.model}`]
+      : []),
+    ...(picture ? [`Rendered: ${renderedParts(picture).join(' · ')}`] : []),
+  ]
+}
 /**
  * The Frames Render all would render: those with no picture by the Roleplay's Image Model, or one
  * changed since, unless their Image Prompt crosses a Limit or a render is queued.
@@ -1298,17 +1310,10 @@ const pickFromAll = (index: number) => pickFromStrip(index)
           <template #prompt>
             <div class="p-4 text-sm" data-frame-panel>
               <div v-if="selectedFrame" class="flex flex-col gap-2">
-                <h3 class="text-base font-semibold">{{ frameName(selectedFrame.index) }}</h3>
-                <!-- Under the heading, as on a Chain's and a Storyboard's, whether the prompt is folded. -->
-                <p class="text-xs text-muted" data-reply-timings>
-                  Replied in {{ selectedFrame.written.seconds.toFixed(1) }} s by {{ selectedFrame.written.model }}
-                </p>
-                <p v-if="selectedFrame.image" class="text-xs text-muted" data-picture-timings>
-                  Pictured in {{ selectedFrame.image.written.seconds.toFixed(1) }} s by {{ selectedFrame.image.written.model }}
-                </p>
-                <p v-if="pictureOf(selectedFrame)" class="text-xs text-muted" data-render-timings>
-                  Rendered: {{ renderedParts(pictureOf(selectedFrame)!).join(' · ') }}
-                </p>
+                <div class="flex flex-wrap items-center gap-x-2">
+                  <h3 class="flex-1 text-base font-semibold">{{ frameName(selectedFrame.index) }}</h3>
+                  <TimingsInfo :lines="timingsOf(selectedFrame)" />
+                </div>
                 <ShownPills
                   v-if="selectedFrame.image"
                   :names="selectedFrame.image.shown"

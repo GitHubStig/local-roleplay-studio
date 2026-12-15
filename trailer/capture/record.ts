@@ -26,8 +26,7 @@ export const CAPTURES = new URL('../assets/captures/', import.meta.url).pathname
  * welcome when watching speed, not in the trailer).
  */
 export const TIMINGS = [
-  '[data-timings]', '[data-reply-timings]', '[data-picture-timings]', '[data-render-timings]',
-  '[data-direct-timings]', '[data-score-timings]', '[data-cue-track-timings]',
+  '[data-timings]', '[data-timings-button]', '[data-cue-track]',
 ]
 
 /** The app, as `deno task dev` serves it. */

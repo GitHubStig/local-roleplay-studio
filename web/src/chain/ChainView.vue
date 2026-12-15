@@ -17,6 +17,7 @@ import SessionPicture from '../components/SessionPicture.vue'
 import SessionSettings from '../components/SessionSettings.vue'
 import SessionStage from '../components/SessionStage.vue'
 import { imageRatioOf } from '../components/sessionPictureRatio'
+import TimingsInfo from '../components/TimingsInfo.vue'
 import ToggleSwitch from '../components/ToggleSwitch.vue'
 import { usePutBack } from '../composables/usePutBack'
 import { useDrawer } from '../composables/useDrawer'
@@ -361,13 +362,12 @@ async function deleteFrame(frame: ChainFrame) {
 }
 
 /**
- * "Text 9.8 s by gemma4:26b · Waited 12.3 s · Image 5.1 s · by Qwen-Image 2.1": writing the Frame, then rendering
- * the picture it shows, once it has one.
+ * "Text 9.8 s by gemma4:26b", then "Waited 12.3 s · Image 5.1 s · by Qwen-Image 2.1": writing the
+ * Frame, then rendering the picture it shows, once it has one.
  */
-function timingsLabel(frame: ChainFrame): string {
+function timingsOf(frame: ChainFrame): string[] {
   const picture = pictureOf(frame)
-  return [writtenPart(frame.written), ...(picture ? renderedParts(picture) : [])]
-    .join(' · ')
+  return [writtenPart(frame.written), ...(picture ? [renderedParts(picture).join(' · ')] : [])]
 }
 
 /** The text box's border sweeps while the Text Model writes the new prompt. */
@@ -703,10 +703,11 @@ const pickFromAll = (index: number) => pick(index)
           <template #prompt>
             <div class="p-4 text-sm" data-prompt-panel>
           <template v-if="shown">
-            <div class="mb-1 flex items-start gap-2">
+            <div class="mb-3 flex flex-wrap items-start gap-x-2" data-prompt-heading>
               <p class="flex-1 text-muted">
                 {{ frameName(promptIndex!) }} · {{ shown ? shown.action ?? 'Opening' : pendingAction }}
               </p>
+              <TimingsInfo class="self-start" :lines="timingsOf(shown)" />
               <button
                 v-if="shown && !onPending && promptDraft === null"
                 type="button"
@@ -718,9 +719,6 @@ const pickFromAll = (index: number) => pick(index)
                 Edit
               </button>
             </div>
-            <p class="mb-3 text-xs text-muted" data-timings>
-              {{ timingsLabel(shown) }}
-            </p>
             <form
               v-if="promptDraft !== null"
               class="flex flex-col gap-2"

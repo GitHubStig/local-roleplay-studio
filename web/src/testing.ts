@@ -1,3 +1,4 @@
+import type { VueWrapper } from '@vue/test-utils'
 import type { Availability, Feature, ImagePrompt, SettingsOptions } from './api'
 
 /** An Image Prompt for Frame `index` that differs from the others only in its pose. */
@@ -53,4 +54,12 @@ export const IMAGE_MODELS: SettingsOptions['imageModels'] = {
     },
   ],
   comfyui: [],
+}
+
+/** What a part's timings icon (`TimingsInfo`) says, a line each: opened to read, then closed. */
+export async function timingsOf(part: Pick<VueWrapper, 'find'>): Promise<string[]> {
+  await part.find('[data-timings-button]').trigger('click')
+  const lines = part.find('[data-timings]').findAll(':scope > span').map((line) => line.text())
+  await part.find('[data-timings-button]').trigger('click')
+  return lines
 }
