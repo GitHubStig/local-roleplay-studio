@@ -129,6 +129,15 @@ describe('MusicTab', () => {
     })
   })
 
+  it('says to write the Score again for a changed taste, once there is a Score', async () => {
+    const wrapper = mountIt()
+    expect(wrapper.find('[data-taste-hint]').exists()).toBe(false)
+    await wrapper.setProps({ session: session({ score }) })
+    expect(wrapper.find('[data-taste-hint]').text()).toBe(
+      'Changed it? Write the Score again to use it.',
+    )
+  })
+
   it('saves the taste before writing the Score, which is written from it', async () => {
     const calls: string[] = []
     vi.mocked(roleplay.saveMusicSettings).mockImplementation(() => {

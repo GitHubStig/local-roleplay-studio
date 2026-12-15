@@ -486,6 +486,10 @@ defineExpose({ flush })
         label="Music taste: what you like and what to avoid, for the Score"
         placeholder="Orchestral, no electronic instruments, ambience over melody…"
       />
+      <!-- A genre asked for once there's a Score loses to the Score's (docs/bench/music-cues/README.md). -->
+      <p v-if="session.score" class="text-xs text-muted" data-taste-hint>
+        Changed it? Write the Score again to use it.
+      </p>
       <SaveStatus :status="music.status.value" :can-revert="music.canRevert.value" @revert="music.revert" />
     </form>
   </div>
