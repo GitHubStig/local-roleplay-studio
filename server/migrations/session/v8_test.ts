@@ -66,3 +66,22 @@ Deno.test('v8 leaves a Roleplay without a Score, and other Sessions, as they wer
   const chain = { ...base, kind: 'chain', frames: [] } as unknown as V7
   assertEquals(v8(chain), chain as unknown)
 })
+
+Deno.test("v8 drops a Frame's stinger, and keeps the rest of its music", () => {
+  const music = {
+    cue: 'cue-1',
+    reading: '',
+    decision: 'continue',
+    entry: 'gentle',
+    line: '',
+    written: { model: 'gemma', seconds: 0 },
+    hindsight: true,
+  }
+  const stinger = { reading: 'The blade comes out.', line: 'No.' }
+  const frames = [{ index: 0 }, { index: 1, music }, { index: 2, music: { ...music, stinger } }]
+  const roleplay = { ...base, kind: 'roleplay', cues: [cue], frames } as unknown as V7
+  assertEquals(
+    v8(roleplay).frames as unknown,
+    [{ index: 0 }, { index: 1, music }, { index: 2, music }],
+  )
+})

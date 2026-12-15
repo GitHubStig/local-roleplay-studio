@@ -3,7 +3,7 @@
  * in place of ACE-Step 1.5 from a caption shaped for it (docs/music-models-plans.md). A Cue keeps
  * the story's values and its brief, which an older Cue's caption becomes; its shape, key and
  * lyrics go. A track says which model made it, and its key. The Score drops its tempo range and its
- * avoid list. A full copy of version 7's types, so a later change to `shared/` leaves it as it
+ * avoid list. A Frame's stinger, which never sounded, goes too. A full copy of version 7's types, so a later change to `shared/` leaves it as it
  * was; what each field means is in `shared/`. The changes from version 7 are marked "v8".
  */
 import type { V7 } from './v7.ts'
@@ -283,7 +283,7 @@ interface FrameMusic {
   line: string
   written: Written
   hindsight?: true
-  stinger?: { reading: string; line: string }
+  // v8: stinger removed
 }
 
 interface CueValues {
@@ -387,15 +387,25 @@ function cueFrom(cue: OldCue): Cue {
   }
 }
 
-/** Each Roleplay's Cues and Score, as above; other Sessions as they were. */
+type OldFrame = Extract<V7, { kind: 'roleplay' }>['frames'][number]
+
+/** An older Frame, its music without the stinger Score the Roleplay could mark on it. */
+function frameFrom(frame: OldFrame): RoleplayFrame {
+  if (!frame.music) return frame
+  const { stinger: _stinger, ...music } = frame.music
+  return { ...frame, music }
+}
+
+/** Each Roleplay's Cues, Score and Frames, as above; other Sessions as they were. */
 export function v8(doc: V7): V8 {
   if (doc.kind !== 'roleplay') return doc
-  const { score, cues, ...rest } = doc
+  const { score, cues, frames, ...rest } = doc
   return {
     ...rest,
     ...(score
       ? { score: { genre: score.genre, palette: score.palette, atmosphere: score.atmosphere } }
       : {}),
     cues: cues.map(cueFrom),
+    frames: frames.map(frameFrom),
   }
 }

@@ -353,7 +353,7 @@ describe('MusicTab', () => {
     expect(at(2).attributes('style')).toContain('66.')
   })
 
-  it('shows a Frame scored with hindsight: no reading where the music continues, and its stinger', async () => {
+  it('shows a Frame scored with hindsight: no reading where the music continues', async () => {
     const frame: roleplay.RoleplayFrame = {
       index: 1,
       message: 'Hi.',
@@ -369,7 +369,6 @@ describe('MusicTab', () => {
         line: '',
         written: { model: 'gemma', seconds: 0 },
         hindsight: true,
-        stinger: { reading: 'The blade comes out.', line: 'Hold still.' },
       },
     }
     const s = session({
@@ -385,11 +384,12 @@ describe('MusicTab', () => {
     const wrapper = mount(MusicTab, { props: { session: s, line: saveLine(), frame } })
     expect(wrapper.find('[data-decision]').text()).toBe('The music continues')
     expect(wrapper.find('[data-reading]').exists()).toBe(false)
-    expect(wrapper.find('[data-stinger]').text()).toContain('Hold still.')
     expect(await timingsOf(wrapper.find('[data-frame-music]'))).toEqual([
       'Scored with hindsight by gemma',
     ])
-    expect(wrapper.find('[data-cue-counts]').text()).toMatch(/1 with a stinger/)
+    expect(wrapper.find('[data-cue-counts]').text()).toMatch(
+      /1 continued, 0 changed,\s+0 fell silent$/,
+    )
     expect(await timingsOf(wrapper.find('[data-hindsight]'))).toEqual([
       'Took 12 s by gemma, in 1 part',
     ])

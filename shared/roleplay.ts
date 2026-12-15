@@ -124,11 +124,6 @@ export interface FrameMusic {
    * its seconds are then the cue writer's alone, as the pass reads many Frames at once.
    */
   hindsight?: true
-  /**
-   * A stinger: a short accent placed here with hindsight, over the music playing, which goes on.
-   * Recorded for now; played once there's music (docs/design.md, stage 4).
-   */
-  stinger?: { reading: string; line: string }
 }
 
 export const ENERGIES = ['calm', 'restrained', 'building', 'intense'] as const

@@ -1,8 +1,8 @@
 /**
  * Score the Roleplay (docs/design.md): the pass with hindsight, like a film's spotting session.
- * It reads the story in chunks, each placing the turns on its own Frames (a change, a silence or a
- * stinger) while reading a few Frames either side, then has the cue writer write each change's Cue,
- * and replaces every Cue and every Frame's music with what it found. Its prompts are
+ * It reads the story in chunks, each placing the turns on its own Frames (a change or a silence)
+ * while reading a few Frames either side, then has the cue writer write each change's Cue, and
+ * replaces every Cue and every Frame's music with what it found. Its prompts are
  * `prompts/roleplay/music/hindsight*.md`; the cue writer's are the Director's (`director.ts`).
  */
 import { frameName, secondsSince, withRetry } from '../../frames.ts'
@@ -34,7 +34,7 @@ import {
 import { GoneError, updateSession } from '../update.ts'
 
 /** What the pass can mark on a Frame; the music continues through every Frame it doesn't. */
-export const TURNS = ['transition', 'silence', 'stinger'] as const
+export const TURNS = ['transition', 'silence'] as const
 export type TurnDecision = (typeof TURNS)[number]
 
 /** The pass's reply for a chunk of the story, each turn in the order it's written. */
@@ -71,7 +71,7 @@ export interface Turn {
 
 /**
  * A chunk's list of turns, tidied: those on Frames `first` to `last` (from 0), in order, one a
- * Frame (a change over a stinger, else the first). A turn off those Frames, or without a reading,
+ * Frame (the first). A turn off those Frames, or without a reading,
  * is dropped rather than failing the chunk; a reply with no list throws.
  */
 export function cleanTurns(
@@ -89,8 +89,7 @@ export function cleanTurns(
     const entry = t?.entry as Entry
     if (!Number.isInteger(index) || index < first || index > last || !reading) continue
     if (!TURNS.includes(decision) || !ENTRIES.includes(entry)) continue
-    const had = byFrame.get(index)
-    if (had && !(had.decision === 'stinger' && decision !== 'stinger')) continue
+    if (byFrame.has(index)) continue
     byFrame.set(index, {
       index,
       reading,
@@ -198,7 +197,6 @@ export async function scoreRoleplay(
   const started = performance.now()
   const chunks = chunksOf(count, deps.chunking)
   const cues: Cue[] = []
-  const stingers = new Map<number, { reading: string; line: string }>()
   /** Seconds the cue writer took for the Cue each Frame began. */
   const cueSeconds = new Map<number, number>()
   /** How each chunk heard the course between them, written before its turns. */
@@ -222,14 +220,12 @@ export async function scoreRoleplay(
       emit,
     )
     courses.push(course)
-    if (n === 0 && !turns.some((t) => t.index === 0 && t.decision !== 'stinger')) {
+    if (n === 0 && !turns.some((t) => t.index === 0)) {
       cues.push({ id: newCueId(), start: 0, entry: 'gentle', reading: '', line: '' })
     }
     for (const turn of turns) {
       const playing = cues.at(-1)
-      if (turn.decision === 'stinger') {
-        stingers.set(turn.index, { reading: turn.reading, line: turn.line })
-      } else if (turn.decision === 'silence') {
+      if (turn.decision === 'silence') {
         if (playing?.values) cues.push({ id: newCueId(), start: turn.index, ...cueStart(turn) })
       } else {
         const start = performance.now()
@@ -245,7 +241,6 @@ export async function scoreRoleplay(
   const musicAt = (index: number): FrameMusic => {
     const cue = cues.findLast((c) => c.start <= index)!
     const begins = cue.start === index
-    const stinger = stingers.get(index)
     return {
       cue: cue.id,
       reading: begins ? cue.reading : '',
@@ -254,7 +249,6 @@ export async function scoreRoleplay(
       line: begins ? cue.line : '',
       written: { model: deps.model.name, seconds: cueSeconds.get(index) ?? 0 },
       hindsight: true,
-      ...(stinger && { stinger }),
     }
   }
   const updated = await updateSession(deps.store, session.id, (latest) => {

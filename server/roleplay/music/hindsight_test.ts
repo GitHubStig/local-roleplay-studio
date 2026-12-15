@@ -97,15 +97,15 @@ Deno.test('A long story is read in chunks, each reading a few Frames either side
   assertNotMatch(whole.content, /The Frames before and after/)
 })
 
-Deno.test("A chunk's turns are kept on its own Frames, in order, one a Frame, a change over a stinger", () => {
+Deno.test("A chunk's turns are kept on its own Frames, in order, one a Frame", () => {
   const session = sessionOf()
   assertEquals(
     cleanTurns(
       [
         turn(4, 'transition'),
         turn(1, 'transition', { line: 'Mira Vance: "You are late."' }),
-        turn(2, 'stinger'),
         turn(2, 'silence'),
+        turn(2, 'transition'),
         turn(3, 'transition', { reading: '' }),
         turn(9, 'transition'),
         turn(3, 'nonsense'),
@@ -118,12 +118,11 @@ Deno.test("A chunk's turns are kept on its own Frames, in order, one a Frame, a 
   )
 })
 
-Deno.test('Score the Roleplay replaces every Cue: changes, a silence, a stinger, the Frames between continuing', () =>
+Deno.test('Score the Roleplay replaces every Cue: changes, a silence, the Frames between continuing', () =>
   withTempDir(async (root) => {
     const { call, model } = await played(root, {
       turns: [[
         turn(1, 'transition'),
-        turn(3, 'stinger', { line: 'Hold on!' }),
         turn(4, 'transition', { entry: 'sharp', line: 'We made it.' }),
         turn(5, 'silence'),
       ]],
@@ -150,10 +149,6 @@ Deno.test('Score the Roleplay replaces every Cue: changes, a silence, a stinger,
       ['transition', true],
       ['silence', true],
     ])
-    assertEquals(s.frames[2].music!.stinger, {
-      reading: 'At 3, the ground shifts.',
-      line: 'Hold on!',
-    })
     assertEquals(s.frames[2].music!.cue, s.cues![0].id)
     assertEquals(s.hindsight!.chunks, 1)
     assertEquals(s.hindsight!.courses, ['They drift, then turn.'])
@@ -163,7 +158,7 @@ Deno.test('Score the Roleplay replaces every Cue: changes, a silence, a stinger,
 Deno.test('Chunks are joined: each is told the Cue playing as it begins; before the first change, silence', () =>
   withTempDir(async (root) => {
     const { sessions, model } = await played(root, {
-      turns: [[turn(2, 'transition'), turn(3, 'stinger')], [turn(4, 'stinger')], []],
+      turns: [[turn(2, 'transition'), turn(3, 'transition')], [], []],
       cues: [cueValues('wary')],
     })
     const session = { ...(await sessions.load('s1')) as RoleplaySession, score: testScore() }
@@ -178,13 +173,13 @@ Deno.test('Chunks are joined: each is told the Cue playing as it begins; before 
     assertMatch(model.spotted[0][1].content, /No music has played yet/)
     assertMatch(model.spotted[1][1].content, /The music playing now, since Frame 2: wary/)
     assertEquals(scored.cues!.map((c) => [c.start, c.values?.mood]), [[0, undefined], [1, 'wary']])
-    assertEquals(scored.frames.map((f) => [f.music!.decision, !!f.music!.stinger]), [
-      ['silence', false],
-      ['transition', false],
-      // The first chunk's stinger fell on the next chunk's Frames, so it was dropped.
-      ['continue', false],
-      ['continue', true],
-      ['continue', false],
+    assertEquals(scored.frames.map((f) => f.music!.decision), [
+      'silence',
+      'transition',
+      // The first chunk's other change fell on the next chunk's Frames, so it was dropped.
+      'continue',
+      'continue',
+      'continue',
     ])
   }))
 

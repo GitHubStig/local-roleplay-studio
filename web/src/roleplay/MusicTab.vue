@@ -105,7 +105,6 @@ const counts = computed(() => {
     changes: decided('transition'),
     continues: decided('continue'),
     silent: decided('silence'),
-    stingers: directed.filter((f) => f.music!.stinger).length,
   }
 })
 /** The Cue of the Frame shown, as the strip shows it. */
@@ -317,8 +316,7 @@ defineExpose({ flush })
           and {{ counts.silences }} silence{{ counts.silences === 1 ? '' : 's' }}</template>,
         {{ counts.average.toFixed(1) }} Frames each on average · of {{ counts.directed }} Frames
         directed: {{ counts.continues }} continued, {{ counts.changes }} changed,
-        {{ counts.silent }} fell silent<template v-if="counts.stingers">,
-          {{ counts.stingers }} with a stinger</template>
+        {{ counts.silent }} fell silent
       </p>
       <details v-if="session.hindsight" class="group/hindsight text-xs text-muted" data-hindsight>
         <summary class="flex cursor-pointer select-none flex-wrap items-center gap-x-1.5 hover:text-fg">
@@ -357,13 +355,6 @@ defineExpose({ flush })
           {{ frame.music.line }}
         </blockquote>
         <p v-if="frame.music.reading" class="leading-relaxed" data-reading>{{ frame.music.reading }}</p>
-        <div v-if="frame.music.stinger" class="flex flex-col gap-1 border-l-2 border-line pl-3" data-stinger>
-          <p class="font-medium">A stinger here, over the music</p>
-          <blockquote v-if="frame.music.stinger.line" class="border-l-2 border-line pl-2 italic">
-            {{ frame.music.stinger.line }}
-          </blockquote>
-          <p class="leading-relaxed">{{ frame.music.stinger.reading }}</p>
-        </div>
         <div v-if="frameCue" class="border-t border-line pt-3" data-frame-cue>
           <p class="text-xs text-muted">
             Cue from {{ frameName(frameCue.start) }}<template v-if="frameCue.start !== frame.index">

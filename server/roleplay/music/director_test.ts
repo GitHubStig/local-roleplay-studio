@@ -161,7 +161,7 @@ Deno.test('A Cue has a choir or no voices, and what it says is kept', () => {
     cleanDirection(direction('transition', { line: ' "Take the wheel." ' })).line,
     'Take the wheel.',
   )
-  assertThrows(() => cleanDirection(direction('stinger')))
+  assertThrows(() => cleanDirection(direction('nonsense')))
   assertEquals(withoutSpeaker('Sam Reyes: Sorry.', session()), 'Sorry.')
   assertEquals(
     withoutSpeaker('Mira Vance: Mira grips the wheel. "You are late."', session()),

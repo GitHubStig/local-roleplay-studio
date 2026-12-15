@@ -16,6 +16,6 @@ A Roleplay's music should follow the course of what's between its people, like a
 
 - **An extractor feeding the Director a summary**: it would lose the details a course depends on.
 - **A classifier model for emotions**: it labels a line, not the course of a relationship, and adds memory and swaps.
-- **Stingers in live play**: music made in minutes lands after the moment.
+- **Stingers**, short accents over the music: in live play, music made in a minute lands after the moment. Score the Roleplay marked them with hindsight, but none was ever made to sound, so they were taken out (the owner, 2026-12-15).
 - **The story borrowing from a song** (a Character quoting its lyrics): songs echo the story, never the other way round (the owner).
 - **A percentage for intensity**: a model can't tell 35% from 40%, so Behaviour is three named steps, each a sentence it's given.

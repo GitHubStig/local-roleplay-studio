@@ -196,8 +196,6 @@ interface Score {
   cues: number
   /** Cues with voices (wordless or choir). */
   voiced: number
-  /** Stingers placed (Score the Roleplay only). */
-  stingers: number
 }
 
 const CHANGES = ['gentle', 'sharp', 'change', 'silence'] as const
@@ -236,7 +234,6 @@ export function scoreRun(course: CourseStep[], decided: string[]): Score {
     sharp: decided.filter((d) => d === 'sharp').length,
     cues: 0,
     voiced: 0,
-    stingers: 0,
   }
 }
 
@@ -283,7 +280,6 @@ async function direct(name: string, seed: number, variant: Variant) {
     const score = {
       ...scoreRun(replay.course!, decided),
       cues: cues.filter((c) => c.values).length,
-      stingers: session.frames.filter((f) => f.music?.stinger).length,
       voiced: cues.filter((c) => c.values && c.values.vocals !== 'none').length,
     }
     const perFrame = [...times.director ?? [], ...times.hindsight ?? [], ...times.cue ?? []]
@@ -320,7 +316,6 @@ function summary(results: Result[]) {
     sharp: sum('sharp'),
     cues: sum('cues'),
     voiced: sum('voiced'),
-    stingers: sum('stingers'),
     sPerFrame: (results.reduce((n, r) => n + r.secondsPerFrame, 0) / results.length).toFixed(1),
   }
 }
@@ -367,12 +362,12 @@ if (import.meta.main) {
       for (const name of [...new Set(results.map((r) => r.name))]) {
         const s = summary(results.filter((r) => r.name === name))
         rows.push(
-          `| ${variantName} | ${name.replace('music-', '')} | ${s.runs} | ${s.kept} | ${s.missed} | ${s.extra} | ${s.wrongEntry} | ${s.sharp} | ${s.cues} | ${s.voiced} | ${s.stingers || 0} | ${s.sPerFrame} |`,
+          `| ${variantName} | ${name.replace('music-', '')} | ${s.runs} | ${s.kept} | ${s.missed} | ${s.extra} | ${s.wrongEntry} | ${s.sharp} | ${s.cues} | ${s.voiced} | ${s.sPerFrame} |`,
         )
       }
     }
     console.log(
-      '| Variant | Replay | Runs | Kept | Missed | Extra | Wrong entry | Sharp | Cues | Voiced | Stingers | s/Frame |',
+      '| Variant | Replay | Runs | Kept | Missed | Extra | Wrong entry | Sharp | Cues | Voiced | s/Frame |',
     )
     console.log('|---|---|---|---|---|---|---|---|---|---|---|---|')
     console.log(rows.join('\n'))
