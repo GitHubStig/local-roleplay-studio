@@ -1,14 +1,10 @@
 # The cue writer's bench (2026-11-09, Mac)
 
-Its scripts ran ACE-Step 1.5 through the app's own code, which ACE Music V1 Flash replaced on 2026-12-15 ([music-models-plans.md](../../music-models-plans.md)): to run them again, check out `52a13c1`, the last commit with ACE-Step.
+The first part tested captions for ACE-Step 1.5, which ACE Music V1 Flash replaced on 2026-12-15 ([music-models-plans.md](../../music-models-plans.md)). Its scripts, `run.ts` and `scan.py`, went with it: they're in `52a13c1`, the last commit with ACE-Step. The briefs for Flash are [at the end](#briefs-for-ace-music-v1-flash-and-plainer-ones-2026-12-15-mac), with scripts that run now.
 
 Does the cue writer (`server/roleplay/music/director.ts`, `server/prompts/roleplay/music/cue*.md`) write what ACE-Step renders well, by the rules the music-model bench found ([research/music-models.md](../../research/music-models.md#prompting-it)), and does its reply end?
 
-    deno run -A docs/bench/music-cues/run.ts write <label> <seed>...
-    python3 docs/bench/music-cues/scan.py docs/bench/music-cues/out/<label>.jsonl
-    deno run -A docs/bench/music-cues/run.ts render <label> <comfyui address> <index>...
-
-**Write** takes each change the Music Director made in its saved runs at that seed (`docs/bench/music-director/stories/` and `results/`, gitignored, from that bench's `run.ts`: five replays of the example Scenarios, with their real Scores and readings) and writes its Cue with the Session's call straight, so a retry can't hide a runaway. **Scan** looks for what the prompt says not to do. **Render** makes tracks through the app's `MusicGenerator`. Output goes to `out/`, gitignored.
+**Write** took each change the Music Director made in its saved runs at that seed (`docs/bench/music-director/stories/` and `results/`, gitignored, from that bench's `run.ts`: five replays of the example Scenarios, with their real Scores and readings) and wrote its Cue with the Session's call straight, so a retry couldn't hide a runaway. **Scan** looked for what the prompt says not to do. **Render** made tracks through the app's `MusicGenerator`. Output goes to `out/`, gitignored.
 
 ## The caption's prompt, tried three ways
 
@@ -148,4 +144,6 @@ The plainer prompt changes one passage of `cue.md`: say what plays and how, as y
 - **What it may cost**: Heaven's brief lost its course and its "vast, golden light", for a "constant, luminous presence". Awe may want the image.
 - **Flash loops on its own too**: the hired killer's first brief repeats itself for 45 s of 60 (`loops.py`, 2.8 s apart), with no tempo set, as does the plainer small talk for 29 s.
 - **The player's loop stays** (the owner): Flash's tracks are finished pieces that fade or end on a chord, but the 3 s crossfade from the end into the start "works well", while ending, resting 8 s and playing again was "very jarring".
-- **Not tried**: a brief that doesn't say it loops. Most do, as the prompt tells the cue writer the track loops, and Flash may take it as an instruction; or one that always has a melody, as both small talk briefs are a drone with stray notes.
+- **The change counts are too high**: most of those words are harmless ("a sudden burst of fast notes"). Read more strictly, about 35 of 204 briefs point back to the music before ("stripped of its previous warmth") with the prompt then, and about 6 with the plainer one. The last few come with the cue writer being told the music until now, which stays, to keep each Cue related to the one before (the owner: "let it be").
+- **A brief that doesn't say it loops: no gain.** Without the prompt's two mentions of looping, no brief has the word, from 138 of 204. But of the same 30 moments rendered each way (`render.py`, screened by [loops.py](../music-models/README.md#screening-tracks-for-loops-2026-12-15)), one is stuck (28 s) and two repeat for 15 and 21 s without it, against none and one (20 s) with it. So the prompt keeps it. Over the 60, one stuck track; 30 each way would show only a big difference.
+- **Not tried**: a brief that always has a melody, as both small talk briefs are a drone with stray notes.

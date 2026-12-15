@@ -1,10 +1,10 @@
 # Trailer music bench
 
-Its scripts ran ACE-Step 1.5 through the app's own code, which ACE Music V1 Flash replaced on 2026-12-15 ([music-models-plans.md](../../music-models-plans.md)): to run them again, check out `52a13c1`, the last commit with ACE-Step.
+It was made with ACE-Step 1.5, which ACE Music V1 Flash replaced in the app on 2026-12-15 ([music-models-plans.md](../../music-models-plans.md)). Each round's script went with it: they're in `52a13c1`, the last commit with ACE-Step.
 
 One piece for the trailer's acts 2 and 3 ([showcase-plans.md](../../showcase-plans.md), stage 8), made with the app's own music client (`comfyuiMusicGenerator`, ACE-Step 1.5 XL turbo with the 4B planner) on the PC's ComfyUI, 90 s, two captions and three seeds a round, each take about 23 s. Each caption is written as a course, stage by stage, with section tags following it, as the Cues the owner liked were ([research/music-models.md](../../research/music-models.md#prompting-it)). Settled only once it's heard under the rough cut. All on 2026-12-07, judged by the owner's ear; the shapes measured with `curve.py` (loudness every 3 s) and `busy.py` (note onsets a second in each 9 s), which show a piece's shape, not whether it's liked.
 
-Run a round with `deno run -A --config ../../../deno.json <round>.ts` (it writes to `out/`, not kept), measure with `uv run curve.py out/*.flac` and `uv run busy.py out/*.flac`. The clips kept are the ones the owner liked, as AAC: the measures read them a little differently from the FLAC (busyness within about 1 note a second).
+Measure a take with `uv run curve.py out/*.flac` and `uv run busy.py out/*.flac`. The clips kept are the ones the owner liked, as AAC: the measures read them a little differently from the FLAC (busyness within about 1 note a second).
 
 | Round | What | Verdict |
 |---|---|---|

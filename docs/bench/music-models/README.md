@@ -386,7 +386,7 @@ By ear (the owner; scores in `verdicts.json`), against ACE-Step 1.5's clips of t
 - **Its plan can go against a quiet brief.** The slow tavern brief came out at 73 BPM on the Mac and 130 on the PC. In a five-Frame tavern replay through the app, a "restrained, sparse" brief was planned as "intense and virtuosic" at 120 (Mac) and 125 (PC), and a "sparse, slow" one at 158. These briefs name no tempo, while the bench's captions end with one. Not judged by ear yet.
 - Not tried: a score given to it (ABC), 4 and 16 bits, more or fewer loops, and its draft model, which mlx-audio doesn't support.
 
-`out/flash-listen.html` (gitignored) plays them beside ACE-Step's kept clips.
+The clips weren't kept.
 
 ## Steering Flash's tempo (2026-12-15, Mac)
 
@@ -406,7 +406,7 @@ By ear (the owner; scores in `verdicts.json`), against ACE-Step 1.5's clips of t
 - **Pinning the tempo can leave it stuck in a loop.** The owner heard it in the tavern's pinned take 2. `loops.py` measures how long a track nearly repeats itself 1–12 s later: there 46 s of 60, the same 5.8 s over and over, against 5 s for the same seed unpinned (its plan was 158 BPM, set to 62). Over 40 s: two of six pinned (the other repeats each second, maybe a steady pulse), one of six with the number in the brief, none of six as they are. Few tracks, but the PC's run on our own plan looped on two of five too. A brief with no tempo can loop as well: one did for 45 s the same day ([music-cues](../music-cues/README.md#briefs-for-ace-music-v1-flash-and-plainer-ones-2026-12-15-mac)).
 - **So the tempo is left to Flash**, unless the owner says otherwise: what steers it costs loops, and didn't calm the music.
 - **ComfyUI could pin it too**, by its nodes (Generate ABC's plan through Regex Replace, then "use supplied plan"); not tried.
-- By ear, only that loop so far: `out/tempo/listen.html` (gitignored).
+- By ear, only that loop, whose clip is kept (`out/heard/`, gitignored).
 
 ## The Mac and the PC, given the same plan and score (2026-12-15)
 
@@ -437,7 +437,21 @@ The owner wants the two as consistent as possible, so the code of each was read 
 
 **What still differs**: the random numbers (so a seed is another take on each machine), and the builds: the DiT is whole on the Mac and mostly 8-bit in ComfyUI's checkpoint.
 
-**The tempo was pinned the wrong way** [above](#steering-flashs-tempo-2026-12-15-mac): Flash's program has a tempo setting, which writes `bpm` first, before the model writes the rest of the plan, so its caption follows the tempo. `tempo.py` changed it after the caption was written, which may be why those tracks looped. The program's way isn't tried yet. Its [prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md) also says words for a tempo are only a hint, contradictions are settled one way and "not always the way you meant", and a description of a sentence or two is usually enough.
+**The tempo was pinned the wrong way** [above](#steering-flashs-tempo-2026-12-15-mac): Flash's program has a tempo setting, which writes `bpm` first, before the model writes the rest of the plan, so its caption follows the tempo. `tempo.py` changed it after the caption was written, which may be why those tracks looped. The program's way is tried [below](#the-tempo-set-first-as-flashs-own-program-does-2026-12-15). Its [prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md) also says words for a tempo are only a hint, contradictions are settled one way and "not always the way you meant", and a description of a sentence or two is usually enough.
+
+## Screening tracks for loops (2026-12-15)
+
+`loops.py` says whether a track is stuck, so the owner needn't hear every one. A track is stuck while both its sound and its notes are nearly the same 1–12 s later, for a long stretch on end. Set against fifteen tracks the owner had judged: the four they called stuck stay so for 28, 34, 40 and 46 s, and the others for 0 to 11 s. So 25 s or more is stuck, and 15 to 25 s is for the owner to hear. It also counts peaks cut flat. The marks come from those fifteen, so a kind of loop not among them could pass.
+
+## The tempo, set first as Flash's own program does (2026-12-15)
+
+`tempo-first.py`: `bpm` is written first in the plan and the model writes the rest knowing it.
+
+- **The plan keeps it**: of 154 calm or restrained, slow briefs, none is planned over 100 BPM at 62, against 51 as they are. **The plan is no calmer**: 1.75 forceful words each, either way.
+- **The tracks keep it**: 10 of 12 are heard at the tempo asked or its double, against 1 of 12 as they are.
+- **They repeat more**: over three briefs and four seeds, one is stuck (34 s) and four more repeat for 17 to 21 s; as they are, none is stuck and one repeats for 20 s.
+
+So writing it first doesn't cure the loops, and the app sets no tempo.
 
 ## Not checked yet
 
