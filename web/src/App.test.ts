@@ -101,7 +101,6 @@ beforeEach(() => {
     limits: true,
     callLog: false,
     music: false,
-    musicBehaviour: 'story',
     musicTaste: '',
     sessionsFolder: '',
     sessionsFolders: [],

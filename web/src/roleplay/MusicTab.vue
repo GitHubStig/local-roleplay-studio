@@ -10,7 +10,7 @@ import ItemList from '../components/ItemList.vue'
 import SaveStatus from '../components/SaveStatus.vue'
 import TimingsInfo from '../components/TimingsInfo.vue'
 import type { MusicPosition } from './musicEngine'
-import { MUSIC_BEHAVIOURS, type MusicSettings, musicSettingsOf } from '../music'
+import { type MusicSettings, musicSettingsOf } from '../music'
 import {
   type Cue,
   type FrameMusic,
@@ -26,8 +26,7 @@ import {
 /**
  * A Roleplay's Music tab, while Music is on (docs/design.md): how the music was directed at
  * the Frame shown, the Cues as a strip across the Frames, its Score, written when asked for (or
- * the first time its music is directed) and edited by hand, and its own Behaviour and
- * Music taste. Each part saves itself when the focus leaves it (`useAutosave`); the screen
+ * the first time its music is directed) and edited by hand, and its own Music taste. Each part saves itself when the focus leaves it (`useAutosave`); the screen
  * calls `flush` before work that reads them.
  */
 const props = defineProps<{
@@ -473,16 +472,10 @@ defineExpose({ flush })
         <h2 class="shrink-0 text-base font-semibold">This Roleplay's music</h2>
         <span class="min-w-0 truncate text-muted">· kept from Settings as it started</span>
       </div>
-      <fieldset class="flex flex-col gap-1" data-music-behaviour>
-        <legend class="mb-1 font-medium">Behaviour</legend>
-        <label v-for="b in MUSIC_BEHAVIOURS" :key="b.id" class="flex items-start gap-2">
-          <input v-model="musicDraft.behaviour" type="radio" :value="b.id" class="mt-1" @change="music.flush" />
-          <span><span class="font-medium">{{ b.label }}</span>: {{ b.about }}</span>
-        </label>
-      </fieldset>
       <CollapsibleTextarea
         id="roleplay.music.taste"
         v-model="musicDraft.taste"
+        always-open
         label="Music taste: what you like and what to avoid, for the Score"
         placeholder="Orchestral, no electronic instruments, ambience over melody…"
       />

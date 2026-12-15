@@ -7,7 +7,6 @@ import { secondsSince, withRetry } from '../../frames.ts'
 import { crossedLimit } from '../../limits.ts'
 import { loadPrompt } from '../../promptFiles.ts'
 import type { Scenario } from '../../../shared/scenario.ts'
-import { MUSIC_BEHAVIOURS, type MusicBehaviour } from '../../../shared/settings.ts'
 import type { SessionStore } from '../../session.ts'
 import type { ChatMessage } from '../../text/chat.ts'
 import type { RoleplayEvent } from '../../../shared/events.ts'
@@ -156,23 +155,19 @@ export async function setScore(
 
 /** The music settings a Roleplay keeps, as edited in its Music tab. */
 export interface MusicSettings {
-  behaviour: MusicBehaviour
   taste: string
 }
 
 /** The longest Music taste kept. */
 const MAX_TASTE = 2000
 
-/** Replaces the Roleplay's own Behaviour and Music taste (`SESSION_SETTINGS`). */
+/** Replaces the Roleplay's own Music taste (`SESSION_SETTINGS`). */
 export async function setMusicSettings(
   store: SessionStore,
   session: RoleplaySession,
   value: unknown,
 ): Promise<RoleplaySession> {
   const v = (value ?? {}) as Record<string, unknown>
-  if (!MUSIC_BEHAVIOURS.includes(v.behaviour as MusicBehaviour)) {
-    throw new ScoreError(`behaviour must be one of: ${MUSIC_BEHAVIOURS.join(', ')}`)
-  }
   if (typeof v.taste !== 'string') throw new ScoreError('taste must be text')
   const taste = v.taste.trim()
   if (taste.length > MAX_TASTE) {
@@ -182,7 +177,6 @@ export async function setMusicSettings(
     ...latest,
     settings: {
       ...latest.settings,
-      musicBehaviour: v.behaviour as MusicBehaviour,
       musicTaste: taste,
     },
   }))

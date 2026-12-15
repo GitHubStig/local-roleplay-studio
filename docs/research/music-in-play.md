@@ -41,4 +41,4 @@ Whether the song has vocals is a choice of its own, as nothing is spoken over it
 
 Worth keeping (the owner, 2026-11-09). A Chain has no story to follow, but a Storyboard has a start and an end set before it's made, unlike a Roleplay. The owner's first idea of a Storyboard (2026-11-22) is something like a 30-second ad or a music video, so its music may not be Cues at all: for one under 30 or 60 seconds, a single continuous tune or song over the whole of it, or Cues so short they're really one piece. Which it is is open.
 
-The prompts and code sit in the Roleplay's part for now (`server/roleplay/music/`, `server/prompts/roleplay/music/`): what doesn't read a Roleplay (the cue writer, the Behaviour prompts, the Cue types) moves to a shared `music/` part when this is built.
+The prompts and code sit in the Roleplay's part for now (`server/roleplay/music/`, `server/prompts/roleplay/music/`): what doesn't read a Roleplay (the cue writer, the Cue types) moves to a shared `music/` part when this is built.

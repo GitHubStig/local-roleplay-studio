@@ -87,3 +87,11 @@ Deno.test("v8 drops a Frame's stinger, and keeps the rest of its music", () => {
     [{ index: 0 }, { index: 1, music }, { index: 2, music }],
   )
 })
+
+Deno.test("v8 drops every Session's music Behaviour, and keeps its other settings", () => {
+  const settings = { textModel: 'gemma', musicTaste: 'Strings.', musicBehaviour: 'steady' }
+  for (const kind of ['chain', 'storyboard', 'roleplay']) {
+    const doc = { ...base, kind, settings, cues: [], frames: [] } as unknown as V7
+    assertEquals(v8(doc).settings as unknown, { textModel: 'gemma', musicTaste: 'Strings.' })
+  }
+})

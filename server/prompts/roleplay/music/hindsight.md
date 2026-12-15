@@ -10,7 +10,7 @@ a looser wording picked for small shifts (docs/bench/music-director/README.md).
 
 The reply's shape is hindsightSchema in server/roleplay/music/hindsight.ts.
 
-Values: behaviour (music-behaviour-*.md, from the Roleplay's Behaviour)
+Values: none
 -->
 
 # Your job
@@ -38,6 +38,7 @@ First write "course": three or four sentences on the course of what lies between
   unease is never sharp, however tense.
 - "line": the line in the story that causes the turn, copied word for word.
 
-Let the music last several exchanges unless the turn is sharp. {{behaviour}}
+Let the music last several exchanges unless the turn is sharp. Follow the story: change the music as the ground
+between them shifts.
 
 Write plain sentences: no names of real songs or artists.

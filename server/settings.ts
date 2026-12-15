@@ -17,8 +17,6 @@ import type { ClipSize } from '../shared/clips.ts'
 import {
   type Float16,
   FLOAT16_CHOICES,
-  MUSIC_BEHAVIOURS,
-  type MusicBehaviour,
   type Quantize,
   QUANTIZE_OPTIONS,
   type SeedMode,
@@ -55,7 +53,6 @@ export const sessionSettingsOf = (settings: Settings, sheets: boolean): SessionS
   thinking: settings.thinking,
   imageModel: settings.imageModel,
   steps: settings.steps,
-  musicBehaviour: settings.musicBehaviour,
   musicTaste: settings.musicTaste,
   sheets,
   autoFaces: false,
@@ -107,7 +104,6 @@ export const DEFAULT_SETTINGS: Settings = {
   limits: true,
   callLog: false,
   music: false,
-  musicBehaviour: 'story',
   musicTaste: '',
   sessionsFolder: '',
   sessionsFolders: [],
@@ -228,9 +224,6 @@ export function validateSettings(input: unknown): ValidationResult {
   if (typeof s.limits !== 'boolean') issues.push('limits must be true or false')
   if (typeof s.callLog !== 'boolean') issues.push('callLog must be true or false')
   if (typeof s.music !== 'boolean') issues.push('music must be true or false')
-  if (!MUSIC_BEHAVIOURS.includes(s.musicBehaviour as never)) {
-    issues.push(`musicBehaviour must be one of: ${MUSIC_BEHAVIOURS.join(', ')}`)
-  }
   if (typeof s.musicTaste !== 'string') issues.push('musicTaste must be text')
   if (typeof s.sessionsFolder !== 'string') issues.push('sessionsFolder must be a string')
   else if (s.sessionsFolder.trim() && !isAbsolute(s.sessionsFolder.trim())) {
@@ -324,7 +317,6 @@ export function validateSettings(input: unknown): ValidationResult {
       limits: s.limits as boolean,
       callLog: s.callLog as boolean,
       music: s.music as boolean,
-      musicBehaviour: s.musicBehaviour as MusicBehaviour,
       musicTaste: (s.musicTaste as string).trim(),
       sessionsFolder: (s.sessionsFolder as string).trim(),
       sessionsFolders: s.sessionsFolders as string[],

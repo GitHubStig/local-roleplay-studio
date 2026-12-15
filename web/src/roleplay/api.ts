@@ -106,7 +106,7 @@ export const writeScore = (id: string, onEvent: (event: RoleplayEvent) => void) 
 export const saveScore = (id: string, score: Score) =>
   put<RoleplaySession>(`${base(id)}/score`, score)
 
-/** Replaces the Roleplay's own Behaviour and Music taste. */
+/** Replaces the Roleplay's own Music taste. */
 export const saveMusicSettings = (id: string, music: MusicSettings) =>
   put<RoleplaySession>(`${base(id)}/music`, music)
 

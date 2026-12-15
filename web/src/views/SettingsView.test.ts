@@ -46,7 +46,6 @@ const settings: api.Settings = {
   limits: true,
   callLog: false,
   music: false,
-  musicBehaviour: 'story',
   musicTaste: '',
   sessionsFolder: '',
   sessionsFolders: [],
@@ -796,15 +795,13 @@ describe('SettingsView', () => {
     const wrapper = await mountSettings()
     await flushPromises()
     const panel = wrapper.find('[data-tab-panel="music"]')
-    expect(panel.find('[data-music-behaviour]').exists()).toBe(false)
+    expect(panel.find('[data-music-taste]').exists()).toBe(false)
     await panel.find('[data-music] input').setValue(true)
-    await panel.find('[data-music-behaviour] input[value="cinematic"]').setValue(true)
     await panel.find('[data-music-taste] textarea').setValue('Orchestral.')
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(api.saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({
       music: true,
-      musicBehaviour: 'cinematic',
       musicTaste: 'Orchestral.',
     }))
   })

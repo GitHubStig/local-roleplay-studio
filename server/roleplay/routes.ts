@@ -245,7 +245,7 @@ export function roleplayRoutes(ctx: RoleplayRouteContext): Route[] {
         return json(await setScore(ctx.store, session, await readJson(req)))
       })],
 
-    // The Roleplay's own Behaviour and Music taste.
+    // The Roleplay's own Music taste.
     ['PUT', path('music'), (req, p) =>
       withRoleplay(p.id!, 'edit', async (session) => {
         const off = await musicOff()

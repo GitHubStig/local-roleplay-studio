@@ -45,7 +45,6 @@ const session = (extra: Partial<RoleplaySession> = {}): RoleplaySession => ({
     thinking: false,
     imageModel: 'qwen-image-2.1',
     steps: 8,
-    musicBehaviour: 'steady',
     musicTaste: '',
   },
   seed: 1,
@@ -105,7 +104,7 @@ Deno.test("The Director's and the cue writer's requests name their parts in the 
   )
 })
 
-Deno.test('A Cue needs a brief, and the cue writer reads the Score without a tempo or an avoid list', async () => {
+Deno.test('A Cue needs a brief, and the cue writer reads the Score', async () => {
   assertThrows(() => cleanCue(cueValues('awe', { brief: ' ' })), Error, 'no brief')
   assertEquals(cleanCue(cueValues('awe', { brief: ' A slow harp. ' })).brief, 'A slow harp.')
   const [, cue] = await cueMessages(
@@ -115,10 +114,9 @@ Deno.test('A Cue needs a brief, and the cue writer reads the Score without a tem
     cleanDirection(direction('transition')),
   )
   assertMatch(cue.content, /Genre: .*\nInstruments: fiddle, concertina, bodhrán\nAtmosphere: /)
-  assertEquals(/Tempo:|Avoid:/.test(cue.content), false)
 })
 
-Deno.test('The Director reads the Score, the whole story with thoughts, the Behaviour and the Cue playing', async () => {
+Deno.test('The Director reads the Score, the whole story with thoughts, and the Cue playing', async () => {
   const playing: Cue = {
     id: 'cue-a',
     start: 0,
@@ -128,7 +126,7 @@ Deno.test('The Director reads the Score, the whole story with thoughts, the Beha
     line: '',
   }
   const [system, request] = await directorMessages(session(), 1, playing)
-  assertMatch(system.content, /Keep the music steady/)
+  assertMatch(system.content, /Follow the story: change the music/)
   assertMatch(request.content, /Instruments: fiddle, concertina, bodhrán/)
   assertMatch(request.content, /Mira Vance \(thinks\): He looks like trouble\./)
   assertMatch(request.content, /Sam Reyes: Sorry\./)

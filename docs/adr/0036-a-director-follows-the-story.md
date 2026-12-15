@@ -18,4 +18,4 @@ A Roleplay's music should follow the course of what's between its people, like a
 - **A classifier model for emotions**: it labels a line, not the course of a relationship, and adds memory and swaps.
 - **Stingers**, short accents over the music: in live play, music made in a minute lands after the moment. Score the Roleplay marked them with hindsight, but none was ever made to sound, so they were taken out (the owner, 2026-12-15).
 - **The story borrowing from a song** (a Character quoting its lyrics): songs echo the story, never the other way round (the owner).
-- **A percentage for intensity**: a model can't tell 35% from 40%, so Behaviour is three named steps, each a sentence it's given.
+- **A setting for how readily the music changes.** As a percentage, a model can't tell 35% from 40%. As three named steps, each a sentence it was given (Steady, Follows the story, Cinematic), it was built, and taken out on 2026-12-15: scoring six stories four times each gave 6.7, 6.5 and 6.6 changes ([bench](../bench/music-director/README.md#does-the-behaviour-change-the-scoring-2026-12-15-mac)). All music now follows the story, as the default did.

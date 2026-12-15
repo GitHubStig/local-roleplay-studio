@@ -29,7 +29,6 @@ const session = (extra: Partial<roleplay.RoleplaySession> = {}): roleplay.Rolepl
     thinking: false,
     imageModel: 'qwen-image-2.1',
     steps: 8,
-    musicBehaviour: 'cinematic',
     musicTaste: 'Strings.',
     sheets: false,
     autoFaces: false,
@@ -112,21 +111,17 @@ describe('MusicTab', () => {
     expect(wrapper.find('[data-score] [role="alert"]').text()).toContain('needs a genre')
   })
 
-  it("shows the Roleplay's own music settings, and saves a change", async () => {
+  it("shows the Roleplay's own Music taste, and saves a change", async () => {
     vi.mocked(roleplay.saveMusicSettings).mockResolvedValue(session())
     const wrapper = mountIt()
-    const checked = (part: string) =>
-      (wrapper.findAll(`[data-music-${part}] input`).find((i) =>
-        (i.element as HTMLInputElement).checked
-      )!
-        .element as HTMLInputElement).value
-    expect(checked('behaviour')).toBe('cinematic')
-    await wrapper.findAll('[data-music-behaviour] input')[0].setValue(true)
+    const taste = wrapper.find<HTMLTextAreaElement>('[data-music-settings] textarea')
+    expect(taste.element.value).toBe('Strings.')
+    // Alone in its part, so it doesn't collapse.
+    expect(wrapper.find('[data-music-settings] details').exists()).toBe(false)
+    await taste.setValue('Piano.')
+    await wrapper.find('[data-music-settings]').trigger('focusout')
     await flushPromises()
-    expect(roleplay.saveMusicSettings).toHaveBeenCalledWith('r1', {
-      behaviour: 'steady',
-      taste: 'Strings.',
-    })
+    expect(roleplay.saveMusicSettings).toHaveBeenCalledWith('r1', { taste: 'Piano.' })
   })
 
   it('says to write the Score again for a changed taste, once there is a Score', async () => {
@@ -155,7 +150,7 @@ describe('MusicTab', () => {
     expect(calls).toEqual(['taste', 'score'])
   })
 
-  it("shows how a Frame's music was directed, flagging an instrument the Score has lost", async () => {
+  it("shows how a Frame's music was directed, and its Cue's place among the others", async () => {
     const music = (decision: 'continue' | 'transition', cue: string, line = '') => ({
       cue,
       reading: 'She knows him now.',

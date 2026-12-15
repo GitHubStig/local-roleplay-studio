@@ -30,7 +30,6 @@ import ToggleSwitch from '../components/ToggleSwitch.vue'
 import { useBackends } from '../composables/useBackends'
 import { useFeatures } from '../composables/useFeatures'
 import { useTheme } from '../composables/useTheme'
-import { MUSIC_BEHAVIOURS } from '../music'
 import {
   byLabel,
   editModelChoices,
@@ -693,17 +692,9 @@ function saveNow() {
             <div class="rows">
               <ToggleSwitch v-model="form.music" title="Music" data-music>
                 Music for Roleplays that follows the story.
-                <template v-if="form.music">Each new Roleplay keeps these as they are when it starts.</template>
+                <template v-if="form.music">Each new Roleplay keeps the Music taste as it is when it starts.</template>
               </ToggleSwitch>
               <template v-if="form.music">
-                <fieldset class="flex flex-col gap-2" data-music-behaviour>
-                  <legend class="sr-only">Behaviour</legend>
-                  <span aria-hidden="true">Behaviour</span>
-                  <label v-for="b in MUSIC_BEHAVIOURS" :key="b.id" class="flex items-start gap-2 text-sm">
-                    <input v-model="form.musicBehaviour" type="radio" :value="b.id" class="mt-1" />
-                    <span><span class="font-medium">{{ b.label }}</span>: <span class="text-muted">{{ b.about }}</span></span>
-                  </label>
-                </fieldset>
                 <label class="flex flex-col gap-1.5" data-music-taste>
                   <span>Music taste</span>
                   <textarea

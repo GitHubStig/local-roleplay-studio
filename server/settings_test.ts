@@ -153,7 +153,6 @@ Deno.test('A Session keeps only its models, and renders with them and the rest a
     thinking: false,
     imageModel: 'flux2-klein-4b',
     steps: 4,
-    musicBehaviour: 'story',
     musicTaste: 'Orchestral.',
     sheets: true,
     autoFaces: false,
@@ -181,7 +180,6 @@ Deno.test('validateSettings needs every field, keeps what it may be, refuses the
     ['previews', false, 'yes'],
     ['sessionsFolder', '/Users/me/Sessions', 'Sessions'],
     ['music', true, 'yes'],
-    ['musicBehaviour', 'cinematic', 'loud'],
     ['musicTaste', 'Orchestral.', 3],
     ['features', { ...DEFAULT_SETTINGS.features, video: false }, { images: true }],
   ]

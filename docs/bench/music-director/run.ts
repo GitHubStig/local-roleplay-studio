@@ -19,8 +19,7 @@
 import { fileURLToPath } from 'node:url'
 import { dirScenarioLibrary } from '../../../server/scenario.ts'
 import { dirSessionStore } from '../../../server/session.ts'
-import { DEFAULT_SETTINGS, fileSettingsStore } from '../../../server/settings.ts'
-import { type Settings } from '../../../shared/settings.ts'
+import { fileSettingsStore, sessionSettingsOf } from '../../../server/settings.ts'
 import { chatRoleplayModel } from '../../../server/roleplay/model.ts'
 import { textBackend } from '../../../server/text/backend.ts'
 import { seededChat } from '../../../server/text/seeded.ts'
@@ -58,16 +57,12 @@ const REPLAYS = Deno.env.get('ONLY')?.split(',').map((n) => `music-${n}`) ?? ALL
 interface Variant {
   reads: DirectorReads
   hindsight?: Chunking
-  /** Per replay, what's changed from its own music; a replay not listed is left out. */
-  only?: Record<string, Partial<Pick<Settings, 'musicBehaviour'>>>
 }
 const VARIANTS: Record<string, Variant> = {
-  /** Each replay as written: its own Behaviour, the whole story. */
+  /** Each replay as written, the whole story. */
   base: { reads: 'whole' },
   /** The same, reading only the Frames since the Cue playing began. */
   since: { reads: 'since' },
-  /** The Buffet played Follows the story, against its Steady. */
-  'buffet-story': { reads: 'whole', only: { 'music-buffet-of-souls': { musicBehaviour: 'story' } } },
   /** Score the Roleplay, with hindsight: each story in one call, as the app reads 15 Frames. */
   hindsight: { reads: 'whole', hindsight: { frames: 30, around: 6 } },
   /** The whole story in one call, however long: against `hindsight`'s 30-Frame chunks on a long one. */
@@ -78,11 +73,6 @@ const VARIANTS: Record<string, Variant> = {
   'hindsight-50': { reads: 'whole', hindsight: { frames: 50, around: 10 } },
   /** The same in chunks of 5 Frames, 2 more read either side: how the chunks join. */
   'hindsight-chunked': { reads: 'whole', hindsight: { frames: 5, around: 2 } },
-  /** The control played Cinematic: how much more it changes. */
-  'control-cinematic': {
-    reads: 'whole',
-    only: { 'music-tavern-small-talk': { musicBehaviour: 'cinematic' } },
-  },
 }
 
 const settings = await fileSettingsStore(here('../../../settings.json')).load()
@@ -158,15 +148,15 @@ async function play(name: string, seed: number): Promise<RoleplaySession> {
       brief: null,
       scenarioId: scenario.id,
       scenario,
-      settings: {
-        ...DEFAULT_SETTINGS,
-        ...settings,
-        musicBehaviour: (replay.music?.behaviour ?? 'story') as Settings['musicBehaviour'],
-        musicTaste: replay.music?.taste ?? '',
-      },
+      settings: { ...sessionSettingsOf(settings, false), musicTaste: replay.music?.taste ?? '' },
       seed,
       createdAt: new Date().toISOString(),
+      title: scenario.title,
       cast: null,
+      look: null,
+      lookBehindCast: false,
+      sheets: [],
+      cues: [],
       frames: [],
     }
     await store.save(session)
@@ -248,7 +238,6 @@ async function direct(name: string, seed: number, variant: Variant) {
     const store = dirSessionStore(root)
     let session: RoleplaySession = {
       ...story,
-      settings: { ...story.settings, ...variant.only?.[name] },
       cues: [],
       frames: story.frames.map((f: RoleplaySession['frames'][number]) => {
         const { music: _, ...rest } = f
@@ -339,7 +328,7 @@ if (import.meta.main) {
     await Deno.mkdir(here('./results/'), { recursive: true })
     for (const seed of seeds.map(Number)) {
       const results: Result[] = []
-      for (const name of REPLAYS.filter((n) => !variant.only || n in variant.only)) {
+      for (const name of REPLAYS) {
         const result = await direct(name, seed, variant)
         results.push(result)
         console.log(`${variantName} ${name} seed ${seed}:`, JSON.stringify(summary([result])))

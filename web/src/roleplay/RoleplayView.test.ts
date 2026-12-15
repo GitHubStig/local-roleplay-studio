@@ -107,7 +107,6 @@ const roleplaySession = (frames: roleplay.RoleplayFrame[] = []): roleplay.Rolepl
   scenarioId: null,
   settings: {
     imageModel: 'qwen-image-2.1',
-    musicBehaviour: 'story',
     musicTaste: '',
   } as api.SessionSettings,
   seed: 1,

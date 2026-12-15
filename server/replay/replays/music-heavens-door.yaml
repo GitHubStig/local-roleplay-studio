@@ -4,7 +4,7 @@ kind: roleplay
 seed: 7
 scenario: knocking-on-heavens-door
 pictures: false
-music: { behaviour: story }
+music: {}
 messages:
   - I look up at the gates, too big to take in, and my voice comes out very small. "Is this... am I dead?"
   - I turn slowly, taking in the marble and the light. "It's so quiet. I thought there'd be... more people."

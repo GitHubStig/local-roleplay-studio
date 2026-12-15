@@ -161,9 +161,6 @@ export const scoreText = (session: RoleplaySession) => {
   ].join('\n')
 }
 
-export const behaviourOf = (session: RoleplaySession) =>
-  loadPrompt(`roleplay/music/behaviour-${session.settings.musicBehaviour}`)
-
 /**
  * What the Director reads: the whole story, or only the Frames since the Cue playing began (the
  * bench compares them, docs/design.md).
@@ -180,9 +177,7 @@ export async function directorMessages(
   return [
     {
       role: 'system',
-      content: await loadPrompt('roleplay/music/director', {
-        behaviour: await behaviourOf(session),
-      }),
+      content: await loadPrompt('roleplay/music/director'),
     },
     {
       role: 'user',
@@ -213,7 +208,6 @@ export async function cueMessages(
     {
       role: 'system',
       content: await loadPrompt('roleplay/music/cue', {
-        behaviour: await behaviourOf(session),
         seconds: String(CUE_SECONDS),
       }),
     },

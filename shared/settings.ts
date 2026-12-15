@@ -30,15 +30,6 @@ export const FLOAT16_CHOICES = ['auto', 'on', 'off'] as const
 
 export type Float16 = (typeof FLOAT16_CHOICES)[number]
 
-/**
- * How readily a Roleplay's music changes, and how far forward it comes (docs/design.md):
- * steady (few changes, kept low), following the story, or cinematic (changes readily, comes
- * forward). Named steps rather than a number, as a model can't tell 35% from 40%.
- */
-export const MUSIC_BEHAVIOURS = ['steady', 'story', 'cinematic'] as const
-
-export type MusicBehaviour = (typeof MUSIC_BEHAVIOURS)[number]
-
 /** The fraction of steps the step cache skips; null for off. */
 export const STEP_CACHE_OPTIONS = [null, 0.25, 0.4, 0.5] as const
 
@@ -133,8 +124,6 @@ export interface Settings {
    * everything for it stays hidden until it's switched on.
    */
   music: boolean
-  /** How readily the music changes (`MUSIC_BEHAVIOURS`); a Session keeps its own. */
-  musicBehaviour: MusicBehaviour
   /** The player's taste in music, in their words, for the Score; a Session keeps its own. */
   musicTaste: string
   /**
@@ -154,8 +143,8 @@ export interface Settings {
 /**
  * What a Session keeps of Settings (ADR 0022): its models, which define what it makes. Its Text
  * Model, switched in it (`PUT /sessions/:id/text-model`, ADR 0037), and Thinking as it started;
- * its Image Model and steps, switched together in it (`switchImageModel`); its music's behaviour
- * and taste. Everything else, where each runs among it, is read from Settings as they
+ * its Image Model and steps, switched together in it (`switchImageModel`); its Music
+ * taste. Everything else, where each runs among it, is read from Settings as they
  * are now, so a change there reaches running Sessions too.
  */
 export const SESSION_SETTINGS = [
@@ -163,7 +152,6 @@ export const SESSION_SETTINGS = [
   'thinking',
   'imageModel',
   'steps',
-  'musicBehaviour',
   'musicTaste',
 ] as const satisfies readonly (keyof Settings)[]
 

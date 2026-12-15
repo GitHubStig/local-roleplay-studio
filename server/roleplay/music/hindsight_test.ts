@@ -215,7 +215,6 @@ function sessionOf(): RoleplaySession {
       thinking: false,
       imageModel: 'qwen-image-2.1',
       steps: 8,
-      musicBehaviour: 'story',
       musicTaste: '',
     },
     seed: 1,

@@ -12,7 +12,7 @@ Does the Music Director (`server/roleplay/music/director.ts`) change the music w
 
 **Scoring.** A change in the course (gentle, sharp, change, silence) is kept if the Director made one of its kind on that Frame or a Frame either side, as a Reply can make a turn before the Message meant to cause it, or after; a hold is kept if the music held, or if the change there was a neighbouring one come early or late. *Missed*: a change not made within a Frame. *Extra*: a change where the course holds. *Wrong entry*: a change kept but entering the other way (sharp for gentle, or gentle for sharp). `begin` and `any` keep whatever is decided.
 
-The variants: **base**, each replay as written (its Behaviour and Vocals, the whole story); **since**, the same reading only the Frames since the Cue playing began; **buffet-story**, the Buffet played Follows the story against its Steady; **heaven-instrumental**, Heaven with Instrumental only against its wordless voices; **control-cinematic**, the small talk played Cinematic.
+The variants: **base**, each replay as written (its Behaviour and Vocals, the whole story); **since**, the same reading only the Frames since the Cue playing began; **buffet-story**, the Buffet played Follows the story against its Steady; **heaven-instrumental**, Heaven with Instrumental only against its wordless voices; **control-cinematic**, the small talk played Cinematic. The last three and Vocals went with the settings they tested (Vocals 2026-11-09, the Behaviour 2026-12-15), so `run.ts` has only what's left.
 
 ## What it showed
 
@@ -160,7 +160,7 @@ Decided with the owner: **the two calls stay**, and the merged variant was remov
 
 ## Does the Behaviour change the scoring? (2026-12-15, Mac)
 
-`behaviour.ts`: Score the Roleplay's own call, for six saved stories at each Behaviour over four seeds (72 scorings, none failed), Gemma 4 26B. Changes a scoring, on average:
+Score the Roleplay's own call, for six saved stories at each Behaviour over four seeds (72 scorings, none failed), Gemma 4 26B. Every scoring's counts are in [behaviour.jsonl](behaviour.jsonl). Changes a scoring, on average:
 
 | Story | Steady | Follows the story | Cinematic |
 |---|---|---|---|
@@ -173,5 +173,7 @@ Decided with the owner: **the two calls stay**, and the merged variant was remov
 | **All** | **6.7** | **6.5** | **6.6** |
 
 **It doesn't, when a whole Roleplay is scored.** Directed a Reply at a time, it moved things a little in November (above). Not tested: whether its other half, "in the background" or "come forward", is heard, as Flash plans its own music.
+
+**So the Behaviour was taken out** the same day (the owner), leaving Follows the story's sentence in the prompts ([ADR 0036](../../adr/0036-a-director-follows-the-story.md)). The script went with it: `behaviour.ts`, in `406d2f0`, the last commit with the setting.
 
 It's also the first check of the prompt since its stingers went (the same day): every reply could be read.

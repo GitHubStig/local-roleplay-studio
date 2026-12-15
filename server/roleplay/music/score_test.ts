@@ -93,13 +93,10 @@ Deno.test("A Roleplay's Score is written while Music is on, edited, and its musi
     const crossing = { ...testScore(), atmosphere: 'Sexy lingerie and low light.' }
     assertEquals((await call('PUT', '/api/sessions/s1/roleplay/score', crossing)).status, 422)
 
-    const own = { behaviour: 'cinematic', taste: ' Choirs. ' }
+    const own = { taste: ' Choirs. ' }
     const changed = await sessionFrom(await call('PUT', '/api/sessions/s1/roleplay/music', own))
-    assertEquals(
-      [changed.settings.musicBehaviour, changed.settings.musicTaste],
-      ['cinematic', 'Choirs.'],
-    )
-    const wrong = { ...own, behaviour: 'loud' }
+    assertEquals(changed.settings.musicTaste, 'Choirs.')
+    const wrong = { taste: 3 }
     assertEquals((await call('PUT', '/api/sessions/s1/roleplay/music', wrong)).status, 400)
 
     await music(false)

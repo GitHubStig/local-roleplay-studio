@@ -10,7 +10,6 @@ import { loadPrompt } from '../../promptFiles.ts'
 import type { Scenario } from '../../../shared/scenario.ts'
 import type { ChatMessage } from '../../text/chat.ts'
 import {
-  behaviourOf,
   cueStart,
   cueText,
   type DirectorDeps,
@@ -149,9 +148,7 @@ export async function hindsightMessages(
   return [
     {
       role: 'system',
-      content: await loadPrompt('roleplay/music/hindsight', {
-        behaviour: await behaviourOf(session),
-      }),
+      content: await loadPrompt('roleplay/music/hindsight'),
     },
     {
       role: 'user',

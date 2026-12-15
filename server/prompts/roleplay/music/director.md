@@ -14,7 +14,7 @@ music continues. "sharp" was described as a cut "for a sudden turn (a blow, a re
 
 The reply's shape is directorSchema in server/roleplay/music/director.ts.
 
-Values: behaviour (music-behaviour-*.md, from the Roleplay's Behaviour)
+Values: none
 -->
 
 # Your job
@@ -41,6 +41,7 @@ whether the ground between them has shifted since it began.
 - "line": on a change, the line in the story that caused it, copied word for word; "" when the
   music continues.
 
-Let the music last several exchanges unless the turn is sharp. {{behaviour}}
+Let the music last several exchanges unless the turn is sharp. Follow the story: change the music as the ground
+between them shifts.
 
 Write plain sentences: no names of real songs or artists.

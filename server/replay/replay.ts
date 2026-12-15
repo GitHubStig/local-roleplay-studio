@@ -41,10 +41,10 @@ export interface Replay {
    */
   sheets?: boolean
   /**
-   * A Roleplay's music, directed after each Reply (Score as you play), with its own settings; any
-   * left out are Settings'.
+   * A Roleplay's music, directed after each Reply (Score as you play), with its own Music taste,
+   * or else Settings'.
    */
-  music?: { behaviour?: string; taste?: string }
+  music?: { taste?: string }
   /**
    * What the music should do at each Frame, the opening first: the answer key the Director's
    * decisions are checked against. Each a `step: why` (`COURSE_STEPS`).
@@ -240,10 +240,7 @@ async function main() {
       throw new Error('This replay directs its music: switch Music on in Settings first')
     }
     const { settings } = await (await api(`sessions/${id}`)).json()
-    const music = {
-      behaviour: replay.music.behaviour ?? settings.musicBehaviour,
-      taste: replay.music.taste ?? settings.musicTaste,
-    }
+    const music = { taste: replay.music.taste ?? settings.musicTaste }
     const set = await api(`sessions/${id}/roleplay/music`, {
       method: 'PUT',
       body: JSON.stringify(music),

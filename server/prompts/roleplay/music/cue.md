@@ -12,7 +12,7 @@ preferred their music in two moments of four, to one the other way (docs/bench/m
 
 The reply's shape is cueSchema in server/roleplay/music/director.ts.
 
-Values: behaviour (music-behaviour-*.md), seconds (how long a track is)
+Values: seconds (how long a track is)
 -->
 
 # Your job
@@ -54,4 +54,5 @@ the first, not how it changes ("shifts", "drops out", "no longer", "replaces"). 
 or event from the story, and no real song, artist or singer. Use different words from the Cue before
 when the moment has changed.
 
-Keep the music related to the Cue before. {{behaviour}}
+Keep the music related to the Cue before. Follow the story: change the music as the ground between
+them shifts.
