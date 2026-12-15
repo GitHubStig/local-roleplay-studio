@@ -1,0 +1,6 @@
+bpm: 60
+caption: "Sacred ambient choral music at the gates of heaven, vast awe with warmth under the solemnity. It opens on a pipe organ held low and slow harp arpeggios; a low, soft wordless choir then enters in the background and stays beneath everything to the end; warm, soft strings join the choir midway and the sound grows fuller but stays calm; it ends on the low choir and organ alone, fading. Airy, lush and spacious, cathedral reverb."
+duration: 60
+keyscale: D major
+language: en
+timesignature: 4

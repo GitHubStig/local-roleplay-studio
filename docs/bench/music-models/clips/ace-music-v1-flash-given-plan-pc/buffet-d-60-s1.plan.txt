@@ -1,0 +1,6 @@
+bpm: 66
+caption: "Gentle cinematic underscore for the last scene of a film, bittersweet regret giving way to peace. It opens on a soft solo piano playing a simple, bittersweet melody; warm strings swell in beneath it; midway a far-off acoustic guitar answers the piano and the mood eases; the strings fall away and it ends on the piano alone, at peace. Unhurried, intimate and warm, a polished studio recording with a soft, airy room."
+duration: 60
+keyscale: F major
+language: en
+timesignature: 4

@@ -1,0 +1,14 @@
+bpm: 143
+caption: An intimate folk ballad opens with an expressive fiddle melody weaving around
+  warm acoustic guitar chords. A mature male vocal enters with a gentle, storytelling
+  delivery, narrating a story over the steady strumming and subtle bassline. The chorus
+  lifts slightly but maintains its heartfelt tone; the vocals become more earnest
+  while the fiddle plays poignant counter-melodies that echo the lyrical sentiment.
+  Following the second verse, the arrangement features another melodic fiddle passage
+  before transitioning into a section where layered guitars create a rich texture.
+  The song concludes with a final instrumental statement from the fiddle and fades
+  out on a resolving chord.
+duration: 150
+keyscale: G major
+language: en
+timesignature: 4

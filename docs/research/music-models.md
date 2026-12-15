@@ -6,6 +6,18 @@ The evidence behind the music pick in [models.md](../models.md#music) and [ADR 0
 
 - **MiniMax Music 3** (through mlx-audio 0.6.4; mxfp8, 4-bit, nvfp4 and bf16 builds): **dropped**. Its length is its own: the duration given is only a cap, and it ends a piece when it samples its end token, 14–43 s for an instrumental whatever was asked, or is cut at the cap. 4–5 s of rendering for each second of music; 20–31 GB at the peak on the 4-bit (50–54 GB on bf16, into swap); keys not followed; voices where none were asked, as it's made for songs. By ear (the owner): "super slop" with the bench's first captions; "much better" with captions in its own Structured Caption format, but the length and the voices remained. MiniMax's own example clip has the same "high, warbly, electronic-ish" sound, so that's the model, not mlx-audio's port or the compression. The 4-bit was the best build (nvfp4 no better, mxfp4 not tried, bf16 no more consistent).
 - **ACE-Step 1.5** (through ComfyUI 0.44.2, its own nodes and its "ACE-Step 1.5" templates): **the pick**. The length asked, every time (60–180 s), each piece ending in a fade; the asked-for key and tempo mostly followed; lyrics sung as written. By ear: better than MiniMax and fitting the scenes from the first clips.
+- **ACE Music V1 Flash** (through ComfyUI 0.49.0, the PC, 2026-12-15): **to replace ACE-Step 1.5** ([music-models-plans.md](../music-models-plans.md)).
+  - **It plans for itself.** Its language model turns a caption into its own plan (a new caption, tempo, key and metre), then a score, then the music.
+  - **By ear, on the bench's five cases:**
+    - the owner was "quite impressed";
+    - the choir and the song were better than ACE-Step 1.5's;
+    - its own plan did as well as ours or better;
+    - the tavern lost its fiddle.
+  - **Fed our plan, tuned for ACE-Step, it looped a beat on two cases of five.**
+  - **About twice ACE-Step's time on the PC:** 34–45 s for 60 s of music, 67–72 s for a 150 s song, with 9 GB of the card in use.
+  - **Its length is a cap:** 54.6–60.0 s for 60 asked.
+  - **Its licence:** the ACE Music v1 Flash Community License (TimeDomain). It asks for an "ACE Music" link to acemusic.ai on the music screen and in the README, has a revenue threshold, and a music-generation service needs a licence of its own.
+  - The bench's [Flash section](../bench/music-models/README.md#ace-music-v1-flash-2026-12-15-windows-pc) has the details.
 
 ## ACE-Step's setups
 

@@ -1,0 +1,13 @@
+bpm: 67
+caption: A gentle and emotional instrumental piece led by an expressive grand piano
+  playing flowing arpeggios and melodic phrases with a generous hall reverb. The arrangement
+  begins softly, establishing a contemplative mood before gradually building with
+  the introduction of lush string pads that swell to create cinematic depth. A poignant
+  cello melody emerges later, adding a layer of melancholy and warmth. The track follows
+  a clear dynamic arc, rising from quiet introspection to powerful, sweeping moments
+  characteristic of neoclassical or film score music before resolving into a peaceful
+  and serene conclusion.
+duration: 60
+keyscale: F major
+language: unknown
+timesignature: 4

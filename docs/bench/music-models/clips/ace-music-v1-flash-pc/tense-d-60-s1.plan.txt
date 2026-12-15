@@ -1,0 +1,13 @@
+bpm: 100
+caption: An intensely dramatic and epic orchestral piece with strong cinematic influences.
+  It opens with tense pizzicato strings that quickly swell into powerful, driving
+  string ostinatos and massive brass stabs from horns and trombones. The arrangement
+  is built on relentless tension and release, featuring thunderous percussion hits,
+  aggressive string runs, and soaring horn melodies typical of modern trailer music
+  or an action film score. A brief melodic interlude introduces what sounds like a
+  cello solo before the track builds again to a colossal climax with choir-like pads
+  and full orchestral force, ending abruptly after reaching its peak intensity.
+duration: 60
+keyscale: D major
+language: zxx
+timesignature: 4

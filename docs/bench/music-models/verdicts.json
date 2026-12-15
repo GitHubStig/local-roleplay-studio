@@ -1,5 +1,5 @@
 {
-  "_note": "The owner's verdicts by ear (2026-11-07 and 08, Mac; the -pc folders 2026-11-09, PC), each clip's path under clips/, scored 2 good, 1 ok or mixed, 0 bad, with the owner's words. analyse.py reads it. Only clips the owner commented on one by one.",
+  "_note": "The owner's verdicts by ear (2026-11-07 and 08, Mac; the -pc folders 2026-11-09, PC; ACE Music V1 Flash 2026-12-15, PC), each clip's path under clips/, scored 2 good, 1 ok or mixed, 0 bad, with the owner's words. analyse.py reads it. Only clips the owner commented on one by one.",
   "ace-step-1.5-turbo/tavern-60-s1.m4a": [
     2,
     "tavern sounds good"
@@ -215,5 +215,45 @@
   "ace-step-1.5-xl-turbo-4b-lm-pc/buffet-d-60-s1.m4a": [
     2,
     "seems best, slower, longer sustain, knows to go soft and keep the mood"
+  ],
+  "ace-music-v1-flash-given-plan-pc/buffet-d-60-s1.m4a": [
+    2,
+    "faster here. more piano notes there"
+  ],
+  "ace-music-v1-flash-pc/buffet-d-60-s1.m4a": [
+    2,
+    "faster here as well, sounds equally good as given plan"
+  ],
+  "ace-music-v1-flash-given-plan-pc/heaven-e-60-s1.m4a": [
+    2,
+    "choir here is better"
+  ],
+  "ace-music-v1-flash-pc/heaven-e-60-s1.m4a": [
+    1,
+    "choir is ok too but there's some strange hissing/airy sfx used as a beat or something"
+  ],
+  "ace-music-v1-flash-given-plan-pc/tavern-d-60-s1.m4a": [
+    0,
+    "don't hear any fiddle and i think it's a cello used here and a beat looping over and over so this is bad"
+  ],
+  "ace-music-v1-flash-pc/tavern-d-60-s1.m4a": [
+    1,
+    "this is fine, not the instruments we choose but the song came out fine"
+  ],
+  "ace-music-v1-flash-given-plan-pc/tense-d-60-s1.m4a": [
+    0,
+    "it was good initially but then it got stuck in a beat looping over and over"
+  ],
+  "ace-music-v1-flash-pc/tense-d-60-s1.m4a": [
+    1,
+    "too much instruments and too much beats and fast but it's kinda decent"
+  ],
+  "ace-music-v1-flash-given-plan-pc/song-150-s1.m4a": [
+    2,
+    "seems fine as well, the voice came out loud initially. i think this came out better than the ace step"
+  ],
+  "ace-music-v1-flash-pc/song-150-s1.m4a": [
+    2,
+    "sounds fine as well"
   ]
 }

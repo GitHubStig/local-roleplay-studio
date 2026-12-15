@@ -325,6 +325,45 @@ The owner deleted the 2B turbo and the 1.7B planner on the Mac (8.5 GB), as on t
 
 The raw FLACs went too (`out/`, and ComfyUI's copies in its `output/bench`, 265 MB each). So only `clips/` remains, at 96 kbps, and **`analyse.py` can now read 27 of its 54 verdict clips**. It reads only `clips/`, so the file stays in one format, and merges: the other 27 keep their earlier rows, whose figures can't be measured again. The planner pairs above can't be measured again, as only `tavern-d-60-s1` has both clips kept.
 
+## ACE Music V1 Flash (2026-12-15, Windows PC)
+
+ComfyUI 0.49.0 (Comfy Desktop), `FLASH=1 ace.py` on the five cases the owner had judged on ACE-Step 1.5 on the PC (`tavern-d-60`, `tense-d-60`, `heaven-e-60`, `buffet-d-60`, `song-150`), seed 1, from ComfyUI's own "ACE Music V1 Flash: Text to Music" template. It's one checkpoint, `ace_music_v1_flash_int8_convrot` (6.9 GB): a looped Qwen 3.5 2B language model, a DiT and a decoder, sampled at 15 steps with ab3. Two runs:
+
+- **Its own plan** (`ace-music-v1-flash-pc`). The case's caption, with its tempo, metre and key appended ("70 BPM, 4/4, A minor."), and its lyrics go to the language model. It writes a plan (a new caption, tempo, key, metre and language), then an ABC score, then the audio codes. The DiT is conditioned on the plan's caption, tempo and key, not ours. For an instrumental, the language model sees only `[Instrumental]`, as lyrics that are only section tags are replaced by it (`comfy/text_encoders/ace_music_flash.py`), so the course the tags describe reaches it only through the caption.
+- **Our plan** (`PLAN=given`, `ace-music-v1-flash-given-plan-pc`). Our caption, tempo, key and 4/4 go in as the plan, and the score and codes follow it.
+
+Each clip's plan is beside it in [clips/](clips/) (`.plan.txt`).
+
+| Run | 60 s of music | 150 s song | Card in use, at the most | Machine's RAM in use |
+|---|---|---|---|---|
+| Its own plan | 37–45 s | 72 s | 8.9–9.4 GB | about 11 GB |
+| Our plan | 34–37 s | 67 s | 8.9–9.4 GB | about 11 GB |
+| ACE-Step 1.5 XL turbo, 4B planner ([above](#ace-step-15-on-the-pc-2026-11-09-windows-pc)) | 19–21 s | 36 s | 11.2–11.6 GB | 13–14 GB |
+
+The page file didn't grow.
+
+- **The length is a cap, not a promise**: 54.6–60.0 s for 60 asked, 149.8–149.9 for 150.
+- **Its own plan rewrites what it was asked.**
+  - Tavern: guitar and cello in place of the fiddle and squeezebox, at 62 BPM in 2/4.
+  - Tense: D major, not D minor, as an epic orchestral piece.
+  - Song: 143 BPM, not 72.
+  - Heaven: layered female voices.
+  - Buffet: 67 BPM in F major.
+
+By ear (the owner; scores in `verdicts.json`), against ACE-Step 1.5's clips of the same cases:
+
+| Case | ACE-Step 1.5 | Flash, our plan | Flash, its own plan |
+|---|---|---|---|
+| Buffet | Still liked for its slowness; the piano brighter than remembered | Faster, more piano notes; good | Faster too; as good as our plan |
+| Heaven | As good as it got, after a struggle for the choir | The choir better | The choir OK, but a strange hissing, airy sound used as a beat |
+| Tavern | Fantasy-game tavern music, the fiddle coming through | No fiddle, a cello, and a beat looping over and over: bad | Fine: not the instruments asked, but the piece came out fine |
+| Tense | Struggled for the tension, and it loses its acoustic folk core: not good | Good at first, then stuck in a looping beat | Too many instruments and beats, and fast, but "kinda decent" |
+| Song | Done quite well | Fine, the voice loud at first; better than ACE-Step's | Fine as well |
+
+- **"Quite impressed"** with Flash overall (the owner).
+- **Our plan was tuned for ACE-Step 1.5 and nothing else**, so it was expected to do worse on another model. Two of its five looped a beat.
+- **The owner leans on Flash's own plan** rather than tuning a plan for each model, which takes music expertise they don't have and doesn't scale. What follows is in [music-models-plans.md](../../music-models-plans.md).
+
 ## Not checked yet
 
 - **Cover strength** (ACE-Step's `audio_cover_strength`, which ComfyUI's node doesn't take): a weaker cover might keep a Cue's sound where a full one didn't.

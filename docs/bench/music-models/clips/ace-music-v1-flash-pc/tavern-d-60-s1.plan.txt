@@ -1,0 +1,14 @@
+bpm: 62
+caption: An emotive instrumental duet between a nylon-string classical guitar and
+  an expressive cello opens with intricate fingerpicked arpeggios on the guitar, soon
+  joined by rich harmonies from the cello's mournful lines. The piece builds through
+  several cinematic movements; one section introduces soaring melodic themes while
+  another accelerates into a lively, rhythmic passage featuring pizzicato strings
+  that create a driving pulse beneath the interwoven melodies. Following this peak
+  intensity, the arrangement gracefully returns to its initial contemplative theme
+  before concluding with gentle harmonic plucks and a final, resonant chordal flourish
+  on the guitar.
+duration: 60
+keyscale: A minor
+language: unknown
+timesignature: 2

@@ -1,0 +1,12 @@
+bpm: 62
+caption: A majestic and ethereal choral piece built entirely from layered female vocals
+  singing wordless 'oohs' and 'aahs'. The arrangement features lush vocal harmonies
+  that swell with operatic intensity, all bathed in a vast, cavernous reverb that
+  creates an angelic and spiritual soundscape. The composition evolves organically
+  without percussion or other instrumentation, allowing the choir's dynamic range
+  to fill the sonic space before resolving into sustained chords and fading out on
+  a long reverb tail followed by an abrupt silence.
+duration: 60
+keyscale: D major
+language: zxx
+timesignature: 2

@@ -1,0 +1,6 @@
+bpm: 70
+caption: "Intimate acoustic folk from an 18th-century harbour tavern on a rainy night, guarded warmth, smoky and close. It opens on a lone fiddle playing a slow, weary melody; a low cello slips in beneath it a few bars later; midway a soft squeezebox breathes in with gentle chords and the three play together, warmer but still hushed; then the squeezebox falls away and the fiddle and cello settle back to a quiet close. A live, roomy recording, warm and woody."
+duration: 60
+keyscale: A minor
+language: en
+timesignature: 4

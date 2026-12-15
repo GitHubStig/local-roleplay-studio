@@ -1,0 +1,6 @@
+bpm: 72
+caption: "A tender folk ballad sung by a weathered, gravelly male voice, close and unhurried, telling the story of a father who finds his long-lost daughter in a harbour tavern. Fiddle, cello and squeezebox, an acoustic guitar picked softly. Bittersweet and warm, building gently into each chorus. A live, roomy recording, warm and woody."
+duration: 150
+keyscale: G major
+language: en
+timesignature: 4

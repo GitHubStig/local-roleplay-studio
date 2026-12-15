@@ -21,6 +21,17 @@ planner's audio codes off, as that node asks; MODE=extend joins EXTEND_BY second
 latent to the earlier audio's and masks the sampling to the new part and the OVERLAP seconds (10)
 before it, so only that is drawn and the join is drawn again.
     COMFYUI=http://192.168.50.85:8188 SEED=2 uv run ace.py
+    FLASH=1 uv run ace.py tavern-d-60   # ACE Music V1 Flash instead (ComfyUI 0.49+)
+
+FLASH=1 renders with ACE Music V1 Flash, ComfyUI's own "ACE Music V1 Flash: Text to Music"
+template in API format: one checkpoint (ace_music_v1_flash_int8_convrot), its language model writing
+a plan and an ABC score (Generate ABC), then the audio codes (its text encoder), 15 steps of ab3.
+It has no tempo or key inputs: its plan takes them from the caption, as the template's caption
+gives them, so the case's tempo and key end its caption. The duration is a ceiling; the plan
+decides the length. Its language model writes the plan, and the plan's caption is its own
+rewrite of the one given (the tavern's fiddle, cello and squeezebox became guitar and cello, 70 BPM
+became 62): PLAN=given hands it a plan of the case's own caption, tempo, key and 4/4 instead (the
+template's "use supplied plan"), and the score is written to that plan.
 
 The captions are written as ACE-Step's guide asks (docs/en/Tutorial.md in its repo): prose on the
 style, emotion, instruments, timbre and production, with the tempo, key and length left out of
@@ -47,7 +58,11 @@ LM = os.environ.get('LM', 'qwen_4b_ace15')
 # A folder's name leaves the 1.7B planner out, as it was the first default, so results.jsonl, clips/ and
 # verdicts.json keep matching their folders. Don't name the folders after the default.
 NAMES = {'acestep_v1.5_turbo': 'turbo', 'acestep_v1.5_xl_turbo_bf16': 'xl-turbo'}
-MODEL = f"ace-step-1.5-{NAMES.get(DIT, DIT)}" + ('' if LM == 'qwen_1.7b_ace15' else f"-{LM.split('_')[1]}-lm") + ('' if MACHINE == 'mac' else f'-{MACHINE}')
+FLASH = os.environ.get('FLASH') == '1'
+PLAN = os.environ.get('PLAN', 'generate')
+if FLASH:
+    DIT, LM = 'ace_music_v1_flash_int8_convrot', ''
+MODEL = 'ace-music-v1-flash' + ('-given-plan' if PLAN == 'given' else '') + ('' if MACHINE == 'mac' else f'-{MACHINE}') if FLASH else f"ace-step-1.5-{NAMES.get(DIT, DIT)}" + ('' if LM == 'qwen_1.7b_ace15' else f"-{LM.split('_')[1]}-lm") + ('' if MACHINE == 'mac' else f'-{MACHINE}')
 
 TAVERN = ('Intimate acoustic folk from an 18th-century harbour tavern on a rainy night. A lone fiddle '
           'plays a slow, weary melody over a low cello and a soft, breathing squeezebox. Guarded warmth, '
@@ -340,6 +355,36 @@ def workflow(caption, lyrics, seconds, bpm, key, prefix):
     }
 
 
+def flash_workflow(caption, lyrics, seconds, bpm, key, prefix):
+    """ComfyUI's ACE Music V1 Flash template, in API format, its values from the template."""
+    if PLAN == 'given':
+        # As the plan the model writes: block YAML, as the node adds a duration line to it. The
+        # caption a JSON string, which is YAML too; "unknown" language for an instrumental, as it writes.
+        plan = (f'bpm: {bpm}\ncaption: {json.dumps(caption)}\nduration: {seconds}\nkeyscale: {key}\n'
+                f"language: {'en' if re.search(r'^[^[]', lyrics, re.M) else 'unknown'}\ntimesignature: 4")
+    else:
+        caption = f'{caption} {bpm} BPM, 4/4, {key}.'
+    lm = {'clip': ['ckpt', 1], 'caption': caption, 'lyrics': lyrics, 'duration': seconds, 'seed': SEED}
+    abc_plan = {'plan_mode': 'use supplied plan', 'plan_mode.plan': plan} if PLAN == 'given' else {'plan_mode': 'generate'}
+    return {
+        'ckpt': {'class_type': 'CheckpointLoaderSimple', 'inputs': {'ckpt_name': f'{DIT}.safetensors'}},
+        'abc': {'class_type': 'AceMusicFlashGenerateABC',
+                'inputs': {**lm, 'max_abc_tokens': 8192, **abc_plan}},
+        'text': {'class_type': 'TextEncodeAceMusicFlash',
+                 'inputs': {**lm, 'use_abc': False, 'plan_mode': 'use supplied plan',
+                            'plan_mode.plan': ['abc', 1], 'abc': ['abc', 0]}},
+        'negative': {'class_type': 'ConditioningZeroOut', 'inputs': {'conditioning': ['text', 0]}},
+        'latent': {'class_type': 'EmptyAceMusicFlashLatentAudio', 'inputs': {'seconds': ['text', 1], 'batch_size': 1}},
+        'sample': {'class_type': 'KSampler',
+                   'inputs': {'model': ['ckpt', 0], 'seed': SEED, 'steps': 15, 'cfg': 1.0, 'sampler_name': 'ab3',
+                              'scheduler': 'simple', 'positive': ['text', 0], 'negative': ['negative', 0],
+                              'latent_image': ['latent', 0], 'denoise': 1.0}},
+        'decode': {'class_type': 'VAEDecodeAudio', 'inputs': {'samples': ['sample', 0], 'vae': ['ckpt', 2]}},
+        'plan': {'class_type': 'PreviewAny', 'inputs': {'source': ['abc', 1] if PLAN != 'given' else plan}},
+        'save': {'class_type': 'SaveAudio', 'inputs': {'audio': ['decode', 0], 'filename_prefix': prefix}},
+    }
+
+
 def from_audio(graph, uploaded, source_seconds, seconds):
     """The workflow changed to build on an earlier Cue's audio (MODE), uploaded as `uploaded`."""
     graph['text']['inputs']['generate_audio_codes'] = False
@@ -457,7 +502,7 @@ def render(name):
     watcher = threading.Thread(target=watch, daemon=True)
     watcher.start()
     start = time.perf_counter()
-    graph = graph or workflow(caption, lyrics, seconds, bpm, key, f'bench/{name}')
+    graph = graph or (flash_workflow if FLASH else workflow)(caption, lyrics, seconds, bpm, key, f'bench/{name}')
     prompt = json.loads(call('/prompt', {'prompt': graph}))
     pid = prompt['prompt_id']
     while True:
@@ -479,9 +524,12 @@ def render(name):
     out.mkdir(parents=True, exist_ok=True)
     path = out / f'{label}-s{SEED}{Path(audio["filename"]).suffix}'
     path.write_bytes(call(f'/view?{q}'))
+    plan = history['outputs'].get('plan', {}).get('text')
+    if plan:
+        path.with_suffix('.plan.txt').write_text(plan[0] if isinstance(plan, list) else plan, encoding='utf-8')
     if FREE:
         measured |= free_comfyui(before.get('vram', 0))
-    row = dict(machine=MACHINE, model=MODEL, dit=DIT, lm=LM, case=label, mode=MODE if FROM else 'text', source=FROM, seed=SEED, steps=8, asked=seconds, bpm=bpm, key=key,
+    row = dict(machine=MACHINE, model=MODEL, dit=DIT, lm=LM, case=label, mode=MODE if FROM else 'text', source=FROM, seed=SEED, steps=15 if FLASH else 8, asked=seconds, bpm=bpm, key=key,
                took=round(took, 1), comfyui_before_gb=round(before.get('ram', 0), 1), comfyui_most_gb=round(most.get('ram', 0), 1),
                **measured, file=path.name, date=time.strftime('%Y-%m-%d'))
     print(json.dumps(row), flush=True)
