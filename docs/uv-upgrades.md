@@ -35,7 +35,7 @@ On the Windows PC, Comfy Desktop installs ComfyUI's venv through its own bundled
 
 On the Mac, Comfy Desktop's uv 0.12.9 shares `~/.cache/uv` the same way, so don't prune there either. uv installs there as APFS clones, not hardlinks, so `du` and link counts don't show what a deletion frees; a file's clone family and private size do (`getattrlist`'s `ATTR_CMNEXT_CLONEID` and `ATTR_CMNEXT_PRIVATESIZE`). On 2026-12-02, deleting the cached environments no script uses now, the cache folders older uv releases left behind, and the archives that nothing current or ComfyUI's venv was installed from freed 14 GB ([Mac log](./research/uv-upgrade-log-mac.md)).
 
-Record each machine's uv version, managed Python versions, lock-check result, and any smoke jobs in its rolling log: [Mac](./research/uv-upgrade-log-mac.md) and [Windows](./research/uv-upgrade-log-windows.md). Include the date and machine with each entry.
+Record each machine's uv version, managed Python versions, lock-check result, and any smoke jobs in its rolling log: [Mac](./research/uv-upgrade-log-mac.md) and [Windows](./research/uv-upgrade-log-windows.md). Put the new entry at the top (newest first), with the date and machine.
 
 ## Commands on each machine
 

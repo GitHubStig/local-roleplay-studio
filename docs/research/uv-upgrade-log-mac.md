@@ -1,5 +1,7 @@
 # uv upgrade log: Apple Silicon Mac
 
+Newest first. The procedure is in [uv-upgrades.md](../uv-upgrades.md). This is the Mac's log; the Windows PC's is [uv-upgrade-log-windows.md](./uv-upgrade-log-windows.md).
+
 ## 2026-12-15 — uv 0.13.15, Python 3.15.3 and 3.14.11
 
 On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.13 to 0.13.15 with `uv self update 0.13.15`. [0.13.14](https://github.com/astral-sh/uv/releases/tag/0.13.14) is mostly fixes to exit codes, the resolver and publishing; [0.13.15](https://github.com/astral-sh/uv/releases/tag/0.13.15) adds CPython 3.15.3 and 3.14.11 and rebuilds the managed builds with pip 26.3.1. `uv python upgrade 3.15 3.14 3.13` installed 3.15.3 and 3.14.11 and reinstalled 3.13.18 as the rebuilt build. Removed the leftover 3.15.2 and 3.14.10: no link pointed at them, and the two venvs whose `pyvenv.cfg` named 3.14.10 (`hf`, Google Cloud's) run through the minor-version link and were already on 3.14.11.
