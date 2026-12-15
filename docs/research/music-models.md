@@ -1,12 +1,12 @@
 # Music models: findings
 
-The evidence behind the music pick in [models.md](../models.md#music) and [ADR 0035](../adr/0035-music-from-ace-step-through-comfyui.md): which model makes a Roleplay's Cues, how it's prompted, and what it can't do. The numbers are from the Mac (M5 Pro, 48 GB), 2026-11-07 and -08, except [on the PC](#on-the-pc-2026-11-09-windows-pc) (RTX 4070, 12 GB, 16 GB of RAM), 2026-11-09. The tables, the captions and every clip are in the bench, [bench/music-models/](../bench/music-models/README.md); this is what was concluded from it. How the Music Director decides when the music changes is in [music-director.md](music-director.md) and its own bench.
+The evidence behind the music pick in [models.md](../models.md#music) and [ADR 0047](../adr/0047-the-music-model-plans-for-itself.md): which model makes a Roleplay's Cues, how it's prompted, and what it can't do. The numbers are from the Mac (M5 Pro, 48 GB), 2026-11-07 and -08, except [on the PC](#on-the-pc-2026-11-09-windows-pc) (RTX 4070, 12 GB, 16 GB of RAM), 2026-11-09. The tables, the captions and every clip are in the bench, [bench/music-models/](../bench/music-models/README.md); this is what was concluded from it. How the Music Director decides when the music changes is in [music-director.md](music-director.md) and its own bench.
 
-## Two models
+## Three models
 
 - **MiniMax Music 3** (through mlx-audio 0.6.4; mxfp8, 4-bit, nvfp4 and bf16 builds): **dropped**. Its length is its own: the duration given is only a cap, and it ends a piece when it samples its end token, 14–43 s for an instrumental whatever was asked, or is cut at the cap. 4–5 s of rendering for each second of music; 20–31 GB at the peak on the 4-bit (50–54 GB on bf16, into swap); keys not followed; voices where none were asked, as it's made for songs. By ear (the owner): "super slop" with the bench's first captions; "much better" with captions in its own Structured Caption format, but the length and the voices remained. MiniMax's own example clip has the same "high, warbly, electronic-ish" sound, so that's the model, not mlx-audio's port or the compression. The 4-bit was the best build (nvfp4 no better, mxfp4 not tried, bf16 no more consistent).
-- **ACE-Step 1.5** (through ComfyUI 0.44.2, its own nodes and its "ACE-Step 1.5" templates): **the pick**. The length asked, every time (60–180 s), each piece ending in a fade; the asked-for key and tempo mostly followed; lyrics sung as written. By ear: better than MiniMax and fitting the scenes from the first clips.
-- **ACE Music V1 Flash** (through ComfyUI 0.49.0, the PC, 2026-12-15): **to replace ACE-Step 1.5** ([music-models-plans.md](../music-models-plans.md)).
+- **ACE-Step 1.5** (through ComfyUI 0.44.2, its own nodes and its "ACE-Step 1.5" templates): **the pick until 2026-12-15** ([ADR 0035](../adr/0035-music-from-ace-step-through-comfyui.md)). Its files were deleted on the Mac then (20 GB). The length asked, every time (60–180 s), each piece ending in a fade; the asked-for key and tempo mostly followed; lyrics sung as written. By ear: better than MiniMax and fitting the scenes from the first clips.
+- **ACE Music V1 Flash** (through ComfyUI 0.49 on the PC and mlx-audio 0.6.11 on the Mac, 2026-12-15): **the pick**.
   - **It plans for itself.** Its language model turns a caption into its own plan (a new caption, tempo, key and metre), then a score, then the music.
   - **By ear, on the bench's five cases:**
     - the owner was "quite impressed";
@@ -14,14 +14,14 @@ The evidence behind the music pick in [models.md](../models.md#music) and [ADR 0
     - its own plan did as well as ours or better;
     - the tavern lost its fiddle.
   - **Fed our plan, tuned for ACE-Step, it looped a beat on two cases of five.**
-  - **About twice ACE-Step's time on the PC:** 34–45 s for 60 s of music, 67–72 s for a 150 s song, with 9 GB of the card in use.
+  - **About twice ACE-Step's time on the PC:** 34–45 s for 60 s of music, 67–72 s for a 150 s song, with 9 GB of the card in use. **About a fifth of it on the Mac:** 33–40 s, at 9.3 GB.
   - **Its length is a cap:** 54.6–60.0 s for 60 asked.
   - **Its licence:** the ACE Music v1 Flash Community License (TimeDomain). It asks for an "ACE Music" link to acemusic.ai on the music screen and in the README, has a revenue threshold, and a music-generation service needs a licence of its own.
-  - The bench's [Flash section](../bench/music-models/README.md#ace-music-v1-flash-2026-12-15-windows-pc) has the details.
+  - The bench has the details: [the PC](../bench/music-models/README.md#ace-music-v1-flash-2026-12-15-windows-pc), [the Mac](../bench/music-models/README.md#ace-music-v1-flash-2026-12-15-mac), [a brief treated alike on both](../bench/music-models/README.md#a-brief-treated-alike-on-both-2026-12-15), [the tempo](../bench/music-models/README.md#the-tempo-set-first-as-flashs-own-program-does-2026-12-15) and [loops](../bench/music-models/README.md#screening-tracks-for-loops-2026-12-15); and [what its briefs say](../bench/music-cues/README.md#briefs-for-ace-music-v1-flash-and-plainer-ones-2026-12-15-mac).
 
 ## ACE-Step's setups
 
-ACE-Step is a planner (a language model that sketches the piece as audio codes) and a music model (a DiT that renders it). Both machines now keep only the pick, the XL turbo with the 4B planner: the owner deleted the others (the PC and the Mac, 2026-11-09), as quality matters as much as speed, so there's no quicker setting. These are the measurements that led there.
+ACE-Step is a planner (a language model that sketches the piece as audio codes) and a music model (a DiT that renders it). Both machines kept only the pick of the time, the XL turbo with the 4B planner: the owner deleted the others (the PC and the Mac, 2026-11-09), as quality matters as much as speed, so there's no quicker setting. These are the measurements that led there.
 
 | Music model | Planner | 60 s of music | ComfyUI's memory, at the most | By ear |
 |---|---|---|---|---|
@@ -52,7 +52,7 @@ The hired-killer replay, 13 Messages and 8 Cues, with the 26B and ACE-Step both 
 
 **A Reply that arrives while a track renders waits for it: 192–223 s, for 6 of the 13 Messages**, against 5–11 s for the rest. The Text Model can't sit beside ACE-Step on the Mac, so text calls wait for the heavy job running (ADR 0029). The whole replay took 28 minutes, nearly all of it the music, where the same story took under 3 with music on the PC. So on the Mac, music as it stands holds up the story.
 
-## Prompting it
+## Prompting ACE-Step
 
 What changed the results most, over the bench's tries with the owner listening:
 
@@ -67,7 +67,7 @@ What changed the results most, over the bench's tries with the owner listening:
 
 **A Text Model doesn't write captions this good from rules** (2026-11-09, Mac, Gemma 4 26B, by ear). The rules above, as a prompt, gave captions that passed every check and sounded wrong, seven times, swinging from droning to busy, as a word in the prompt ("long notes", "keep the melody moving") shows up throughout. Given the owner's own captions to adapt, the scenes came out usable. So the cue writer adapts one of four ([bench](../bench/music-cues/README.md), [ADR 0035](../adr/0035-music-from-ace-step-through-comfyui.md)). A liked caption isn't a liked clip, though: on the other machine or seed it's another take, and clips can fade on a second listen (the tense Cue, "good 40 sec in", 2026-11-09). A long first stage matters too: a reader has moved on before a track reaches its second.
 
-## What it can't do through ComfyUI
+## What ACE-Step can't do through ComfyUI
 
 - **Extend a Cue**: ACE-Step's repaint isn't exposed by ComfyUI's ACE-Step 1.5, and its general latent mask fails on an audio latent. ACE-Step's own repo has it. Not needed: a Cue of up to 3 minutes renders directly, and **a loop works with the fade-out cut and a 3 s crossfade** (end to end, the owner thought the music had stopped; 4 s was maybe too long, 2 s too fast).
 - **Keep Cues sounding related by audio**: "Set Reference Audio" is ACE-Step's cover, which builds the new music over the old, in 29 s; but by ear a cover with the same caption "sounds a little similar but the instruments seem different", and with another caption "totally different". So Cues are related by text: the Score's genre, instruments and production in every caption.

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR 0047
 ---
 
 # Music from ACE-Step through ComfyUI

@@ -1,6 +1,6 @@
 # Setting up, in detail
 
-What the [README](../README.md)'s Requirements leave out: the longer notes on the Text Model, voices through ComfyUI and clips. Image Models have a page of their own, [image-model-setup.md](image-model-setup.md); which models are picked, and why, is in [models.md](models.md).
+What the [README](../README.md)'s Requirements leave out: the longer notes on the Text Model, voices through ComfyUI, clips and music. Image Models have a page of their own, [image-model-setup.md](image-model-setup.md); which models are picked, and why, is in [models.md](models.md).
 
 ## The Text Model on Ollama
 
@@ -25,3 +25,14 @@ The models download into ComfyUI the first time each is used (8.9 GB for Higgs).
 ## Clips
 
 A Frame's picture made into a few seconds of video, from its Frame tab (ADR 0025). Three video models run on a ComfyUI with an NVIDIA card: **LTX 2.5**, the Default video model (Settings, Clips tab), with its own sound; **Wan 2.2 14B**, silent, nearest the picture; and **MiniMax H3 (turbo)**, with its own sound. Any of them can be picked for a clip in its Frame's Clip section, each keeping its own clip of a kind (ADR 0026). They run on the ComfyUI chosen under **Clips on** (until one is, the one pictures go to, or else the first on the Machines tab), so a Mac can send its clips to a PC's. Install each model's files from ComfyUI's own template (Templates, then Download all): **LTX 2.5** first–last-frame, **Wan 2.2 14B** first–last-frame, and **MiniMax H3** image-to-video; the Clips tab says which files that ComfyUI is missing. On an RTX 4070 with 12 GB, a 5-second clip takes about two minutes with LTX 2.5, a minute and a half with Wan 2.2, and a minute and three quarters with H3, each at its own size; the Clips tab can set each model to Small (~0.4 MP, faster) or Large (its trained size, ~0.9 MP), which takes Wan 2.2 and H3 about three times as long. ComfyUI on a Mac isn't pursued for clips.
+
+## Music
+
+A Roleplay's music (Settings, Music) is made by ACE Music V1 Flash, about as fast either way; "Music on" says where, or else it goes where pictures go.
+
+- **On a Mac** there's nothing to install past uv: `python/music/make.py` fetches its Python packages and the model (10.5 GB, from [ACE-Music/ACE-Music-V1-Flash](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash)) the first time, or ahead of time with `uv run python/music/make.py --download`. It takes about 9 GB while it runs.
+- **On a ComfyUI**, 0.49 or later, put `ace_music_v1_flash_int8_convrot.safetensors` (6.9 GB, from [Comfy-Org/ACE-Music-V1-Flash](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash)) in `models/checkpoints`. It needs no custom nodes and fits a 12 GB card. Settings says if the file is missing.
+
+Where music and the Text Model share a machine, a Reply waits for a Track being made, about 40 seconds. Where it shares one with pictures, they take turns. With two machines, put it on whichever you'd rather have wait.
+
+ACE-Step 1.5's files (`acestep_v1.5_xl_turbo_bf16`, `qwen_4b_ace15`, `qwen_0.6b_ace15` and `ace_1.5_vae`, 20 GB), which made music before, aren't used any more and can be deleted.

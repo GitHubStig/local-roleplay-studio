@@ -123,7 +123,7 @@ _Avoid_: Turn log, history, timeline
 ### Music
 
 **Score**:
-A Roleplay's musical identity, kept through all its music: its genre, instruments, atmosphere, range of tempo, and what to avoid.
+A Roleplay's musical identity, kept through all its music: its genre, instruments and atmosphere.
 _Avoid_: Theme, soundtrack
 
 **Cue**:
@@ -142,7 +142,7 @@ The Text Model's job of reading the story after a Reply and deciding whether the
 _Avoid_: Composer
 
 **Cue writer**:
-The Text Model's job of writing a new Cue's words for the music model, from the Director's reading.
+The Text Model's job of writing a new Cue from the Director's reading: its mood and instruments, and its brief, what you'd tell a composer, which the music model plans from. That's the Cue's brief, never just "the Brief", which starts a Session.
 
 **Steer**:
 What the player asks of a Cue in their own words, which the cue writer puts first.

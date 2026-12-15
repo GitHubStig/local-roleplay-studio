@@ -143,13 +143,14 @@ Evidence: [research/video-models.md](research/video-models.md).
 
 ## Music
 
-ACE-Step 1.5 on a ComfyUI, with ComfyUI's own nodes ([ADR 0035](adr/0035-music-from-ace-step-through-comfyui.md)): the **XL turbo (4B) with its 4B planner**, 8 steps. Measured on the Mac, 2026-11-08, and the PC, 2026-11-09.
+**ACE Music V1 Flash** ([ADR 0047](adr/0047-the-music-model-plans-for-itself.md)), on a Mac through mlx-audio or on a ComfyUI with its own nodes, 15 steps. It plans for itself from a plain brief, then writes a score, then the music. Measured 2026-12-15.
 
-- **On the Mac, about 170 s for a minute of music** (2.8 s a second), ComfyUI at 26–27 GB at the most, 34 GB for a 150 s song; it keeps ~21 GB loaded between runs. **A Reply arriving during a track waits for it, up to about 3.5 minutes**, as the Text Model can't sit beside it ([research](research/music-models.md#music-on-the-macs-own-comfyui-through-the-app-2026-11-09-mac)), so send music to a PC where there is one. It's the one setup, with no quicker setting, as quality matters as much as speed ([ADR 0035](adr/0035-music-from-ace-step-through-comfyui.md)).
-- **On the PC, about 20 s for a minute of music** (36 s for a 150 s song), and it fits: the card at 11.2–11.6 GB at the most, as ComfyUI loads to fill it, ComfyUI's RAM at 3.4 GB at the most. `/free` empties the card at once, and a picture after music is as quick as one before. By ear, comparable with the Mac's, and the 4B planner is the best here too. The same seed makes different music on each machine, though it repeats on one.
-- **The length asked** (60–180 s tried), each ending in a fade; the key and tempo mostly followed; lyrics sung as written.
-- **Prompted from captions the owner found good**, which the Text Model adapts to the moment ([ADR 0035](adr/0035-music-from-ace-step-through-comfyui.md)): the sound and how it develops over the track, section tags following it, no tempo, key or length in the caption, no negations ([research/music-models.md](research/music-models.md#prompting-it)).
-- **Looped**, the fade-out cut and a 3 s crossfade; extending isn't possible through ComfyUI. Cues are related by the Score's text, not by covers.
+- **About as fast on either**: a minute of music takes 33–40 s on the Mac, at 9.2–9.3 GB, and 38–45 s on the PC, with 8.9–9.4 GB of the card in use. The Mac loads it in 2–4 s a Track and frees it after. The Mac's language model is 8-bit and its audio model whole; ComfyUI's checkpoint is mostly 8-bit.
+- **A Reply arriving during a Track waits for it** where the Text Model runs, for under a minute. On the Mac it can't sit beside Gemma 4 26B, seen at 37 GB.
+- **Its length is a cap**: 50–60 s of the 60 asked.
+- **It rewrites the brief**: the instruments and tempo are its own, and a quiet brief can come out busy. Plain words help; a tempo given to it makes more Tracks repeat.
+- **Now and then a Track is stuck in a loop**: one of 60 screened. New take makes another.
+- **The same seed is another piece on each machine**, and the same one again on either.
 
 Evidence: [research/music-models.md](research/music-models.md), and the clips in [bench/music-models/](bench/music-models/README.md).
 

@@ -1,6 +1,6 @@
 /**
  * `session.json` at version 8 (2026-12-15): music made by ACE Music V1 Flash from a plain brief,
- * in place of ACE-Step 1.5 from a caption shaped for it (docs/music-models-plans.md). A Cue keeps
+ * in place of ACE-Step 1.5 from a caption shaped for it (ADR 0047). A Cue keeps
  * the story's values and its brief, which an older Cue's caption becomes; its shape, key and
  * lyrics go. A track says which model made it, and its key. The Score drops its tempo range and its
  * avoid list. A Frame's stinger, which never sounded, goes too. A full copy of version 7's types, so a later change to `shared/` leaves it as it

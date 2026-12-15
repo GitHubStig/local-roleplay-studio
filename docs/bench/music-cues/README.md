@@ -1,8 +1,8 @@
 # The cue writer's bench (2026-11-09, Mac)
 
-The first part tested captions for ACE-Step 1.5, which ACE Music V1 Flash replaced on 2026-12-15 ([music-models-plans.md](../../music-models-plans.md)). Its scripts, `run.ts` and `scan.py`, went with it: they're in `52a13c1`, the last commit with ACE-Step. The briefs for Flash are [at the end](#briefs-for-ace-music-v1-flash-and-plainer-ones-2026-12-15-mac), with scripts that run now.
+The first part tested captions for ACE-Step 1.5, which ACE Music V1 Flash replaced on 2026-12-15 ([ADR 0047](../../adr/0047-the-music-model-plans-for-itself.md)). Its scripts, `run.ts` and `scan.py`, went with it: they're in `52a13c1`, the last commit with ACE-Step. The briefs for Flash are [at the end](#briefs-for-ace-music-v1-flash-and-plainer-ones-2026-12-15-mac), with scripts that run now.
 
-Does the cue writer (`server/roleplay/music/director.ts`, `server/prompts/roleplay/music/cue*.md`) write what ACE-Step renders well, by the rules the music-model bench found ([research/music-models.md](../../research/music-models.md#prompting-it)), and does its reply end?
+Does the cue writer (`server/roleplay/music/director.ts`, `server/prompts/roleplay/music/cue*.md`) write what ACE-Step renders well, by the rules the music-model bench found ([research/music-models.md](../../research/music-models.md#prompting-ace-step)), and does its reply end?
 
 **Write** took each change the Music Director made in its saved runs at that seed (`docs/bench/music-director/stories/` and `results/`, gitignored, from that bench's `run.ts`: five replays of the example Scenarios, with their real Scores and readings) and wrote its Cue with the Session's call straight, so a retry couldn't hide a runaway. **Scan** looked for what the prompt says not to do. **Render** made tracks through the app's `MusicGenerator`. Output goes to `out/`, gitignored.
 
