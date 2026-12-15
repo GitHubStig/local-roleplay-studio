@@ -70,7 +70,12 @@ A Frame's picture made into a few seconds of video, from the Clip button on its 
 
 ### Music (optional)
 
-A Roleplay's music, following the story as it's played (Settings, Music; off by default). **ACE-Step 1.5** (the XL turbo with its 4B planner) makes each track on a ComfyUI, with ComfyUI's own nodes: the one chosen under **Music on**, or else the one pictures go to. Install its files from ComfyUI's ACE-Step 1.5 template. A minute of music takes about 20 s on an RTX 4070 and about 170 s on a Mac, where a Reply arriving meanwhile waits for the track, so send music to a PC where there is one ([docs/models.md](docs/models.md#music)).
+A Roleplay's music, following the story as it's played (Settings, Music; off by default), made by **ACE Music V1 Flash** ([ACE Music](https://acemusic.ai)), about 40 seconds for a track of up to a minute. "Music on" in Settings says what runs it, or else it goes where pictures go:
+
+- **This machine** (a Mac): uv runs `python/music/make.py` (mlx-audio), and the model (10.5 GB) downloads the first time it's needed; `uv run python/music/make.py --download` fetches it ahead of time. A Reply waits for a track being made, as the Text Model takes turns with it.
+- **ComfyUI** (0.49 or later), at the same address as for pictures, with ComfyUI's own nodes: put `ace_music_v1_flash_int8_convrot.safetensors` (6.9 GB, from [Comfy-Org/ACE-Music-V1-Flash](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash)) in `models/checkpoints`.
+
+The model is under the [ACE Music v1 Flash Community License](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE).
 
 ### 3D (optional)
 
@@ -138,7 +143,7 @@ Everything else is chosen in Settings (in sections: Text, Images, Reference shee
 | Upscale | mflux, or ComfyUI | ComfyUI |
 | Voices | mlx-audio (uv), or ComfyUI | ComfyUI (TTS Audio Suite) |
 | Clips | not pursued | ComfyUI (LTX 2.5, Wan 2.2, MiniMax H3) |
-| Music | ComfyUI (ACE-Step 1.5) | ComfyUI (ACE-Step 1.5) |
+| Music | mlx-audio (ACE Music V1 Flash), or ComfyUI | ComfyUI (ACE Music V1 Flash) |
 | SHARP, TripoSplat | yes (uv) | yes (uv) |
 | LiTo | yes (uv) | no |
 
@@ -168,7 +173,7 @@ server/           Deno API: the app, Sessions, Settings, the job queue, what all
   comfyui/        what talking to ComfyUI takes, for pictures, voices and clips alike
   video/          clips from a Frame's pictures: comfyui/ (LTX 2.5, Wan 2.2 and MiniMax H3, their workflows in
                   comfyui/workflows/)
-  music/          a Roleplay's music: comfyui/ (ACE-Step 1.5, its workflow in comfyui/workflows/)
+  music/          a Roleplay's music: ACE Music V1 Flash through mlx-audio/ or comfyui/
   sheets/         reference sheets of a Look's Subjects: made, redone, changed and ticked
   heads/          finding heads in a picture, and looking a reference sheet over, by Qwen-Image
                   2.1's Qwen3-VL on mflux or a ComfyUI

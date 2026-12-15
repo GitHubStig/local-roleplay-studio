@@ -18,15 +18,3 @@ export const musicSettingsOf = (session: SessionSettings): MusicSettings => ({
   behaviour: session.musicBehaviour,
   taste: session.musicTaste,
 })
-
-/**
- * The credit a music model's licence asks for wherever its music plays, by `CueTrack.model`: ACE
- * Music V1 Flash's asks for "ACE Music" linked to its site, legible and always visible there.
- */
-export const MUSIC_CREDITS: Record<string, { text: string; href: string }> = {
-  'ACE Music V1 Flash': { text: 'ACE Music', href: 'https://acemusic.ai' },
-}
-
-/** The credits a Roleplay's tracks call for, each once. */
-export const musicCredits = (models: string[]) =>
-  [...new Set(models)].flatMap((model) => MUSIC_CREDITS[model] ?? [])

@@ -30,7 +30,7 @@ So ACE-Step 1.5 goes, with everything built only for it. The cue writer writes a
   - **The Score:** its tempo range and avoid list are gone.
   - **The data:** session v8, with its test.
   - **The Music tab:** it shows the brief, and what Flash made of it.
-  - **The licence:** an "ACE Music" link beside the Roleplay's music player.
+  - **The licence:** an "ACE Music" link in Settings, Music, and in the README. It was beside the Roleplay's music player too; the owner took it out of there (2026-12-15), knowing the licence asks for it on the screen where music is made or played.
   - **Settings:** the music check looks for Flash's checkpoint.
   - **The old benches:** the music-cues and trailer-music benches point at `52a13c1` to run ACE-Step again.
 - **Checked on the PC, with Gemma 4 12B:** the cue call sent straight to Ollama over seeds 1–8 (a script in the PC's scratchpad, not kept). Every reply ended, with no trailing whitespace, but most briefs told a change from the music before ("a sudden shift from the shanty"), which Flash never hears. A paragraph saying to describe the music itself was added to `cue.md`; it's not checked yet.
@@ -62,7 +62,7 @@ So ACE-Step 1.5 goes, with everything built only for it. The cue writer writes a
      - its track stays playable;
      - the Score's avoid list and tempo range go.
    - Check it in play: a replay through the app, listened to.
-3. **The licence.** The "ACE Music" link to acemusic.ai, on the Music tab and in the README, as the ACE Music v1 Flash Community License asks.
+3. **The licence. Done** (2026-12-15): the "ACE Music" link to acemusic.ai, in Settings and the README.
 4. **The docs.**
    - An ADR replacing [ADR 0035](adr/0035-music-from-ace-step-through-comfyui.md); [design/music.md](design/music.md).
    - [models.md](models.md), [setup.md](setup.md) and the ComfyUI upgrade guide's smoke check (its music model and download).
@@ -78,4 +78,4 @@ So ACE-Step 1.5 goes, with everything built only for it. The cue writer writes a
 
 ## Open
 
-- **Quiet briefs.** Flash plans slow, sparse briefs fast and busy, though the owner found the tracks fine. A number of beats a minute steers it, words don't, but both ways of giving one looped some tracks, and the music was no calmer ([bench](bench/music-models/README.md#steering-flashs-tempo-2026-12-15-mac)). Leaning: leave the tempo to Flash.
+- **Quiet briefs.** Flash plans slow, sparse briefs fast and busy, though the owner found the tracks fine. Plainer briefs helped (`cue.md`, [bench](bench/music-cues/README.md#briefs-for-ace-music-v1-flash-and-plainer-ones-2026-12-15-mac)). A number of beats a minute steers the tempo, words don't, but however it was given the tracks repeated more and were no calmer, so the app leaves the tempo to Flash ([bench](bench/music-models/README.md#the-tempo-set-first-as-flashs-own-program-does-2026-12-15)).
