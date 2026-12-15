@@ -1,5 +1,5 @@
 {
-  "_note": "ACE Music V1 Flash, from ComfyUI's template \"ACE Music V1 Flash: Text to Music\" (audio_ace_music_flash) in API format, its values from the template. Generate ABC writes the plan (a caption, tempo, key and metre of its own, from the brief) and the score; the encoder writes the audio codes to them and says the real length, which the latent takes and `length` reports. `plan` reports the plan. PreviewAudio writes a FLAC to ComfyUI's temp folder, fetched and blanked after. Benched in docs/bench/music-models/, whose ace.py builds the same graph (FLASH=1).",
+  "_note": "ACE Music V1 Flash, from ComfyUI's template \"ACE Music V1 Flash: Text to Music\" (audio_ace_music_flash) in API format, its values from the template. Generate ABC writes the plan (a caption, tempo, key and metre of its own, from the brief) and the score; the encoder writes the audio codes to them and says the real length, which the latent takes and `length` reports. `plan` reports the plan. Merge Audio, of the track with itself, is there for what it does last: it turns a track down as a whole if a peak is past full scale, which PreviewAudio would cut flat, so loud passages crackled; Adjust Audio Volume then leaves 1 dB. python/music/make.py does all of this the same way on a Mac. PreviewAudio writes a FLAC to ComfyUI's temp folder, fetched and blanked after. Benched in docs/bench/music-models/, whose ace.py builds the same graph (FLASH=1).",
   "ckpt": {
     "class_type": "CheckpointLoaderSimple",
     "inputs": { "ckpt_name": "$checkpoint" }
@@ -57,6 +57,14 @@
     "class_type": "VAEDecodeAudio",
     "inputs": { "samples": ["sample", 0], "vae": ["ckpt", 2] }
   },
+  "fit": {
+    "class_type": "AudioMerge",
+    "inputs": { "audio1": ["decode", 0], "audio2": ["decode", 0], "merge_method": "mean" }
+  },
+  "level": {
+    "class_type": "AudioAdjustVolume",
+    "inputs": { "audio": ["fit", 0], "volume": -1 }
+  },
   "plan": {
     "class_type": "PreviewAny",
     "inputs": { "source": ["abc", 1] }
@@ -67,6 +75,6 @@
   },
   "out": {
     "class_type": "PreviewAudio",
-    "inputs": { "audio": ["decode", 0] }
+    "inputs": { "audio": ["level", 0] }
   }
 }

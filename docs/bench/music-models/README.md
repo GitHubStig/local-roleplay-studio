@@ -403,10 +403,41 @@ By ear (the owner; scores in `verdicts.json`), against ACE-Step 1.5's clips of t
 - **A number steers the tempo; a word doesn't.**
 - **Changing `bpm` in the plan before the score is written** ("pinned") holds it. All six pinned tracks were heard at the tempo asked or double it (123–129 for 62, 89 for 90), as were all six with the number in the brief; of the six without, one was (86 for 90). A beat tracker can't tell a slow pulse from its double, and even pinned, the score doubled the count in two of six.
 - **The tempo doesn't calm the music.** The plan's caption stays its own ("intense and virtuosic" for a sparse, slow brief), and the notes a second don't fall consistently: 2.8, 2.7 and 2.4 for the cold brief (as it is, number, pinned), 2.3, 1.9 and 2.5 for the tavern, 5.4, 4.0 and 5.5 for the opening.
-- **Pinning the tempo can leave it stuck in a loop.** The owner heard it in the tavern's pinned take 2. `loops.py` measures how long a track nearly repeats itself 1–12 s later: there 46 s of 60, the same 5.8 s over and over, against 5 s for the same seed unpinned (its plan was 158 BPM, set to 62). Over 40 s: two of six pinned (the other repeats each second, maybe a steady pulse), one of six with the number in the brief, none of six as they are. Few tracks, but the PC's run on our own plan looped on two of five too.
+- **Pinning the tempo can leave it stuck in a loop.** The owner heard it in the tavern's pinned take 2. `loops.py` measures how long a track nearly repeats itself 1–12 s later: there 46 s of 60, the same 5.8 s over and over, against 5 s for the same seed unpinned (its plan was 158 BPM, set to 62). Over 40 s: two of six pinned (the other repeats each second, maybe a steady pulse), one of six with the number in the brief, none of six as they are. Few tracks, but the PC's run on our own plan looped on two of five too. A brief with no tempo can loop as well: one did for 45 s the same day ([music-cues](../music-cues/README.md#briefs-for-ace-music-v1-flash-and-plainer-ones-2026-12-15-mac)).
 - **So the tempo is left to Flash**, unless the owner says otherwise: what steers it costs loops, and didn't calm the music.
 - **ComfyUI could pin it too**, by its nodes (Generate ABC's plan through Regex Replace, then "use supplied plan"); not tried.
 - By ear, only that loop so far: `out/tempo/listen.html` (gitignored).
+
+## The Mac and the PC, given the same plan and score (2026-12-15)
+
+`same.py`: the same brief and seed gave quite different music on each machine, so each was given one plan and one score, for four pieces (two written by each machine's Flash), two takes each.
+
+- **The settings match**: 15 steps of ab3, guidance 1, loop depth 2, the same sampling. The language model and text encoders are 8-bit on both, parts of ComfyUI's left at 16. The DiT is whole on the Mac and mostly 8-bit in ComfyUI's checkpoint. One seed still draws different random numbers in MLX and PyTorch.
+- **mlx-audio renders in sections**, windows of 30.7 s that overlap by 10.2 s, for streaming and long songs; ComfyUI renders the whole piece at once. The notes are written for the whole piece first on both.
+- **By ear (the owner)**: in sections, the Mac sounded different from the PC. At once (the model's `full_context`, which mlx-audio's `generate` has no option for), it "sounds similar to the pc. the instruments sounds different but the beat and theme is the same".
+- **At once is faster too**, on a quiet Mac, plan and score included: 33–35 s for 60 s of music against 37–44 s, at the same 9.2–9.3 GB. `python/music/make.py` renders that way now. Longer pieces at once weren't tried. `same.py` has since been run again with everything below alike.
+
+## Crackling in loud passages (2026-12-15)
+
+The owner heard crackling and popping in a Heaven's door track. It was in the file: Flash's audio goes past full scale in loud passages (by 2.3 and 3.0 dB in the two checked), and `python/music/make.py` cut the peaks flat as it saved them, for up to 1.2 ms at a time. ComfyUI's tracks had it too: one of eight had 554 flattened peaks.
+
+Both now end alike (`level` in make.py; Merge Audio, of the track with itself, then Adjust Audio Volume in the workflow): a loud track is turned down to an average, as ComfyUI's decoder does, then so no peak is past full scale, then by 1 dB. None of 22 tracks made since, 11 on each, has a flattened peak, and the matched pairs average -16.5 LUFS on the Mac and -15.7 on the PC. The owner: "the fix is much better" (of the Mac's, the same track before and after).
+
+## A brief treated alike on both (2026-12-15)
+
+The owner wants the two as consistent as possible, so the code of each was read beside Flash's [own program](https://github.com/ACE-Music/ACE-Music-V1-Flash) (`5ea44b7`). Where mlx-audio 0.6.11 and ComfyUI 0.49.1 differ, ComfyUI does as the program does:
+
+| | ComfyUI, and Flash's program | mlx-audio's `generate` |
+|---|---|---|
+| The length asked for | the plan is cut there and the model writes on from it, so its key and metre follow | put into the finished plan |
+| An instrumental's lyrics, for the DiT | none | "[Instrumental]" |
+| The whole track at once | ComfyUI yes; the program streams in windows | windows |
+
+`python/music/make.py` now calls the model's parts itself and does each as ComfyUI does. `parity.py` checks the text, seed and limit of each stage, and the DiT's texts, against ComfyUI's as written out by hand from its source, over seven cases: alike. ComfyUI's code itself isn't run there.
+
+**What still differs**: the random numbers (so a seed is another take on each machine), and the builds: the DiT is whole on the Mac and mostly 8-bit in ComfyUI's checkpoint.
+
+**The tempo was pinned the wrong way** [above](#steering-flashs-tempo-2026-12-15-mac): Flash's program has a tempo setting, which writes `bpm` first, before the model writes the rest of the plan, so its caption follows the tempo. `tempo.py` changed it after the caption was written, which may be why those tracks looped. The program's way isn't tried yet. Its [prompting guide](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/main/docs/PROMPTING.md) also says words for a tempo are only a hint, contradictions are settled one way and "not always the way you meant", and a description of a sentence or two is usually enough.
 
 ## Not checked yet
 
