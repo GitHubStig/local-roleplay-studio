@@ -157,3 +157,21 @@ Decided with the owner: **the two calls stay**, and the merged variant was remov
 - **A Roleplay over 100 Frames**, and Score the Roleplay's 75-Frame chunks, read with or without thinking.
 - **Thinking on for the Director as you play** (Score the Roleplay's is above), and the PC's GGUF build of the 12B itself.
 - **The Behaviour's sentences** against each other beyond the two single-replay checks above.
+
+## Does the Behaviour change the scoring? (2026-12-15, Mac)
+
+`behaviour.ts`: Score the Roleplay's own call, for six saved stories at each Behaviour over four seeds (72 scorings, none failed), Gemma 4 26B. Changes a scoring, on average:
+
+| Story | Steady | Follows the story | Cinematic |
+|---|---|---|---|
+| Small talk (15 Frames) | 3.0 | 2.8 | 2.8 |
+| Lost daughter (14) | 4.3 | 4.3 | 4.0 |
+| Hired killer (14) | 4.0 | 4.8 | 4.5 |
+| Heaven's door (13) | 4.3 | 5.0 | 4.8 |
+| The Buffet (13) | 6.0 | 5.8 | 5.8 |
+| The hundred (100) | 18.5 | 16.3 | 18.0 |
+| **All** | **6.7** | **6.5** | **6.6** |
+
+**It doesn't, when a whole Roleplay is scored.** Directed a Reply at a time, it moved things a little in November (above). Not tested: whether its other half, "in the background" or "come forward", is heard, as Flash plans its own music.
+
+It's also the first check of the prompt since its stingers went (the same day): every reply could be read.
