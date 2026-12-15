@@ -19,10 +19,7 @@ const cue = (mood: string, extra: Record<string, unknown> = {}) => ({
   tempo: 'slow',
   instruments: ['fiddle'],
   vocals: 'none',
-  shape: 'intimate',
-  key: 'A minor',
-  caption: `Folk, ${mood}. It opens on a fiddle.`,
-  lyrics: '[Intro - fiddle]',
+  brief: `Folk, ${mood}. It opens on a fiddle.`,
   ...extra,
 })
 
@@ -33,7 +30,14 @@ function fakeMusic() {
     async makeMusic(req) {
       asked.push(req)
       await Deno.writeFile(join(req.dir, `${req.name}.flac`), new Uint8Array([1, 2, 3]))
-      return `${req.name}.flac`
+      return {
+        file: `${req.name}.flac`,
+        model: 'Fake music',
+        seconds: 57.5,
+        bpm: 64,
+        key: 'A minor',
+        planned: 'A wary folk duet.',
+      }
     },
   }
   return { music, asked }
@@ -85,12 +89,16 @@ Deno.test('A Cue the Director begins gets its track, made from its words', () =>
     const session = await roleplay(call)
     const track = session.cues![0].track!
     assertMatch(track.file, /^music-cue-[0-9a-f]{8}-[0-9a-f]{8}\.flac$/)
-    assertEquals([track.seconds, track.seed], [60, session.seed])
+    // What the model made of it: its length, tempo and key, and its own plan.
+    assertEquals(
+      [track.model, track.seconds, track.bpm, track.key, track.planned, track.seed],
+      ['Fake music', 57.5, 64, 'A minor', 'A wary folk duet.', session.seed],
+    )
     assertEquals(asked.length, 1)
-    assertEquals(asked[0].caption, 'Folk, wary. It opens on a fiddle.')
-    assertEquals(asked[0].lyrics, '[Intro - fiddle]')
-    assertEquals(asked[0].key, 'A minor')
-    assertEquals(asked[0].bpm, track.bpm)
+    assertEquals(
+      [asked[0].brief, asked[0].voices, asked[0].seconds],
+      ['Folk, wary. It opens on a fiddle.', false, 60],
+    )
     const jobs = await listJobs(call)
     assertEquals(jobs.find((j) => j.kind === 'music')!.machine, '192.0.2.20')
     // The page can fetch it.
@@ -121,7 +129,7 @@ Deno.test('A Cue directed again gets a new track, and the old file goes', () =>
     await direct(call, 0)
     const second = (await roleplay(call)).cues![0].track!.file
     assert(first !== second)
-    assertEquals(asked.map((a) => a.caption.split(',')[1].trim()), [
+    assertEquals(asked.map((a) => a.brief.split(',')[1].trim()), [
       'wary. It opens on a fiddle.',
       'warmer. It opens on a fiddle.',
     ])
@@ -149,7 +157,7 @@ Deno.test('A new take makes the same words again with the next seed, replacing t
     assertEquals(second.track!.seed, first.track!.seed + 1)
     assert(second.track!.file !== first.track!.file)
     assertEquals(asked.map((a) => a.seed), [first.track!.seed, first.track!.seed + 1])
-    assertEquals(asked[1].caption, asked[0].caption)
+    assertEquals(asked[1].brief, asked[0].brief)
     const files = [...Deno.readDirSync(join(root, 's1'))].map((f) => f.name)
     assertEquals(files.filter((n) => n.startsWith('music-')), [second.track!.file])
   }))
@@ -174,13 +182,10 @@ Deno.test('A steer writes the Cue again with the words first, then makes its new
       'more piano, darker',
       'darker',
     ])
-    // Told it first, and offered no danger, whose words are fixed.
-    const { messages, schema } = model.cued[1]
-    assertMatch(messages[1].content, /asked for this music: "more piano, darker"/)
-    const shapes = (schema as { properties: { shape: { enum: string[] } } }).properties.shape.enum
-    assertEquals(shapes.includes('danger'), false)
+    // Told it first.
+    assertMatch(model.cued[1].messages[1].content, /asked for this music: "more piano, darker"/)
     // Its words are what's made, with the next seed.
-    assertEquals(asked.at(-1)!.caption, 'Folk, darker. It opens on a fiddle.')
+    assertEquals(asked.at(-1)!.brief, 'Folk, darker. It opens on a fiddle.')
     assertEquals(after.track!.seed, before.track!.seed + 1)
     // The next Cue is told, so it isn't dropped.
     await direct(call, 1)

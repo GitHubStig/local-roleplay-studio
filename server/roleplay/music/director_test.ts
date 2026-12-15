@@ -3,7 +3,6 @@ import { replyOf, scriptedRoleplayModel, testCast, testScore } from '../testing.
 import { withTempDir } from '../../testing.ts'
 import { getSession, readEvents, settled, setup } from '../../appTesting.ts'
 import {
-  bpmOf,
   cleanCue,
   cleanDirection,
   cueMessages,
@@ -11,7 +10,6 @@ import {
   directorMessages,
   directorSchema,
   musicStory,
-  withDanger,
   withoutSpeaker,
 } from './director.ts'
 import type { Cue, RoleplaySession } from '../../../shared/roleplay.ts'
@@ -30,10 +28,7 @@ const cueValues = (mood = 'guarded, hushed', extra: Record<string, unknown> = {}
   tempo: 'slow',
   instruments: ['fiddle', 'cello'],
   vocals: 'none',
-  shape: 'intimate',
-  key: 'A minor',
-  caption: 'A lone fiddle, then a low cello slips in beneath it.',
-  lyrics: '[Intro - lone fiddle]',
+  brief: 'Wary acoustic folk, slow and close: a lone fiddle, then a low cello slips in beneath it.',
   ...extra,
 })
 
@@ -95,87 +90,32 @@ Deno.test("The Director's and the cue writer's requests name their parts in the 
     undefined,
     cleanDirection(direction('transition')),
   )
-  assertEquals(cueSchema().required, [
+  assertEquals(cueSchema.required, [
     'mood',
     'energy',
     'density',
     'tempo',
     'instruments',
     'vocals',
-    'shape',
-    'key',
-    'caption',
-    'lyrics',
+    'brief',
   ])
   assertMatch(
     cue.content,
-    /"mood", "energy", "density", "tempo",\s+"instruments", "vocals", "shape", "key", "caption", then "lyrics"\. You're done only when the lyrics/,
+    /"mood", "energy", "density", "tempo",\s+"instruments", "vocals", then "brief"\. You're done only when the brief/,
   )
 })
 
-Deno.test('A Cue with no voices keeps only its section tags, as anything else would be sung', () => {
-  const lyrics = '[Intro - fiddle]\nOoh... ooh...\n\n[Outro - fading]\nAah...\nThe rain falls'
-  assertEquals(
-    cleanCue(cueValues('awe', { lyrics })).lyrics,
-    '[Intro - fiddle]\n\n[Outro - fading]',
+Deno.test('A Cue needs a brief, and the cue writer reads the Score without a tempo or an avoid list', async () => {
+  assertThrows(() => cleanCue(cueValues('awe', { brief: ' ' })), Error, 'no brief')
+  assertEquals(cleanCue(cueValues('awe', { brief: ' A slow harp. ' })).brief, 'A slow harp.')
+  const [, cue] = await cueMessages(
+    session(),
+    1,
+    undefined,
+    cleanDirection(direction('transition')),
   )
-  assertEquals(
-    cleanCue(cueValues('awe', { lyrics, vocals: 'choir' })).lyrics,
-    lyrics,
-  )
-  assertThrows(() => cleanCue(cueValues('awe', { lyrics: 'Ooh...' })))
-  assertMatch(
-    cleanCue(cueValues('awe', { vocals: 'choir' })).caption,
-    /beneath it\. A low, soft wordless choir sings in the background throughout\.$/,
-  )
-  assertEquals(
-    cleanCue(
-      cueValues('awe', { vocals: 'choir', caption: 'A low choir, then a harp.' }),
-    )
-      .caption,
-    'A low choir, then a harp.',
-  )
-  assertEquals(cleanCue(cueValues('awe')).caption.includes('choir'), false)
-  assertThrows(() => cleanCue(cueValues('awe', { caption: ' ' })))
-  assertThrows(() => cleanCue(cueValues('awe', { key: 'H minor' })))
-})
-
-Deno.test('A Cue with voices has lines to sing, and one in danger the caption that worked', async () => {
-  const voiced = cleanCue(
-    cueValues('awe', { vocals: 'choir', lyrics: '[Theme - harp]\n[Outro - fading]' }),
-  )
-  assertMatch(voiced.lyrics, /^\[Theme - harp\]\n\n\[Choir - soft, wordless\]\nOoh/)
-  assertMatch(voiced.lyrics, /\[Outro - fading\]\nAah\.\.\.$/)
-  const sung = '[Choir]\nOoh...\nAah...\nOoh...'
-  assertEquals(
-    cleanCue(cueValues('awe', { vocals: 'choir', lyrics: sung })).lyrics,
-    sung,
-  )
-  const calm = cleanCue(cueValues())
-  assertEquals(await withDanger(calm), calm)
-  const danger = await withDanger(cleanCue(cueValues('dread', { shape: 'danger' })))
-  assertMatch(danger.caption, /^Suspense thriller film score that keeps developing\./)
-  assertMatch(danger.lyrics, /^\[Intro - low string pulse/)
-  assertEquals([danger.tempo, danger.key, danger.vocals], ['fast', 'D minor', 'none'])
-})
-
-Deno.test('Danger is offered only on a sharp change', () => {
-  assertEquals(cueSchema('gentle').properties.shape.enum, [
-    'intimate',
-    'uneasy',
-    'reflective',
-    'sacred',
-  ])
-  assertEquals(cueSchema('sharp').properties.shape.enum.includes('danger'), true)
-})
-
-Deno.test("A Cue's tempo sits in the Score's range, a fast one at least 100", () => {
-  assertEquals(bpmOf('fast', { slowest: 50, fastest: 85 }), 100)
-  const range = { slowest: 60, fastest: 120 }
-  assertEquals(
-    [bpmOf('slow', range), bpmOf('moderate', range), bpmOf('fast', range)],
-    [90, 105, 120],
-  )
+  assertMatch(cue.content, /Genre: .*\nInstruments: fiddle, concertina, bodhrán\nAtmosphere: /)
+  assertEquals(/Tempo:|Avoid:/.test(cue.content), false)
 })
 
 Deno.test('The Director reads the Score, the whole story with thoughts, the Behaviour and the Cue playing', async () => {
@@ -207,7 +147,7 @@ Deno.test('The Director reads the Score, the whole story with thoughts, the Beha
 })
 
 Deno.test('A Cue has a choir or no voices, and what it says is kept', () => {
-  assertEquals(cueSchema().properties.vocals.enum, ['none', 'choir'])
+  assertEquals(cueSchema.properties.vocals.enum, ['none', 'choir'])
   assertThrows(() => cleanCue(cueValues('awe', { vocals: 'lyrics' })))
   assertEquals(cleanCue(cueValues('awe', { vocals: 'choir' })).vocals, 'choir')
   // Tidied: trimmed, no repeated instrument; none at all is refused.

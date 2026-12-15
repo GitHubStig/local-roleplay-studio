@@ -1,16 +1,14 @@
 import type { Backend } from '../../shared/backends.ts'
 import type { ComfyTraces } from '../../shared/comfyui.ts'
 
-/** What a music model is given to make a Cue's track: the Text Model's words, and set values. */
+/** What a music model is given to make a Cue's track: the cue writer's brief, and set values. */
 export interface MusicRequest {
-  /** The sound and how it develops over the track, in the model's own style. */
-  caption: string
-  /** Section tags following the caption, and any lines to sing. */
-  lyrics: string
+  /** What the music should be, in plain words (`CueValues.brief`). */
+  brief: string
+  /** Whether it has voices (a wordless choir), as the brief says. */
+  voices: boolean
+  /** The longest it may be; a model may end it a little sooner. */
   seconds: number
-  bpm: number
-  /** Such as "A minor". */
-  key: string
   seed: number
   /** Directory to write the track into. */
   dir: string
@@ -18,24 +16,39 @@ export interface MusicRequest {
   name: string
 }
 
+/** A track made, and what the music model made of the brief. */
+export interface MadeMusic {
+  /** Its file name inside the request's `dir`. */
+  file: string
+  /** The music model, by name. */
+  model: string
+  /** Its real length. */
+  seconds: number
+  /** The tempo and key it chose. */
+  bpm: number
+  key: string
+  /** Its own plan's caption, if it wrote one. */
+  planned?: string
+}
+
 /** Reports the model's progress, as a render does. */
 export type OnProgress = (step: number, total: number) => void
 
-/** Makes music (ADR 0035): an adapter per model, in a folder of its own. */
+/** Makes music: an adapter per backend, in a folder of its own. */
 export interface MusicGenerator {
-  /** Makes the track and returns its file name inside `dir`. */
-  makeMusic(req: MusicRequest, signal: AbortSignal, onProgress?: OnProgress): Promise<string>
+  /** Makes the track. */
+  makeMusic(req: MusicRequest, signal: AbortSignal, onProgress?: OnProgress): Promise<MadeMusic>
   /**
    * Picks up a track a server restart cut off (`left`, what it left on its ComfyUI): waits for its
-   * prompt if it's still running, saves the track into `dir` as `name` and returns its file name;
-   * none if there's none to pick up. Either way, cleans up what was left.
+   * prompt if it's still running, saves the track into `dir` as `name` and returns it; none if
+   * there's none to pick up. Either way, cleans up what was left.
    */
   pickUp?(
     left: ComfyTraces,
     dir: string,
     name: string,
     signal: AbortSignal,
-  ): Promise<string | undefined>
+  ): Promise<MadeMusic | undefined>
 }
 
 /**

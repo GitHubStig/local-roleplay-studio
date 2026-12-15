@@ -4,14 +4,10 @@ from the Music tab's Write the Score, or the first time the music is directed. I
 musical identity every Cue shares, as a film's score keeps one sound while its moods change. The
 player can edit it afterwards in the Music tab.
 
-Voices are left out of the palette: whether a Cue has any is the cue writer's to say.
-
-The avoid list binds whoever writes the Cues; it never reaches a music model, as naming a thing in
-a music prompt pulls it in.
+Voices are left out of the palette: whether a Cue has any is the cue writer's to say. It sets no
+tempo: the music model picks each Cue's, from the brief's words.
 
 The reply's shape is scoreSchema in server/roleplay/music/score.ts.
-
-Values: slowest, fastest (the tempo range allowed, in beats per minute)
 -->
 
 # Your job
@@ -28,10 +24,5 @@ the people in it, not to its opening moment alone.
   singing, which each scene decides on its own.
 - "atmosphere": one or two sentences on how the music feels throughout: its colour and its
   character, not events in the story.
-- "tempo": "slowest" and "fastest", the range of beats per minute every scene keeps within, from
-  {{slowest}} to {{fastest}}, with "slowest" below "fastest".
-- "avoid": short phrases for what this music must never use or sound like: instruments, styles or
-  clichés that would break the story's period or mood, or that the player says they don't want.
-  An empty list if there's nothing.
 
 Write plain words a musician understands: no story, no names of real songs or artists.

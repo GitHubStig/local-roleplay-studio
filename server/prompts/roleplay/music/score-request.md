@@ -20,5 +20,5 @@ Cast:
 
 {{taste}}
 
-Answer with one JSON object: "genre", "palette", "atmosphere", "tempo", then "avoid". You're done
-only when the avoid list is written.
+Answer with one JSON object: "genre", "palette", then "atmosphere". You're done only when the
+atmosphere is written.

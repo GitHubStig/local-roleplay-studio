@@ -5,48 +5,55 @@ import { withTempDir } from '../../testing.ts'
 import { comfyuiMusicGenerator } from './comfyui.ts'
 import { musicBackends } from '../musicGenerator.ts'
 
-const FILES = {
-  diffusion_models: ['acestep_v1.5_xl_turbo_bf16.safetensors'],
-  text_encoders: ['qwen_0.6b_ace15.safetensors', 'qwen_4b_ace15.safetensors'],
-  vae: ['ace_1.5_vae.safetensors'],
-}
+const FILES = { checkpoints: ['ace_music_v1_flash_int8_convrot.safetensors'] }
 const TRACK = { filename: 'ComfyUI_temp_00001_.flac', bytes: new Uint8Array([102, 76, 97, 67]) }
+/** The plan Flash writes, as its node reports it. */
+const PLAN = `bpm: 62
+caption: An emotive instrumental duet between a nylon-string classical guitar and
+  an expressive cello.
+duration: 60
+keyscale: A minor
+language: unknown
+timesignature: 2`
+const TEXT = [{ node: 'plan', text: PLAN }, { node: 'length', text: '54.56' }]
 const REQUEST = {
-  caption: 'A lone fiddle, then a low cello slips in beneath it.',
-  lyrics: '[Intro - lone fiddle]\n\n[Outro - fiddle and cello]',
+  brief: 'A wary, tired folk piece for a rain-soaked tavern: a lone fiddle, a low cello beneath.',
+  voices: false,
   seconds: 60,
-  bpm: 70,
-  key: 'A minor',
   seed: 7,
   name: 'cue-1',
 }
 type Nodes = Record<string, { inputs: Record<string, unknown> }>
 
-Deno.test('A track is made from its caption and values, and no copy stays with ComfyUI', () =>
+Deno.test('A track is made from its brief, says what Flash planned, and no copy stays with ComfyUI', () =>
   withTempDir(async (dir) => {
-    const comfy = fakeComfyUI({ files: FILES, audio: TRACK })
+    const comfy = fakeComfyUI({ files: FILES, audio: TRACK, text: TEXT })
     try {
       const steps: number[] = []
-      const name = await comfyuiMusicGenerator({ address: comfy.url }).makeMusic(
+      const made = await comfyuiMusicGenerator({ address: comfy.url }).makeMusic(
         { ...REQUEST, dir },
         new AbortController().signal,
         (step) => steps.push(step),
       )
-      assertEquals(name, 'cue-1.flac')
-      assertEquals(await Deno.readFile(join(dir, name)), TRACK.bytes)
-      const { text, latent, sample, unet, clip } = comfy.queued[0] as Nodes
-      assertEquals(text.inputs.tags, REQUEST.caption)
-      assertEquals(text.inputs.lyrics, REQUEST.lyrics)
-      assertEquals(
-        [text.inputs.bpm, text.inputs.keyscale, text.inputs.duration, text.inputs.seed],
-        [70, 'A minor', 60, 7],
-      )
-      assertEquals([latent.inputs.seconds, sample.inputs.seed], [60, 7])
-      assertEquals(unet.inputs.unet_name, 'acestep_v1.5_xl_turbo_bf16.safetensors')
-      assertEquals(
-        [clip.inputs.clip_name1, clip.inputs.clip_name2],
-        ['qwen_0.6b_ace15.safetensors', 'qwen_4b_ace15.safetensors'],
-      )
+      assertEquals(made, {
+        file: 'cue-1.flac',
+        model: 'ACE Music V1 Flash',
+        seconds: 54.56,
+        bpm: 62,
+        key: 'A minor',
+        planned:
+          'An emotive instrumental duet between a nylon-string classical guitar and an expressive cello.',
+      })
+      assertEquals(await Deno.readFile(join(dir, made.file)), TRACK.bytes)
+      const { abc, text, sample, ckpt } = comfy.queued[0] as Nodes
+      for (const node of [abc, text]) {
+        assertEquals(
+          [node.inputs.caption, node.inputs.lyrics, node.inputs.duration, node.inputs.seed],
+          [REQUEST.brief, '', 60, 7],
+        )
+      }
+      assertEquals(sample.inputs.seed, 7)
+      assertEquals(ckpt.inputs.ckpt_name, 'ace_music_v1_flash_int8_convrot.safetensors')
       assertEquals(
         comfy.uploads.map((u) => [u.name, u.type, u.bytes]),
         [[TRACK.filename, 'temp', 0]],
@@ -57,10 +64,27 @@ Deno.test('A track is made from its caption and values, and no copy stays with C
     }
   }))
 
-Deno.test('Missing ACE-Step files are named before anything is queued', () =>
+Deno.test('A brief with voices gives Flash a choir to sing, wordless', () =>
+  withTempDir(async (dir) => {
+    const comfy = fakeComfyUI({ files: FILES, audio: TRACK, text: TEXT })
+    try {
+      await comfyuiMusicGenerator({ address: comfy.url }).makeMusic(
+        { ...REQUEST, voices: true, dir },
+        new AbortController().signal,
+      )
+      const { text } = comfy.queued[0] as Nodes
+      assertStringIncludes(String(text.inputs.lyrics), '[Choir - soft, wordless]\nOoh')
+    } finally {
+      await comfy.close()
+    }
+  }))
+
+Deno.test('A track whose plan says no tempo fails, rather than saying a wrong one', () =>
   withTempDir(async (dir) => {
     const comfy = fakeComfyUI({
-      files: { ...FILES, text_encoders: ['qwen_0.6b_ace15.safetensors'] },
+      files: FILES,
+      audio: TRACK,
+      text: [{ node: 'plan', text: 'caption: a song' }, { node: 'length', text: '60' }],
     })
     try {
       const err = await assertRejects(() =>
@@ -69,7 +93,24 @@ Deno.test('Missing ACE-Step files are named before anything is queued', () =>
           new AbortController().signal,
         )
       )
-      assertStringIncludes((err as Error).message, 'qwen_4b_ace15')
+      assertStringIncludes((err as Error).message, 'no tempo')
+      assertEquals(comfy.uploads.map((u) => u.bytes), [0])
+    } finally {
+      await comfy.close()
+    }
+  }))
+
+Deno.test("Flash's missing checkpoint is named before anything is queued", () =>
+  withTempDir(async (dir) => {
+    const comfy = fakeComfyUI({ files: { checkpoints: [] } })
+    try {
+      const err = await assertRejects(() =>
+        comfyuiMusicGenerator({ address: comfy.url }).makeMusic(
+          { ...REQUEST, dir },
+          new AbortController().signal,
+        )
+      )
+      assertStringIncludes((err as Error).message, 'ace_music_v1_flash')
       assertEquals(comfy.queued.length, 0)
     } finally {
       await comfy.close()

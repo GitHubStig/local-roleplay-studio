@@ -257,7 +257,7 @@ const handler = createHandler({
     comfyui: (address) => comfyuiVideoGenerator({ address }),
     backend: () => backendNow({ kind: 'video' }),
   }),
-  // Music on a ComfyUI with ACE-Step 1.5: the one Settings name, or the one pictures go to.
+  // Music on a ComfyUI with ACE Music V1 Flash: the one Settings name, or the one pictures go to.
   music: musicBackends({
     comfyui: (address) => comfyuiMusicGenerator({ address }),
     backend: () => backendNow({ kind: 'music' }),

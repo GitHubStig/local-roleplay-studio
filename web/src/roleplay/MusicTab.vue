@@ -19,7 +19,6 @@ import {
   saveCueSteer,
   saveMusicSettings,
   saveScore,
-  TEMPO,
   writeScore,
 } from './api'
 
@@ -70,10 +69,6 @@ function decisionText(frame: RoleplayFrame): string {
   if (m.decision === 'silence') return m.entry === 'sharp' ? 'The music cuts to silence' : 'The music fades to silence'
   return m.entry === 'sharp' ? 'The music changes sharply' : 'The music changes gently'
 }
-/** An instrument the Score's palette doesn't have (since edited, or picked outside it): flagged. */
-const outside = (instrument: string) =>
-  !!props.session.score &&
-  !props.session.score.palette.some((p) => p.toLowerCase() === instrument.toLowerCase())
 
 /** How many Frames each Cue lasts: until the next begins, or the latest Frame. */
 const cueSpans = computed(() => {
@@ -158,8 +153,6 @@ const trimmedScore = (s: Score): Score => ({
   genre: s.genre.trim(),
   palette: s.palette.map((p) => p.trim()).filter(Boolean),
   atmosphere: s.atmosphere.trim(),
-  tempo: { slowest: Number(s.tempo.slowest), fastest: Number(s.tempo.fastest) },
-  avoid: s.avoid.map((a) => a.trim()).filter(Boolean),
 })
 /** Why the Score can't be saved yet: what the server would refuse it for. */
 function holdScore(score: Score): string | null {
@@ -167,8 +160,6 @@ function holdScore(score: Score): string | null {
   if (!s.genre) return 'the Score needs a genre'
   if (!s.palette.length) return 'the Score needs at least one instrument'
   if (!s.atmosphere) return 'the Score needs an atmosphere'
-  const { slowest, fastest } = s.tempo
-  if (!Number.isFinite(slowest) || !Number.isFinite(fastest)) return 'the tempo needs two numbers'
   return null
 }
 const score = useAutosave<Score>({
@@ -366,15 +357,13 @@ defineExpose({ flush })
               <template v-if="frameCue.values.vocals !== 'none'"> · choir</template>
             </p>
             <p class="mt-1 flex flex-wrap gap-1" data-cue-instruments>
-              <span
-                v-for="i in frameCue.values.instruments"
-                :key="i"
-                class="rounded bg-surface px-1.5 py-0.5 text-xs"
-                :class="{ 'text-warn': outside(i) }"
-                :title="outside(i) ? 'Not in the Score\'s instruments' : undefined"
-                :data-outside="outside(i) || undefined"
-              >{{ i }}<template v-if="outside(i)"> (not in the Score)</template></span>
+              <span v-for="i in frameCue.values.instruments" :key="i" class="rounded bg-surface px-1.5 py-0.5 text-xs">{{ i }}</span>
             </p>
+            <p class="mt-2 text-xs leading-relaxed text-muted" data-cue-brief>{{ frameCue.values.brief }}</p>
+            <details v-if="frameCue.track?.planned" class="mt-1 text-xs text-muted" data-cue-planned>
+              <summary class="cursor-pointer hover:text-fg">What {{ frameCue.track.model }} made of it</summary>
+              <p class="mt-1 leading-relaxed">{{ frameCue.track.planned }}</p>
+            </details>
             <div class="mt-2 flex items-center justify-between gap-2">
               <p
                 v-if="makingMusic?.includes(frameCue.start)"
@@ -384,8 +373,9 @@ defineExpose({ flush })
                 {{ frameCue.track ? 'Making a new take…' : 'Making its music…' }}
               </p>
               <p v-else-if="frameCue.track" class="text-xs text-muted" data-cue-track-timings>
-                {{ frameCue.track.seconds }} s at {{ frameCue.track.bpm }} beats a minute, in
-                {{ frameCue.values.key }}, made in {{ frameCue.track.timings.music.toFixed(0) }} s
+                {{ frameCue.track.seconds.toFixed(0) }} s at {{ frameCue.track.bpm }} beats a
+                minute<template v-if="frameCue.track.key">, in {{ frameCue.track.key }}</template>, by
+                {{ frameCue.track.model }}, made in {{ frameCue.track.timings.music.toFixed(0) }} s
               </p>
               <span v-else />
               <button
@@ -510,36 +500,6 @@ defineExpose({ flush })
               v-model="scoreDraft.atmosphere"
               label="Atmosphere"
               :disabled="writing"
-            />
-            <fieldset class="flex items-center gap-2 text-xs text-muted" data-score-tempo>
-              <legend class="mb-1">Tempo, in beats per minute</legend>
-              <input
-                v-model.number="scoreDraft.tempo.slowest"
-                type="number"
-                :min="TEMPO.slowest"
-                :max="TEMPO.fastest"
-                class="field w-20 text-sm"
-                aria-label="Slowest"
-                :disabled="writing"
-              />
-              to
-              <input
-                v-model.number="scoreDraft.tempo.fastest"
-                type="number"
-                :min="TEMPO.slowest"
-                :max="TEMPO.fastest"
-                class="field w-20 text-sm"
-                aria-label="Fastest"
-                :disabled="writing"
-              />
-            </fieldset>
-            <ItemList
-              v-model="scoreDraft.avoid"
-              label="Avoid (never sent to the music model)"
-              noun="thing to avoid"
-              :disabled="writing"
-              data-score-avoid
-              @removed="score.flush"
             />
             <SaveStatus
               :status="score.status.value"

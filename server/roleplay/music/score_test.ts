@@ -6,28 +6,19 @@ import { cleanScore, ScoreError, scoreMessages, scoreSchema } from './score.ts'
 import type { Scenario } from '../../../shared/scenario.ts'
 import type { RoleplaySession } from '../../../shared/roleplay.ts'
 
-Deno.test('A Score is tidied: trimmed, no blanks or repeats, its tempo in range and in order', () => {
+Deno.test('A Score is tidied: trimmed, no blanks or repeats', () => {
   assertEquals(
     cleanScore({
       genre: ' dark folk ',
       palette: ['fiddle', ' Fiddle', '', 'cello.', 3],
       atmosphere: ' close and cold. ',
-      tempo: { slowest: 250, fastest: 12.4 },
-      avoid: ['synths', 'SYNTHS', ' '],
     }),
     {
       genre: 'dark folk',
       palette: ['fiddle', 'cello'],
       atmosphere: 'Close and cold.',
-      tempo: { slowest: 40, fastest: 200 },
-      avoid: ['synths'],
     },
   )
-  // A tempo left out takes a middling range.
-  assertEquals(cleanScore({ ...testScore(), tempo: undefined }).tempo, {
-    slowest: 60,
-    fastest: 120,
-  })
   assertThrows(() => cleanScore({ ...testScore(), genre: ' ' }), ScoreError, 'genre')
   assertThrows(() => cleanScore({ ...testScore(), palette: [] }), ScoreError, 'instrument')
   assertThrows(() => cleanScore({ ...testScore(), atmosphere: '' }), ScoreError, 'atmosphere')
@@ -37,16 +28,15 @@ Deno.test("The Score's schema has its parts in the order its request names them"
   const session = { cast: testCast } as RoleplaySession
   const scenario = { opening: 'A storm at sea.', music: '' } as Scenario
   const [, request] = await scoreMessages(session, scenario, '')
-  assertEquals(scoreSchema.required, ['genre', 'palette', 'atmosphere', 'tempo', 'avoid'])
-  assertMatch(request.content, /"genre", "palette", "atmosphere", "tempo", then "avoid"/)
-  assertMatch(request.content, /done\s+only when the avoid list is written/)
+  assertEquals(scoreSchema.required, ['genre', 'palette', 'atmosphere'])
+  assertMatch(request.content, /"genre", "palette", then "atmosphere"/)
+  assertMatch(request.content, /done only when the\s+atmosphere is written/)
 })
 
 Deno.test("The Score's request has the Scenario's Music and the taste, or says there's none", async () => {
   const session = { cast: testCast } as RoleplaySession
   const scenario = { opening: 'A storm at sea.', music: 'Shanties, low and smoky.' } as Scenario
-  const [system, withBoth] = await scoreMessages(session, scenario, ' No electronics. ')
-  assertMatch(system.content, /from\s+40 to 200/)
+  const [, withBoth] = await scoreMessages(session, scenario, ' No electronics. ')
   assertMatch(withBoth.content, /A storm at sea\./)
   assertMatch(withBoth.content, /Mira Vance/)
   assertMatch(withBoth.content, /Shanties, low and smoky\./)

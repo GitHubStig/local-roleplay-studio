@@ -1,0 +1,72 @@
+{
+  "_note": "ACE Music V1 Flash, from ComfyUI's template \"ACE Music V1 Flash: Text to Music\" (audio_ace_music_flash) in API format, its values from the template. Generate ABC writes the plan (a caption, tempo, key and metre of its own, from the brief) and the score; the encoder writes the audio codes to them and says the real length, which the latent takes and `length` reports. `plan` reports the plan. PreviewAudio writes a FLAC to ComfyUI's temp folder, fetched and blanked after. Benched in docs/bench/music-models/, whose ace.py builds the same graph (FLASH=1).",
+  "ckpt": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": { "ckpt_name": "$checkpoint" }
+  },
+  "abc": {
+    "class_type": "AceMusicFlashGenerateABC",
+    "inputs": {
+      "clip": ["ckpt", 1],
+      "caption": "$brief",
+      "lyrics": "$lyrics",
+      "duration": "$seconds",
+      "seed": "$seed",
+      "max_abc_tokens": 8192,
+      "plan_mode": "generate"
+    }
+  },
+  "text": {
+    "class_type": "TextEncodeAceMusicFlash",
+    "inputs": {
+      "clip": ["ckpt", 1],
+      "caption": "$brief",
+      "lyrics": "$lyrics",
+      "duration": "$seconds",
+      "seed": "$seed",
+      "use_abc": false,
+      "plan_mode": "use supplied plan",
+      "plan_mode.plan": ["abc", 1],
+      "abc": ["abc", 0]
+    }
+  },
+  "negative": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": { "conditioning": ["text", 0] }
+  },
+  "latent": {
+    "class_type": "EmptyAceMusicFlashLatentAudio",
+    "inputs": { "seconds": ["text", 1], "batch_size": 1 }
+  },
+  "sample": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["ckpt", 0],
+      "seed": "$seed",
+      "steps": 15,
+      "cfg": 1.0,
+      "sampler_name": "ab3",
+      "scheduler": "simple",
+      "positive": ["text", 0],
+      "negative": ["negative", 0],
+      "latent_image": ["latent", 0],
+      "denoise": 1.0
+    }
+  },
+  "decode": {
+    "class_type": "VAEDecodeAudio",
+    "inputs": { "samples": ["sample", 0], "vae": ["ckpt", 2] }
+  },
+  "plan": {
+    "class_type": "PreviewAny",
+    "inputs": { "source": ["abc", 1] }
+  },
+  "length": {
+    "class_type": "PreviewAny",
+    "inputs": { "source": ["text", 1] }
+  },
+  "out": {
+    "class_type": "PreviewAudio",
+    "inputs": { "audio": ["decode", 0] }
+  }
+}

@@ -63,12 +63,22 @@ export interface Reply {
   dialogue: string
 }
 
-/** A Cue's music: what the music model made from its values. */
+/** A Cue's music: what the music model made from its brief. */
 export interface CueTrack {
   /** File name inside the Session directory. */
   file: string
+  /** The music model that made it, by name. */
+  model: string
+  /** How long it plays before it loops, as made: a model may end a little short of what was asked. */
   seconds: number
+  /** The tempo and key it's in, as the music model chose them, or as it was given them. */
   bpm: number
+  key: string
+  /**
+   * What the music model planned from the brief, in its own words (its caption), when it writes a
+   * plan of its own.
+   */
+  planned?: string
   seed: number
   /** Seconds it waited for other heavy work (only if it had to) and took. */
   timings: { queued?: number; music: number }
@@ -76,8 +86,7 @@ export interface CueTrack {
 
 /**
  * A Roleplay's musical identity, as a film's score keeps one sound while its moods change: what
- * every Cue is made in. Its avoid list binds what writes the Cues; it never reaches a music model,
- * as naming a thing pulls it in.
+ * every Cue is made in, as the cue writer reads it.
  */
 export interface Score {
   /** A short phrase: "dark folk", "late-romantic orchestral". */
@@ -86,10 +95,6 @@ export interface Score {
   palette: string[]
   /** One or two sentences: how the music feels throughout. */
   atmosphere: string
-  /** The range every Cue's tempo keeps within, in beats per minute. */
-  tempo: { slowest: number; fastest: number }
-  /** Short phrases: instruments, styles or clichés the music never uses. */
-  avoid: string[]
 }
 
 /** What the Music Director decides at a Frame (docs/design.md). */
@@ -132,42 +137,8 @@ export const DENSITIES = ['sparse', 'layered', 'full'] as const
 
 export const TEMPOS = ['slow', 'moderate', 'fast'] as const
 
-/** Whether a Cue has voices: a low, soft choir singing vowels, or none. */
+/** Whether a Cue has voices: a soft, wordless choir, or none. */
 export const CUE_VOCALS = ['none', 'choir'] as const
-
-/** Which good caption a Cue's is made from (`prompts/roleplay/music/cue.md`). */
-export const CUE_SHAPES = ['intimate', 'uneasy', 'reflective', 'sacred', 'danger'] as const
-
-/**
- * The keys a Cue may be in: each once, by its usual name, all of them ones ACE-Step's node takes
- * (it refuses others).
- */
-export const CUE_KEYS = [
-  'C major',
-  'Db major',
-  'D major',
-  'Eb major',
-  'E major',
-  'F major',
-  'Gb major',
-  'G major',
-  'Ab major',
-  'A major',
-  'Bb major',
-  'B major',
-  'C minor',
-  'C# minor',
-  'D minor',
-  'Eb minor',
-  'E minor',
-  'F minor',
-  'F# minor',
-  'G minor',
-  'G# minor',
-  'A minor',
-  'Bb minor',
-  'B minor',
-] as const
 
 /** What the cue writer picks for a Cue, within the Score. */
 export interface CueValues {
@@ -175,18 +146,16 @@ export interface CueValues {
   mood: string
   energy: (typeof ENERGIES)[number]
   density: (typeof DENSITIES)[number]
-  /** Turned into beats per minute within the Score's range (`bpmOf`). */
+  /** In words: the music model picks the beats per minute. */
   tempo: (typeof TEMPOS)[number]
-  /** Drawn from the Score's palette; one outside it is flagged in the Music tab, not refused. */
+  /** Mostly the Score's palette's, as the brief names them. */
   instruments: string[]
   vocals: (typeof CUE_VOCALS)[number]
-  /** A `danger` one, which the Text Model's words can't carry, takes `withDanger`'s words. */
-  shape: (typeof CUE_SHAPES)[number]
-  key: (typeof CUE_KEYS)[number]
-  /** What the music model is told it sounds like and how it develops, in its own style (ADR 0035). */
-  caption: string
-  /** Section tags following the caption, with lines of vowels for any voices to sing. */
-  lyrics: string
+  /**
+   * What the music should be, as you'd tell a composer, in plain words naming no music model: the
+   * feeling, the instruments and how it moves. The music model makes its own plan from it.
+   */
+  brief: string
 }
 
 /**

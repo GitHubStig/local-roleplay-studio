@@ -727,7 +727,7 @@ function saveNow() {
                   data-run-on="music"
                   @check="checkComfy"
                 >
-                  A ComfyUI with ACE-Step 1.5's files: the XL turbo and its 4B planner. Until one is
+                  A ComfyUI with ACE Music V1 Flash's checkpoint (<a href="https://acemusic.ai" target="_blank" rel="noopener" class="underline">ACE Music</a>). Until one is
                   chosen, music goes to the ComfyUI pictures go to, or else the first. On the machine
                   that runs the Text Model, a Reply waits for any track being made, which can take
                   minutes: another machine's ComfyUI avoids that.

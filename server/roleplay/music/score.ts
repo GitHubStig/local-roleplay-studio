@@ -16,15 +16,12 @@ import type { RoleplaySession, Score } from '../../../shared/roleplay.ts'
 import { updateSession } from '../update.ts'
 import { Refusal } from '../../refusal.ts'
 
-/** The tempo range a Score may set, in beats per minute. */
-export const TEMPO = { slowest: 40, fastest: 200 }
-/** At most this many instruments in a palette, and phrases to avoid. */
+/** At most this many instruments in a palette. */
 const MAX_PALETTE = 8
-const MAX_AVOID = 12
 
 /**
- * The Score's reply, in the order it's written. No bounds in the schema (the tempo's, the
- * palette's length): they're asked for in words and held by `cleanScore`.
+ * The Score's reply, in the order it's written. No bound in the schema on the palette's length:
+ * it's asked for in words and held by `cleanScore`.
  */
 export const scoreSchema = {
   type: 'object',
@@ -32,14 +29,8 @@ export const scoreSchema = {
     genre: { type: 'string' },
     palette: { type: 'array', items: { type: 'string' } },
     atmosphere: { type: 'string' },
-    tempo: {
-      type: 'object',
-      properties: { slowest: { type: 'integer' }, fastest: { type: 'integer' } },
-      required: ['slowest', 'fastest'],
-    },
-    avoid: { type: 'array', items: { type: 'string' } },
   },
-  required: ['genre', 'palette', 'atmosphere', 'tempo', 'avoid'],
+  required: ['genre', 'palette', 'atmosphere'],
 }
 
 /** A Score, or the music settings, can't be saved as given. */
@@ -62,28 +53,18 @@ const phrases = (value: unknown, max: number): string[] => {
     .slice(0, max)
 }
 
-const bpm = (value: unknown, fallback: number) =>
-  typeof value === 'number' && Number.isFinite(value)
-    ? Math.min(TEMPO.fastest, Math.max(TEMPO.slowest, Math.round(value)))
-    : fallback
-
 /**
- * A Score written or edited, tidied: its text trimmed, its lists without blanks or repeats, its
- * tempo within `TEMPO`, the slowest first. Throws a `ScoreError` without a genre, a palette or an
- * atmosphere.
+ * A Score written or edited, tidied: its text trimmed, its palette without blanks or repeats.
+ * Throws a `ScoreError` without a genre, a palette or an atmosphere.
  */
 export function cleanScore(value: unknown): Score {
   const v = (value ?? {}) as Record<string, unknown>
   const text = (x: unknown) => (typeof x === 'string' ? x.trim() : '')
-  const tempo = (v.tempo ?? {}) as Record<string, unknown>
-  const [slowest, fastest] = [bpm(tempo.slowest, 60), bpm(tempo.fastest, 120)].sort((a, b) => a - b)
   const score: Score = {
     genre: text(v.genre),
     palette: phrases(v.palette, MAX_PALETTE),
     // A sentence, though the model sometimes starts it in lower case.
     atmosphere: text(v.atmosphere).replace(/^\p{Ll}/u, (c) => c.toUpperCase()),
-    tempo: { slowest, fastest },
-    avoid: phrases(v.avoid, MAX_AVOID),
   }
   if (!score.genre) throw new ScoreError('The Score needs a genre')
   if (!score.palette.length) throw new ScoreError('The Score needs at least one instrument')
@@ -92,7 +73,7 @@ export function cleanScore(value: unknown): Score {
 }
 
 /** The Score's text, as the Limits check it. */
-const scoreText = (s: Score) => [s.genre, ...s.palette, s.atmosphere, ...s.avoid].join('\n')
+const scoreText = (s: Score) => [s.genre, ...s.palette, s.atmosphere].join('\n')
 
 /** The call that writes a Roleplay's Score. */
 export async function scoreMessages(
@@ -104,7 +85,7 @@ export async function scoreMessages(
   return [
     {
       role: 'system',
-      content: await loadPrompt('roleplay/music/score', TEMPO),
+      content: await loadPrompt('roleplay/music/score'),
     },
     {
       role: 'user',

@@ -13,6 +13,7 @@ import { v4 } from './v4.ts'
 import { v5 } from './v5.ts'
 import { v6 } from './v6.ts'
 import { v7 } from './v7.ts'
+import { v8 } from './v8.ts'
 
 export const sessionFile: Migrations<Session> = migrations()
   .then(v1)
@@ -22,4 +23,5 @@ export const sessionFile: Migrations<Session> = migrations()
   .then(v5)
   .then(v6)
   .then(v7)
+  .then(v8)
   .done((doc): Session => doc)

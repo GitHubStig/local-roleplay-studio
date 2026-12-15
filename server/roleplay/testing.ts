@@ -48,8 +48,6 @@ export const testScore = (genre = 'sea shanty folk'): Score => ({
   genre,
   palette: ['fiddle', 'concertina', 'bodhrán'],
   atmosphere: 'Salt-worn and close, like a song sung below deck in a storm.',
-  tempo: { slowest: 60, fastest: 110 },
-  avoid: ['synthesizers'],
 })
 
 /**

@@ -59,24 +59,21 @@ Deno.test("Settings' check for voices: TTS Audio Suite's nodes, naming those mis
   }
 })
 
-Deno.test("Settings' check for music: ACE-Step's files, naming those missing", async () => {
-  const files = {
-    diffusion_models: ['acestep_v1.5_xl_turbo_bf16.safetensors'],
-    text_encoders: ['qwen_0.6b_ace15.safetensors', 'qwen_4b_ace15.safetensors'],
-    vae: ['ace_1.5_vae.safetensors'],
-  }
-  const ready = fakeComfyUI({ files })
-  const no4B = fakeComfyUI({ files: { ...files, text_encoders: ['qwen_0.6b_ace15.safetensors'] } })
+Deno.test("Settings' check for music: ACE Music V1 Flash's checkpoint, named if missing", async () => {
+  const ready = fakeComfyUI({
+    files: { checkpoints: ['ace_music_v1_flash_int8_convrot.safetensors'] },
+  })
+  const none = fakeComfyUI({ files: { checkpoints: [] } })
   try {
     const fine = await comfyuiStatus(ready.url, { music: true })
     assertEquals(fine.up && fine.missing, {})
-    const status = await comfyuiStatus(no4B.url, { music: true })
-    assertStringIncludes(status.up ? status.missing.music ?? '' : '', 'qwen_4b_ace15')
-    const unasked = await comfyuiStatus(no4B.url, {})
+    const status = await comfyuiStatus(none.url, { music: true })
+    assertStringIncludes(status.up ? status.missing.music ?? '' : '', 'ace_music_v1_flash')
+    const unasked = await comfyuiStatus(none.url, {})
     assertEquals(unasked.up && unasked.missing, {})
   } finally {
     await ready.close()
-    await no4B.close()
+    await none.close()
   }
 })
 

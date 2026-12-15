@@ -22,5 +22,4 @@ The line that caused it: {{line}}
 {{steer}}
 
 Write the next Cue. Answer with one JSON object: "mood", "energy", "density", "tempo",
-"instruments", "vocals", "shape", "key", "caption", then "lyrics". You're done only when the lyrics are
-written.
+"instruments", "vocals", then "brief". You're done only when the brief is written.
