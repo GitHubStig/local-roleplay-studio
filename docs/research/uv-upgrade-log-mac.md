@@ -1,5 +1,21 @@
 # uv upgrade log: Apple Silicon Mac
 
+## 2026-12-15 — uv 0.13.15, Python 3.15.3 and 3.14.11
+
+On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.13 to 0.13.15 with `uv self update 0.13.15`. [0.13.14](https://github.com/astral-sh/uv/releases/tag/0.13.14) is mostly fixes to exit codes, the resolver and publishing; [0.13.15](https://github.com/astral-sh/uv/releases/tag/0.13.15) adds CPython 3.15.3 and 3.14.11 and rebuilds the managed builds with pip 26.3.1. `uv python upgrade 3.15 3.14 3.13` installed 3.15.3 and 3.14.11 and reinstalled 3.13.18 as the rebuilt build. Removed the leftover 3.15.2 and 3.14.10: no link pointed at them, and the two venvs whose `pyvenv.cfg` named 3.14.10 (`hf`, Google Cloud's) run through the minor-version link and were already on 3.14.11.
+
+All nine checked-in lockfiles (the app's six and the trailer's three) passed `uv lock --script … --check`, and none changed. `--help` passed for the app's six with `--offline`. The trailer's `scroll-still` passed too; `trailer-music` and `trailer-orbits` have no `--help` and take it as an argument: the first failed on it, the second wrote a file of that name and fetched its pose model into the repo root (both deleted). Their imports worked.
+
+With weights already cached and offline, one job each:
+
+- SHARP made a 1,179,648-splat scene (66 MB) from `docs/bench/backends/seed7-mac.webp` (3.9 s load, 6.2 s make).
+- The style embedder returned its vectors for that image and one caption (4.0 s load, 0.3 s embed).
+- TripoSplat made a 524,288-splat figure (36 MB) from `docs/bench/reference-portraits/2026-10-06/blink-6.jpg` (4.4 s load, 69.0 s make).
+- heads found both heads in that two-panel portrait (4.3 s).
+- The voice service, started by hand on a spare port, designed a 7.8 s reference clip (2.9 s) and cloned it for a 4.0 s line (3.2 s with Higgs loading; not run on), with 8.8 GB in use while Higgs was loaded. Both clips have sound; they haven't been listened to yet.
+
+LiTo's inference wasn't run (about 4 minutes): it stays on 3.13.18, rebuilt.
+
 ## 2026-12-08 — uv 0.13.13
 
 On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.12 to 0.13.13 with `uv self update 0.13.13`. The [release notes](https://github.com/astral-sh/uv/releases/tag/0.13.13) bring no new managed Python builds and nothing these scripts use (new Pyodide targets, a better hint for an undeclared index in a PEP 723 script, preview proxy-index features, and fixes to `exclude-newer` and authentication), so Python stays at 3.15.2, 3.14.10 and 3.13.18.

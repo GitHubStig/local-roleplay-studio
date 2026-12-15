@@ -15,6 +15,8 @@ Each script has inline PEP 723 metadata at its top and a committed lockfile besi
 | `python/style/make.py` | `>=3.15,<3.16` | Mac and Windows PC | PyTorch from PyPI on the Mac; PyTorch and torchvision from the `cu132` index on Windows |
 | `python/lito/make.py` | `>=3.13,<3.14` | Apple Silicon Mac | `mlx-spatial`, pinned to a Git commit and currently restricted upstream to Python 3.13 |
 
+The trailer's own scripts (`python/scroll-still/`, `python/trailer-music/` and `python/trailer-orbits/`, Mac only) have locks too, so the lock loops below check nine, but they aren't part of the app and the script checks leave them out. Don't run `--help` on `trailer-music` or `trailer-orbits`: they don't have it, and run with it as an argument (`trailer-orbits` writes a file named `--help` and downloads its model; 2026-12-15).
+
 The direct Git dependencies are pinned to specific commits in the scripts' metadata; for example, SHARP pins `apple/ml-sharp` and LiTo pins `appautomaton/mlx-spatial`. The CUDA index URL is pinned to `cu132`. These are intentional dependency choices, not uv-version pins. A uv-only update should not change any of them or regenerate lockfiles unless the new uv reports a concrete lockfile compatibility issue.
 
 `uv python upgrade 3.15` installs the latest managed 3.15 patch release; it does not move scripts to another minor version or change their package locks. Widening a script's Python range or upgrading its packages is separate work: edit the inline metadata or dependency declaration, regenerate that script's lockfile, inspect the lock diff, and test that script on every machine where it runs. Use `uv lock --script <script> --upgrade-package <name>` or `--upgrade` only when intentionally upgrading package versions.
@@ -24,7 +26,7 @@ The direct Git dependencies are pinned to specific commits in the scripts' metad
 1. Read the uv release notes and check whether the release changes managed Python builds, script metadata, lockfile formats, index resolution, or platform handling relevant to these scripts.
 2. Update uv on each machine using the same installation method already used there. For the standalone installer, `uv self update <version>` installs a selected version; if uv came from a package manager, upgrade it with that package manager instead.
 3. Check `uv --version`. If the release updates a managed Python patch or fixes an interpreter security issue, use `uv python upgrade 3.15` and `3.14` on both machines (3.14 for heads on the Mac, and the `mflux` and bench tools); keep Python 3.13 available for LiTo on the Mac. This only updates the interpreter within that minor version.
-4. Run `uv lock --script <script> --check` for all six scripts on both machines. This checks the committed resolution against the current script metadata and platform; it does not run the scripts or prove that a model works.
+4. Run `uv lock --script <script> --check` for every script with a lock on both machines. This checks the committed resolution against the current script metadata and platform; it does not run the scripts or prove that a model works.
 5. Run the import/CLI checks below for every script supported on that machine. Then run one real smoke job per supported backend, using public benchmark images and temporary output paths when weights are already cached.
 6. Inspect `git diff` for every lockfile. A uv-only update should normally leave the script metadata and lockfiles unchanged. If uv requires lockfile changes, review them and rerun the affected smoke tests; do not hide them by reverting lockfiles.
 7. Once the checks pass, remove the managed Python patches the upgrade left behind. `uv python upgrade` keeps the older patches (on the Mac on 2026-11-04 there were four: 3.14.4, 3.14.9, 3.13.13 and 3.12.13), and `uv python list --only-installed` lists them beside the new ones. uv's tools and environments use the minor-version link (`cpython-3.14-…`), which moves to the newest patch, so the old ones can go: `uv python uninstall 3.14.9 3.14.4` (the patch versions in that list, not the newest). First check that no environment someone made by hand points straight at an old patch's folder (`home =` in its `pyvenv.cfg`). Interpreters that uv lists but didn't install (python.org, Homebrew, mise, the system's) aren't uv's to remove. Before removing one of those by hand, look for venvs built on it the same way, as they stop starting once it's gone: when mise's Pythons went from the Mac on 2026-11-04, the `hf` CLI (`~/.hf-cli/venv`, from Hugging Face's installer) broke. Rebuild such a venv on uv's minor-version link (`~/.local/share/uv/python/cpython-3.14-…/bin/python3.14 -m venv …`) rather than on `python3`, which can resolve to the system's 3.9 in a non-interactive shell; for `hf`, keep the venv's `.hf_installer_marker` so `hf update` still works.
@@ -46,7 +48,7 @@ uv --version
 uv python list --only-installed
 ```
 
-Check all six locks on Windows:
+Check every lock on Windows:
 
 ```powershell
 $failed = $false
@@ -58,7 +60,7 @@ Get-ChildItem -Path python -Recurse -Filter *.py.lock | ForEach-Object {
 if ($failed) { throw 'One or more Python script locks need attention' }
 ```
 
-On the Mac, use the same `uv --version` and `uv python list --only-installed` checks. For a standalone installation, update it with `uv self update <version>`; if installed with Homebrew, use `brew upgrade uv` instead. Check all six locks from the repository root:
+On the Mac, use the same `uv --version` and `uv python list --only-installed` checks. For a standalone installation, update it with `uv self update <version>`; if installed with Homebrew, use `brew upgrade uv` instead. Check every lock from the repository root:
 
 ```sh
 set -eu
@@ -74,7 +76,7 @@ First run `uv run --script <script> --help` for each supported script. This chec
 | Machine | Import/CLI checks | Real smoke jobs |
 |---|---|---|
 | Windows PC | `python/sharp/make.py`, `python/triposplat/make.py`, and `python/style/make.py` | Run SHARP with a public benchmark scene image, TripoSplat with a public benchmark person image, and style scoring with one benchmark image and one caption. Confirm each writes its expected output; the style result should contain CSD and CLIP vectors. |
-| Apple Silicon Mac | All six scripts, including voice, heads and LiTo | Run SHARP, TripoSplat, style scoring, and LiTo with public benchmark inputs; test voice design and speech through the service. Confirm the outputs are readable and non-empty. |
+| Apple Silicon Mac | The six scripts in the table above, including voice, heads and LiTo | Run SHARP, TripoSplat, style scoring, and LiTo with public benchmark inputs; test voice design and speech through the service. Confirm the outputs are readable and non-empty. |
 
 The script CLIs show their required arguments with `--help`; SHARP, TripoSplat, and LiTo take `--image <input> --out <temporary-output.ply>`, while style scoring takes `--in <request.json> --out <result.json>`. The style request shape is `{"images":["<benchmark-image>"],"texts":["<caption>"]}`. Voice is a long-running service; its `--help` check is not a voice-generation test.
 
