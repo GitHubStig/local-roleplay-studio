@@ -37,7 +37,7 @@ Deno.test('v8 makes a Cue its caption as its brief, and its track ACE-Step 1.5 i
       tempo: { slowest: 50, fastest: 90 },
       avoid: ['synths'],
     },
-    cues: [{ ...cue, values, track }, { ...cue, id: 'cue-2', start: 3 }],
+    cues: [{ ...cue, values, track, steer: 'more piano' }, { ...cue, id: 'cue-2', start: 3 }],
     frames: [],
   } as unknown as V7
   const after = v8(roleplay)
@@ -58,6 +58,8 @@ Deno.test('v8 makes a Cue its caption as its brief, and its track ACE-Step 1.5 i
   })
   assertEquals(after.cues[0].track, { ...track, model: 'ACE-Step 1.5', key: 'A minor' })
   assertEquals(after.cues[1], { ...cue, id: 'cue-2', start: 3 })
+  // What the player asked of it goes, as the app no longer takes it.
+  assertEquals('steer' in after.cues[0], false)
 })
 
 Deno.test('v8 leaves a Roleplay without a Score, and other Sessions, as they were', () => {

@@ -1627,12 +1627,11 @@ const pickFromAll = (index: number) => pickFromStrip(index)
                 :directing="!!selectedFrame && hasJob(selectedFrame.index, 'direct')"
                 :scoring-all="scoringAll"
                 :track-position="music.position.value"
-                :making-music="jobs.filter((j) => (j.kind === 'music' || j.kind === 'steer') && isOpen(j)).map((j) => j.frameIndex)"
+                :making-music="jobs.filter((j) => j.kind === 'music' && isOpen(j)).map((j) => j.frameIndex)"
                 @saved="(s) => (session = s)"
                 @direct="(index) => queueSaved('direct', index)"
                 @score-all="scoreAll"
                 @take="(index) => queueSaved('music', index)"
-                @steered="(index) => queueSaved('steer', index)"
                 @go="goToMusic"
               />
             </div>

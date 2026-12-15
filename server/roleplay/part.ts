@@ -59,12 +59,12 @@ export function roleplayPart(ctx: AppContext): RoleplayPart {
   }
 
   /** Queues the music of its Cues that have none yet, if a Backend can make it. */
-  async function queueMusic(id: string, also?: number) {
+  async function queueMusic(id: string) {
     const session = await deps.sessions.load(id)
     if (session?.kind !== 'roleplay' || !deps.music || !(await settings()).music) return
     const backend = await ctx.jobBackendOf(session, 'music')
     if (!backend) return
-    for (const index of new Set([...cuesWaiting(session), ...(also === undefined ? [] : [also])])) {
+    for (const index of cuesWaiting(session)) {
       jobs.enqueue(id, 'music', index, machineOf(backend))
     }
   }
@@ -116,8 +116,6 @@ export function roleplayPart(ctx: AppContext): RoleplayPart {
       await runRoleplayJob(jobContext, session, job, emit, signal)
       // The Cues just written get their music, behind what's already queued.
       if (job.kind === 'direct' || job.kind === 'score-roleplay') await queueMusic(session.id)
-      // A steered Cue has a track, which plays on until its new one is made.
-      if (job.kind === 'steer') await queueMusic(session.id, job.frameIndex)
       // Its sheets are made from the Look just written.
       if (job.kind === 'look') await ctx.queueSheets(session.id)
     },

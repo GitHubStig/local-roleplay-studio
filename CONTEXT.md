@@ -144,10 +144,6 @@ _Avoid_: Composer
 **Cue writer**:
 The Text Model's job of writing a new Cue from the Director's reading: its mood and instruments, and its brief, what you'd tell a composer, which the music model plans from. That's the Cue's brief, never just "the Brief", which starts a Session.
 
-**Steer**:
-What the player asks of a Cue in their own words, which the cue writer puts first.
-_Avoid_: Prompt, which is the Text Model's or a picture's
-
 **Music taste**:
 What the player likes in music, in their own words, for the Score and every Cue.
 

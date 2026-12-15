@@ -106,10 +106,7 @@ export const writeScore = (id: string, onEvent: (event: RoleplayEvent) => void) 
 export const saveScore = (id: string, score: Score) =>
   put<RoleplaySession>(`${base(id)}/score`, score)
 
-/** Replaces the Roleplay's own Behaviour, Vocals and Music taste. */
-/** Keeps what the player asks of a Cue; a `steer` job then writes it again. */
-export const saveCueSteer = (id: string, cue: string, steer: string) =>
-  put<RoleplaySession>(`${base(id)}/cues/${cue}/steer`, { steer })
+/** Replaces the Roleplay's own Behaviour and Music taste. */
 export const saveMusicSettings = (id: string, music: MusicSettings) =>
   put<RoleplaySession>(`${base(id)}/music`, music)
 

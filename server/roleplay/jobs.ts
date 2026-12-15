@@ -14,7 +14,7 @@ import type { Scenario } from '../../shared/scenario.ts'
 import type { SessionStore } from '../session.ts'
 import type { Session } from '../../shared/session.ts'
 import { pictureFrame, renderRoleplayFrame, type RoleplayDeps, writeLook } from './engine.ts'
-import { directFrame, steerCue } from './music/director.ts'
+import { directFrame } from './music/director.ts'
 import { scoreRoleplay } from './music/hindsight.ts'
 import { makeCueTrack, type MusicDeps, musicRefusal } from './music/tracks.ts'
 import type { RoleplaySession } from '../../shared/roleplay.ts'
@@ -48,9 +48,6 @@ export function checkRoleplayJob(
     // Once begun, a Look is edited by hand: written again, it would repicture every Frame.
     if (session.frames.length && session.look) return error('The scene has already begun', 409)
     return null
-  }
-  if (kind === 'steer' && !session.cues.some((c) => c.start === index && c.values && c.steer)) {
-    return error(`Nothing to steer on ${frameName(index)}`, 409)
   }
   if (kind === 'music') {
     const refused = musicRefusal(session, index)
@@ -86,14 +83,6 @@ export async function runRoleplayJob(
     if (job.kind === 'direct') {
       await directFrame(deps, session, scenario, job.frameIndex, emit, signal)
     } else await scoreRoleplay(deps, session, scenario, emit, signal)
-  } else if (job.kind === 'steer') {
-    await steerCue(
-      { store: withDeps.store, model: withDeps.roleplayModel },
-      session,
-      job.frameIndex,
-      emit,
-      signal,
-    )
   } else if (job.kind === 'music') {
     await makeCueTrack(
       { store: withDeps.store, music: ctx.music, renderQueue: withDeps.renderQueue },

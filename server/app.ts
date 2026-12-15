@@ -398,8 +398,7 @@ export function createHandler(
   async function jobBackendOf(session: Session, kind: JobKind, edit?: EditOrder) {
     const now = await deps.settings.load()
     // A picture and the music are directed by the Session's Text Model, where it runs.
-    const text = kind === 'picture' || kind === 'direct' || kind === 'score-roleplay' ||
-        kind === 'steer'
+    const text = kind === 'picture' || kind === 'direct' || kind === 'score-roleplay'
       ? await textBackendOf(session.settings.textModel)
       : undefined
     return jobBackend(kind, session.settings, now, detected, {
@@ -662,7 +661,7 @@ export function createHandler(
             checkEdit(session, index, name, pending, edit!, model?.id ?? now.editModel)
         }
         if (
-          kind === 'direct' || kind === 'score-roleplay' || kind === 'music' || kind === 'steer'
+          kind === 'direct' || kind === 'score-roleplay' || kind === 'music'
         ) {
           if (!(await deps.settings.load()).music) {
             return error('Music is switched off in Settings', 409)

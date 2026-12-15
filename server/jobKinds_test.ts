@@ -16,7 +16,6 @@ Deno.test('Each list of job kinds is read from the one table', () => {
     'score-roleplay',
     'speak',
     'speak-thought',
-    'steer',
     'voice',
   ])
   assertEquals(

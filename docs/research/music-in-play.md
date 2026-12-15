@@ -1,22 +1,30 @@
 # Music in play: what's left
 
-What playing with music has shown, and what was planned and not built, kept for when music is worked on again (2026-11-22). How music works now is in [design/music.md](../design/music.md); the models in [music-models.md](music-models.md), the Music Director in [music-director.md](music-director.md). The short list is in [open-threads.md](../open-threads.md). What's below was found with ACE-Step 1.5. With ACE Music V1 Flash in its place ([ADR 0047](../adr/0047-the-music-model-plans-for-itself.md)), the owner scored a 100-Frame Roleplay again and listened (2026-12-15): "it's not the best but it'll do". So the fit is no longer an open thread; this is where to start if it's taken up again.
+What playing with music has shown, and what was planned and not built, kept for when music is worked on again (2026-11-22). How music works now is in [design/music.md](../design/music.md); the models in [music-models.md](music-models.md), the Music Director in [music-director.md](music-director.md). The short list is in [open-threads.md](../open-threads.md). What was learnt of ACE Music V1 Flash on 2026-12-15 is in [ADR 0047](../adr/0047-the-music-model-plans-for-itself.md), with the evidence in the benches of [the models](../bench/music-models/README.md) and [the briefs](../bench/music-cues/README.md#briefs-for-ace-music-v1-flash-and-plainer-ones-2026-12-15-mac).
 
-## What still fits badly
+## How well the music fits
+
+**It'll do.** With Flash, the owner scored a 100-Frame Roleplay again and listened: "it's not the best but it'll do" (2026-12-15). With ACE-Step 1.5 a whole story had been "sort of passable" (2026-11-09). So the fit isn't an open thread; what follows is where to start if it's taken up again.
+
+What bears on it with Flash:
+
+- **Flash has the last word.** It rewrites the brief into a plan of its own, so the Score's instruments and a Cue's tempo are requests. A tavern's fiddle and squeezebox came out as cello and guitar, and a slow brief at up to 158 beats a minute.
+- **Slow isn't calm.** The beat can be set, and the music stays as busy; what calms it, partly, is a brief in plain words.
+- **Awe may want images.** Plainer briefs did better in two moments of four, but Heaven's door was better with "a feeling of vast, golden light". Heaven never came out as awe with ACE-Step either.
+- **A Track is a piece with an ending**, crossfaded into its start. The owner likes it so, and a rest between was "very jarring".
+- **Now and then a Track is stuck**, one of 60. New take makes another; the app could find them itself, as the bench's [loops.py](../bench/music-models/README.md#screening-tracks-for-loops-2026-12-15) does.
+- **There's no steering a Cue any more** (2026-12-15): a box for "more piano, darker" went, to simplify. What the player likes goes in the Music taste.
 
 Where to start, in this order:
 
-1. **Play a whole story with its pictures, and list the moments where the music fits worst.** So far the music has mostly been judged a clip at a time, on the bench, where each sounded fine on its own. Judged as a whole, a story came out only "sort of passable" (2026-11-09), and that doesn't say which Cues are wrong or why. Playing one Roleplay through, with Pictures and Music on, hearing each Cue after the one before with its scene on screen, gives a list of Frames to fix, and shows whether the trouble is the Director (the music changing in the wrong place), the cue writer (the right moment, the wrong mood) or the music model (the right brief, the wrong sound).
-2. **Rework the Score's prompt.** The **Score** is a Roleplay's musical identity (its genre, instruments and mood), written once by Score the Roleplay, and every Cue's brief is built from it. So what's wrong in the Score is wrong in every Cue: the tavern's hammered dulcimer, say, which turns up in most Cues where the owner liked fiddle, cello and squeezebox. Fixing that one prompt fixes them all, so it comes before any single Cue's wording. It hasn't been changed since the bench.
+1. **Play a whole story with its pictures, and list the Frames where the music fits worst**, hearing each Cue after the one before with its scene on screen. For each, the Music tab shows where it went wrong: the Director (the music changing in the wrong place), the cue writer (the right moment, the wrong brief) or Flash (the right brief, the wrong music: "What ACE Music V1 Flash made of it").
+2. **Rework the Score's prompt**, as every Cue's brief is built from it. A harbour tavern's Score has had harpsichord, viola and a hammered dulcimer, where the owner liked fiddle, cello and squeezebox. It hasn't been changed for this since the bench.
 
-- **How well the music fits the story.** The main open problem. It "sounds good", but a whole story was "sort of passable" (the owner, 2026-11-09). Prompts by rules alone sounded wrong, and Claude writing freely by hand did no better, so part of the limit is ACE-Step's ([bench](../bench/music-cues/README.md)). Judge it in play with the scene on screen, Cues heard after the one before, rather than from more single clips.
-- **The Score's instruments.** A harbour tavern's Score has had harpsichord and viola, and a hammered dulcimer ends up in most Cues, where the owner liked fiddle, cello and squeezebox. The Score's prompt hasn't been touched since the bench.
-- **Awe.** Heaven has never come out as awe, from anyone's words: "not awe", "churchlike but ok", "celebrative".
-- **How strongly danger comes in.** The fight's thriller score was "too strong or actiony" after the tavern, and its take on the PC "neither". Perhaps a track should start later, as the Mac's was "good 40 sec in".
-- **A steer's limits.** With ACE-Step, "slower" did nothing, as Cues were already at the slow tempo. Flash picks its own tempo and instruments from the brief, so whether a steer gets through isn't known.
-- **With Flash**: whether awe needs the images the plainer brief took out (the owner preferred the old wording for Heaven's door), and a Track stuck in a loop, one of 60, which the app could find and make again as the bench's `loops.py` does ([bench](../bench/music-models/README.md#screening-tracks-for-loops-2026-12-15)).
-- **A choir under a spoken line.** Not yet heard together. If it's a problem: lower the music further under a line when the Cue has voices, or have the cue writer avoid them while lines are spoken.
-- **On the PC itself:** the player, the music job and the steer box haven't been run with the app's server and browser on Windows, only its ComfyUI from the Mac.
+Not heard yet:
+
+- **A choir under a spoken line.** If it's a problem: lower the music further under a line when the Cue has voices, or have the cue writer avoid them while lines are spoken.
+- **How strongly danger comes in** after a quiet Cue, where ACE-Step's fixed thriller score was "too strong or actiony".
+- **The app itself on the PC**: the player, and the music job in a browser on Windows. Only its ComfyUI has been used, from the Mac.
 
 ## End credits song
 

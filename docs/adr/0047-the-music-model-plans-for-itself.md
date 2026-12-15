@@ -13,6 +13,8 @@ A Roleplay's music was made by ACE-Step 1.5 through ComfyUI ([ADR 0035](0035-mus
 - **Both treat a brief alike.** `python/music/make.py` calls mlx-audio's parts itself, rather than its `generate`, to do each step as ComfyUI's nodes do, which is as Flash's own program does: the whole Track rendered at once, the plan written on from the length asked for, the same loudness with no peak cut flat. One seed still gives another piece on each.
 - **The player keeps the loop**: a Track crossfades from its end into its start for 3 s. Flash's Tracks are finished pieces that end, but ending, resting and playing again was "very jarring" (the owner).
 
+- **No steering a Cue** by the player's own words ("more piano, darker"). Flash rewrites whatever it's told, "slower" had done nothing with ACE-Step, and whether a steer got through Flash wasn't known when the owner took it out to simplify (2026-12-15). New take makes another, and the Music taste says what the player likes, for every Cue.
+
 ## Considered Options
 
 - **Our own plan for Flash**, its tempo and key given. Built from ACE-Step's captions, it looped a beat on two of five cases, and Flash's own plan did as well or better.

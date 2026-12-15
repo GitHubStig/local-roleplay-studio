@@ -786,13 +786,12 @@ const FEATURES: Feature[] = [
   {
     // The music changing with the story: the tavern's Music opened, its five Cues pressed in turn,
     // each with its mood and instruments; then down to its Score, the instruments chosen for the
-    // whole story. On a clone, as the drawer can direct and steer.
+    // whole story. On a clone, as the drawer can direct.
     name: 'feature-music',
     path: '/roleplay/:id',
     clone: TAVERN,
-    // The box to steer a Cue, and the Score's Avoid and tempo.
     clutter: ['[data-floating-box]'],
-    collapse: [...MUSIC, '[data-cue-steer]', '[data-keep-steer]', '[data-score-avoid]', '[data-score-tempo]'],
+    collapse: MUSIC,
     act: async (page, id) => {
       // Each Cue's change, gentle or sharp, as its first Frame's music says.
       const session: { frames: { music?: { entry?: string } }[] } = await (await page.request.get(`/api/sessions/${id}`)).json()

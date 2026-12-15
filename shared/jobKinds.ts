@@ -14,8 +14,7 @@
  * repaints a picture as told (ADR 0021), and `faces` gives the picture a Frame shows its face pass
  * when asked (ADR 0046); `direct` directs the music at a Roleplay Frame (the
  * Music Director, docs/design.md), `score-roleplay` scores a whole Roleplay's with
- * hindsight, `music` makes the track of the Cue that begins on a Frame, and `steer` writes that Cue
- * again as the player asked; `export` writes the Compare dialog as a page of its own, in a
+ * hindsight, and `music` makes the track of the Cue that begins on a Frame; `export` writes the Compare dialog as a page of its own, in a
  * folder of its own under `exports/` (`server/export/`).
  */
 export type JobKind =
@@ -37,5 +36,4 @@ export type JobKind =
   | 'direct'
   | 'score-roleplay'
   | 'music'
-  | 'steer'
   | 'export'

@@ -3,7 +3,7 @@
  * in place of ACE-Step 1.5 from a caption shaped for it (ADR 0047). A Cue keeps
  * the story's values and its brief, which an older Cue's caption becomes; its shape, key and
  * lyrics go. A track says which model made it, and its key. The Score drops its tempo range and its
- * avoid list. A Frame's stinger, which never sounded, goes too. A full copy of version 7's types, so a later change to `shared/` leaves it as it
+ * avoid list. A Frame's stinger, which never sounded, goes too, and what a player asked of a Cue (its steer). A full copy of version 7's types, so a later change to `shared/` leaves it as it
  * was; what each field means is in `shared/`. The changes from version 7 are marked "v8".
  */
 import type { V7 } from './v7.ts'
@@ -305,7 +305,7 @@ interface Cue {
   entry: Entry
   reading: string
   line: string
-  steer?: string
+  // v8: steer removed
   track?: CueTrack
 }
 
@@ -377,7 +377,7 @@ type OldCue = Extract<V7, { kind: 'roleplay' }>['cues'][number]
  * silence has no values and no track.
  */
 function cueFrom(cue: OldCue): Cue {
-  const { values, track, ...rest } = cue
+  const { values, track, steer: _steer, ...rest } = cue
   if (!values) return rest
   const { shape: _shape, key, caption, lyrics: _lyrics, ...kept } = values
   return {

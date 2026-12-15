@@ -10,7 +10,7 @@ A Roleplay's music should follow the course of what's between its people, like a
 - **Director and cue writer are two calls**, for cleaner Cues and quicker Frames than one merged call, which was about even on its decisions.
 - **Score the Roleplay reads with hindsight**, the course first and then only the turns, in chunks on a long story.
 - **How often the music changes stays the Director's.** A rule holding a gentle change until a Cue had lasted a few Frames kept a fight's score playing over its aftermath, and a player can turn a story at any moment (the owner, 2026-11-09).
-- **No setting for voices.** It's a choice most players can't judge up front, and it suits some moments and not others: the cue writer chooses, and a steer outranks it (the owner, 2026-11-09). A blind test showed voices do make a difference, faintly, on ACE-Step.
+- **No setting for voices.** It's a choice most players can't judge up front, and it suits some moments and not others: the cue writer chooses, and the Music taste outranks it (the owner, 2026-11-09). A blind test showed voices do make a difference, faintly, on ACE-Step.
 
 ## Considered Options
 
