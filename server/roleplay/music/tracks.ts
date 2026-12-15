@@ -97,6 +97,7 @@ export async function makeCueTrack(
         },
         signal,
         (step, total) => emit({ type: 'progress', step, total }),
+        (downloading) => emit({ type: 'phase', phase: downloading ? 'download' : 'audio' }),
       )
     signal.throwIfAborted()
     const track: CueTrack = {

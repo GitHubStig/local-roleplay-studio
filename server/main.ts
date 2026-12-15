@@ -55,6 +55,7 @@ import { videoBackends } from './video/videoGenerator.ts'
 import { comfyuiVideoGenerator } from './video/comfyui/comfyui.ts'
 import { musicBackends } from './music/musicGenerator.ts'
 import { comfyuiMusicGenerator } from './music/comfyui/comfyui.ts'
+import { mlxAudioMusicGenerator } from './music/mlx-audio/mlxAudio.ts'
 import { detectFeatures, FEATURE_NAMES, thisMachine, withBackends } from './features.ts'
 import { type Feature, FEATURES } from '../shared/features.ts'
 
@@ -257,8 +258,10 @@ const handler = createHandler({
     comfyui: (address) => comfyuiVideoGenerator({ address }),
     backend: () => backendNow({ kind: 'video' }),
   }),
-  // Music on a ComfyUI with ACE Music V1 Flash: the one Settings name, or the one pictures go to.
+  // Music with ACE Music V1 Flash, on the Backend Settings name for it, or else where pictures go:
+  // this machine through mlx-audio where that runs (a Mac, as for voices), or a ComfyUI.
   music: musicBackends({
+    mlx: features.voices.available ? mlxAudioMusicGenerator({ python }) : undefined,
     comfyui: (address) => comfyuiMusicGenerator({ address }),
     backend: () => backendNow({ kind: 'music' }),
   }),

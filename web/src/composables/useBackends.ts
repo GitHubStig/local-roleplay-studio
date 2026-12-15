@@ -34,13 +34,21 @@ export function useBackends(
    * The ComfyUI clips go to, as the server picks it (`backendOf`'s `video`): the one Settings name
    * for them, else the one pictures go to, if they go to one, else the first listed.
    */
-  const clipsTo = computed(() => comfyFor(form.value?.videoOn))
-  /** The ComfyUI music goes to, as the server picks it (`backendOf`'s `music`), the same way. */
-  const musicTo = computed(() => comfyFor(form.value?.musicOn))
-  function comfyFor(named?: string) {
-    const comfyuis = (form.value?.backends ?? []).filter((b) => b.kind === 'comfyui')
-    return comfyuis.find((b) => b.id === named) ??
-      comfyuis.find((b) => b.id === form.value?.runOn.images) ?? comfyuis[0]
+  const clipsTo = computed(() => goesTo(comfyuis.value, form.value?.videoOn))
+  /**
+   * The Backends that can make music: a ComfyUI, or this machine where mlx-audio runs, as the voice
+   * service does (the server's `musicHere`).
+   */
+  const musicChoices = computed(() =>
+    (form.value?.backends ?? []).filter((b) =>
+      b.kind === 'comfyui' || (b.kind === 'here' && does(b, 'voices'))
+    )
+  )
+  /** Where music goes, as the server picks it (`backendOf`'s `music`), the same way. */
+  const musicTo = computed(() => goesTo(musicChoices.value, form.value?.musicOn))
+  function goesTo(choices: Backend[], named?: string) {
+    const preferred = named ?? form.value?.runOn.images
+    return choices.find((b) => b.id === preferred) ?? choices[0]
   }
   async function checkComfy(backend: Backend) {
     if (!form.value) return
@@ -98,5 +106,5 @@ export function useBackends(
     { debounce: 500, immediate: true },
   )
 
-  return { does, choicesFor, whereTo, clipsTo, musicTo, comfy, checkComfy, text }
+  return { does, choicesFor, whereTo, clipsTo, musicTo, musicChoices, comfy, checkComfy, text }
 }

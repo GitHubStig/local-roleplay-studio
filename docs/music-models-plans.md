@@ -34,6 +34,10 @@ So ACE-Step 1.5 goes, with everything built only for it. The cue writer writes a
   - **Settings:** the music check looks for Flash's checkpoint.
   - **The old benches:** the music-cues and trailer-music benches point at `52a13c1` to run ACE-Step again.
 - **Checked on the PC, with Gemma 4 12B:** the cue call sent straight to Ollama over seeds 1–8 (a script in the PC's scratchpad, not kept). Every reply ended, with no trailing whitespace, but most briefs told a change from the music before ("a sudden shift from the shanty"), which Flash never hears. A paragraph saying to describe the music itself was added to `cue.md`; it's not checked yet.
+- **The Mac makes music itself too** (2026-12-15, the Mac; the owner asked for both first): `server/music/mlx-audio/` runs `python/music/make.py` once per track, behind the same `MusicGenerator`. Settings' "Music on" offers this machine wherever the voice service runs, and music goes where pictures go until one is chosen.
+  - Checked through the app with a five-Frame tavern replay in a throwaway data folder, on Gemma 4 26B: two tracks on the Mac (45–46 s), then a new take on the PC (49 s). The Music tab, the "ACE Music" link and Settings were looked at; the tests and `deno task check` pass. Cancelling a track ends the script and leaves no file.
+  - A Reply waits for a track being made on the Mac: 55 s once, against 7–8 s for the others.
+  - Still to judge: Flash's plans came out faster and busier than the briefs asked ([bench](bench/music-models/README.md#ace-music-v1-flash-2026-12-15-mac)), and one of the two briefs still told a change from the music before.
 - **Next, on the Mac:**
   1. Send the cue call over seeds 1–8 on Gemma 4 26B, and check that the briefs describe the music, not a change.
   2. Copy `sessions/` before running the migration, then open a few Roleplays with music: their Score, their Cues and their tracks playing.
@@ -74,4 +78,4 @@ So ACE-Step 1.5 goes, with everything built only for it. The cue writer writes a
 
 ## Open
 
-- **The Mac.** Whether the int8 checkpoint runs on the Mac's ComfyUI (MPS), or the Mac makes music through mlx-audio as a second backend. The Mac's session is setting up mlx-audio now. Until one works, the Mac has no music.
+- **Quiet briefs.** Flash plans slow, sparse briefs fast and busy, though the owner found the tracks fine. A number of beats a minute steers it, words don't, but both ways of giving one looped some tracks, and the music was no calmer ([bench](bench/music-models/README.md#steering-flashs-tempo-2026-12-15-mac)). Leaning: leave the tempo to Flash.

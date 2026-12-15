@@ -108,7 +108,10 @@ export interface Settings {
    * Not a kind of work in `runOn`: only a ComfyUI makes clips, and a machine may have none.
    */
   videoOn?: string
-  /** The ComfyUI music goes to, by Backend id; none for the one pictures go to, or else the first. */
+  /**
+   * Where music goes, by Backend id: this machine (a Mac) or a ComfyUI; none for where pictures go,
+   * or else the first that can make it.
+   */
   musicOn?: string
   /**
    * Which extras are switched on (all, by default): one that this machine can't run is off

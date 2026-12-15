@@ -9,13 +9,14 @@ Each script has inline PEP 723 metadata at its top and a committed lockfile besi
 | Script | Python range | Where it runs | Platform-specific dependency |
 |---|---|---|---|
 | `python/voice/serve.py` | `>=3.15,<3.16` | Apple Silicon Mac | MLX audio stack; Mac only |
+| `python/music/make.py` | `>=3.15,<3.16` | Apple Silicon Mac | MLX audio stack; Mac only |
 | `python/heads/make.py` | `>=3.14,<3.15` | Apple Silicon Mac | mflux (MLX); Mac only; on 3.14 until mflux can resolve on 3.15 (see below) |
 | `python/sharp/make.py` | `>=3.15,<3.16` | Mac and Windows PC | PyTorch from PyPI on the Mac; PyTorch and torchvision from the `cu132` index on Windows |
 | `python/triposplat/make.py` | `>=3.15,<3.16` | Mac and Windows PC | PyTorch from PyPI on the Mac; PyTorch and torchvision from the `cu132` index on Windows |
 | `python/style/make.py` | `>=3.15,<3.16` | Mac and Windows PC | PyTorch from PyPI on the Mac; PyTorch and torchvision from the `cu132` index on Windows |
 | `python/lito/make.py` | `>=3.13,<3.14` | Apple Silicon Mac | `mlx-spatial`, pinned to a Git commit and currently restricted upstream to Python 3.13 |
 
-The trailer's own scripts (`python/scroll-still/`, `python/trailer-music/` and `python/trailer-orbits/`, Mac only) have locks too, so the lock loops below check nine, but they aren't part of the app and the script checks leave them out. Don't run `--help` on `trailer-music` or `trailer-orbits`: they don't have it, and run with it as an argument (`trailer-orbits` writes a file named `--help` and downloads its model; 2026-12-15).
+The trailer's own scripts (`python/scroll-still/`, `python/trailer-music/` and `python/trailer-orbits/`, Mac only) have locks too, so the lock loops below check ten, but they aren't part of the app and the script checks leave them out. Don't run `--help` on `trailer-music` or `trailer-orbits`: they don't have it, and run with it as an argument (`trailer-orbits` writes a file named `--help` and downloads its model; 2026-12-15).
 
 The direct Git dependencies are pinned to specific commits in the scripts' metadata; for example, SHARP pins `apple/ml-sharp` and LiTo pins `appautomaton/mlx-spatial`. The CUDA index URL is pinned to `cu132`. These are intentional dependency choices, not uv-version pins. A uv-only update should not change any of them or regenerate lockfiles unless the new uv reports a concrete lockfile compatibility issue.
 
@@ -76,7 +77,7 @@ First run `uv run --script <script> --help` for each supported script. This chec
 | Machine | Import/CLI checks | Real smoke jobs |
 |---|---|---|
 | Windows PC | `python/sharp/make.py`, `python/triposplat/make.py`, and `python/style/make.py` | Run SHARP with a public benchmark scene image, TripoSplat with a public benchmark person image, and style scoring with one benchmark image and one caption. Confirm each writes its expected output; the style result should contain CSD and CLIP vectors. |
-| Apple Silicon Mac | The six scripts in the table above, including voice, heads and LiTo | Run SHARP, TripoSplat, style scoring, and LiTo with public benchmark inputs; test voice design and speech through the service. Confirm the outputs are readable and non-empty. |
+| Apple Silicon Mac | The seven scripts in the table above, including voice, music, heads and LiTo | Run SHARP, TripoSplat, style scoring, and LiTo with public benchmark inputs; test voice design and speech through the service. Confirm the outputs are readable and non-empty. |
 
 The script CLIs show their required arguments with `--help`; SHARP, TripoSplat, and LiTo take `--image <input> --out <temporary-output.ply>`, while style scoring takes `--in <request.json> --out <result.json>`. The style request shape is `{"images":["<benchmark-image>"],"texts":["<caption>"]}`. Voice is a long-running service; its `--help` check is not a voice-generation test.
 

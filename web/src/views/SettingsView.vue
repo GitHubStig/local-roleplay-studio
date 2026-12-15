@@ -155,7 +155,7 @@ onMounted(async () => {
 
 /** New API keys typed, by Backend id; saved when a field is left. */
 const apiKeys = ref<Record<string, string>>({})
-const { choicesFor, whereTo, clipsTo, musicTo, comfy, checkComfy, text } = useBackends(form, options, apiKeys)
+const { choicesFor, whereTo, clipsTo, musicTo, musicChoices, comfy, checkComfy, text } = useBackends(form, options, apiKeys)
 
 /** A Backend taken off the list: work that preferred it moves to the first left that can do it. */
 function removeBackend(index: number) {
@@ -168,7 +168,7 @@ function removeBackend(index: number) {
   if (form.value.musicOn === gone.id) delete form.value.musicOn
 }
 
-/** The ComfyUIs clips and music can go to: only a ComfyUI makes them. */
+/** The ComfyUIs clips can go to: only a ComfyUI makes them. */
 const clipChoices = computed(() => form.value?.backends.filter((b) => b.kind === 'comfyui') ?? [])
 /** Clips on: the ComfyUI chosen, or else where they go now (the one pictures go to, or the first). */
 const clipsOn = computed({
@@ -178,7 +178,7 @@ const clipsOn = computed({
   },
 })
 
-/** Music on: the ComfyUI chosen, or else where it goes now (the one pictures go to, or the first). */
+/** Music on: the Backend chosen, or else where it goes now (where pictures go, or the first that can). */
 const musicOn = computed({
   get: () => form.value?.musicOn ?? musicTo.value?.id ?? '',
   set: (id: string) => {
@@ -692,7 +692,7 @@ function saveNow() {
           <section v-show="tab === 'music'" data-tab-panel="music">
             <div class="rows">
               <ToggleSwitch v-model="form.music" title="Music" data-music>
-                Music for Roleplays that follows the story, made on a ComfyUI.
+                Music for Roleplays that follows the story.
                 <template v-if="form.music">Each new Roleplay keeps these as they are when it starts.</template>
               </ToggleSwitch>
               <template v-if="form.music">
@@ -717,20 +717,20 @@ function saveNow() {
                   </span>
                 </label>
                 <RunOn
-                  v-if="clipChoices.length"
+                  v-if="musicChoices.length"
                   v-model="musicOn"
                   label="Music on"
-                  :choices="clipChoices"
+                  :choices="musicChoices"
                   :goes-to="musicTo"
                   :status="comfy[musicTo?.id ?? '']"
                   :uses="['music']"
                   data-run-on="music"
                   @check="checkComfy"
                 >
-                  A ComfyUI with ACE Music V1 Flash's checkpoint (<a href="https://acemusic.ai" target="_blank" rel="noopener" class="underline">ACE Music</a>). Until one is
-                  chosen, music goes to the ComfyUI pictures go to, or else the first. On the machine
-                  that runs the Text Model, a Reply waits for any track being made, which can take
-                  minutes: another machine's ComfyUI avoids that.
+                  Made by ACE Music V1 Flash (<a href="https://acemusic.ai" target="_blank" rel="noopener" class="underline">ACE Music</a>): on a Mac itself, which
+                  downloads it on first use (10.5 GB), or on a ComfyUI with its checkpoint. On the
+                  machine that runs the Text Model, a Reply waits for any track being made, about a
+                  minute: another machine avoids that.
                 </RunOn>
               </template>
             </div>

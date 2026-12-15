@@ -275,9 +275,9 @@ export function validateSettings(input: unknown): ValidationResult {
   }
   if (
     s.musicOn !== undefined &&
-    !listed.some((b) => b?.id === s.musicOn && b?.kind === 'comfyui')
+    !listed.some((b) => b?.id === s.musicOn && (b?.kind === 'comfyui' || b?.kind === 'here'))
   ) {
-    issues.push('musicOn must be a ComfyUI on the Machines tab')
+    issues.push('musicOn must be this machine or a ComfyUI on the Machines tab')
   }
   if (!findComfyVideoModel(s.videoModel as string)) {
     issues.push(`videoModel must be one of: ${COMFYUI_VIDEO_MODELS.map((m) => m.id).join(', ')}`)

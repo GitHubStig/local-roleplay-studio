@@ -269,16 +269,20 @@ Deno.test('Clips may name a ComfyUI to go to, one on the Machines tab', () => {
   }
 })
 
-Deno.test('Music may name a ComfyUI to go to, one on the Machines tab', () => {
+Deno.test('Music may name this machine or a ComfyUI to go to, one on the Machines tab', () => {
   const comfy = { id: 'pc', kind: 'comfyui' as const, address: 'http://192.0.2.20:8188' }
   const backends = [...DEFAULT_SETTINGS.backends, comfy]
   const ok = validateSettings({ ...DEFAULT_SETTINGS, backends, musicOn: 'pc' })
   assertEquals(ok.ok && ok.settings.musicOn, 'pc')
+  const mac = validateSettings({ ...DEFAULT_SETTINGS, backends, musicOn: 'here' })
+  assertEquals(mac.ok && mac.settings.musicOn, 'here')
   const none = validateSettings({ ...DEFAULT_SETTINGS, backends })
   assertEquals(none.ok && 'musicOn' in none.settings, false)
   for (const musicOn of ['gone', 'ollama']) {
     const bad = validateSettings({ ...DEFAULT_SETTINGS, backends, musicOn })
-    assertEquals(bad.ok ? [] : bad.issues, ['musicOn must be a ComfyUI on the Machines tab'])
+    assertEquals(bad.ok ? [] : bad.issues, [
+      'musicOn must be this machine or a ComfyUI on the Machines tab',
+    ])
   }
 })
 

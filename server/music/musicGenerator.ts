@@ -34,10 +34,18 @@ export interface MadeMusic {
 /** Reports the model's progress, as a render does. */
 export type OnProgress = (step: number, total: number) => void
 
+/** Called with true when the model starts downloading (its first use), and false when it's done. */
+export type OnDownload = (downloading: boolean) => void
+
 /** Makes music: an adapter per backend, in a folder of its own. */
 export interface MusicGenerator {
   /** Makes the track. */
-  makeMusic(req: MusicRequest, signal: AbortSignal, onProgress?: OnProgress): Promise<MadeMusic>
+  makeMusic(
+    req: MusicRequest,
+    signal: AbortSignal,
+    onProgress?: OnProgress,
+    onDownload?: OnDownload,
+  ): Promise<MadeMusic>
   /**
    * Picks up a track a server restart cut off (`left`, what it left on its ComfyUI): waits for its
    * prompt if it's still running, saves the track into `dir` as `name` and returns it; none if
@@ -52,23 +60,26 @@ export interface MusicGenerator {
 }
 
 /**
- * Makes music on the ComfyUI Settings send it to now (`backendOf`'s `music`: the one they name, or
- * else the one pictures go to, if they go to one, else the first listed).
+ * Makes music on the Backend Settings send it to now (`backendOf`'s `music`): this machine through
+ * mlx-audio (a Mac), or a ComfyUI at its address.
  */
 export function musicBackends(backends: {
+  /** This machine's, where mlx-audio runs. */
+  mlx?: MusicGenerator
   /** A ComfyUI at `address` ('' for its usual one here). */
   comfyui: (address: string) => MusicGenerator
   /** The Backend music goes to now; none when no Backend can make it. */
   backend: () => Promise<Backend | undefined>
 }): MusicGenerator {
+  const pick = async () => {
+    const backend = await backends.backend()
+    if (backend?.kind === 'comfyui') return backends.comfyui(backend.address)
+    if (backend?.kind === 'here' && backends.mlx) return backends.mlx
+    throw new Error('No Backend can make music: add a ComfyUI in Settings, on the Machines tab')
+  }
   return {
-    async makeMusic(req, signal, onProgress) {
-      const backend = await backends.backend()
-      if (backend?.kind !== 'comfyui') {
-        throw new Error('No Backend can make music: add a ComfyUI in Settings, on the Machines tab')
-      }
-      return backends.comfyui(backend.address).makeMusic(req, signal, onProgress)
-    },
+    makeMusic: async (req, signal, onProgress, onDownload) =>
+      await (await pick()).makeMusic(req, signal, onProgress, onDownload),
     // On the ComfyUI it was made on, whatever Settings say now.
     pickUp(left, dir, name, signal) {
       const base = left.prompts.at(-1)?.base

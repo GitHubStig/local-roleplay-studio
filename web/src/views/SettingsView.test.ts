@@ -612,7 +612,7 @@ describe('SettingsView', () => {
     wrapper.unmount()
   })
 
-  it('chooses the ComfyUI music goes to, on the Music tab, and checks its files', async () => {
+  it('chooses where music goes, on the Music tab, and checks the files on a ComfyUI', async () => {
     const two = {
       ...settings,
       music: true,
@@ -633,7 +633,7 @@ describe('SettingsView', () => {
     await flushPromises()
     await openSection(wrapper, 'music')
     const on = wrapper.find<HTMLSelectElement>('[data-run-on="music"] select')
-    expect(on.element.value).toBe('mac')
+    expect(on.element.value).toBe('here')
     await on.setValue('pc')
     await vi.runAllTimersAsync()
     await flushPromises()
@@ -645,6 +645,22 @@ describe('SettingsView', () => {
     await flushPromises()
     expect(vi.mocked(api.saveSettings).mock.lastCall?.[0].musicOn).toBe('pc')
     wrapper.unmount()
+  })
+
+  it('offers this machine for music where it can make voices, as both run on mlx-audio', async () => {
+    const pc = { id: 'pc', kind: 'comfyui' as const, address: 'http://192.0.2.20:8188' }
+    const now = { ...settings, music: true, musicOn: 'pc', backends: [...settings.backends, pc] }
+    const choices = async () => {
+      vi.mocked(api.getSettings).mockImplementation(() => Promise.resolve(structuredClone(now)))
+      const wrapper = await mountSettings({ attachTo: document.body })
+      await flushPromises()
+      await openSection(wrapper, 'music')
+      const on = wrapper.find<HTMLSelectElement>('[data-run-on="music"] select')
+      const ids = on.findAll('option').map((o) => o.element.value)
+      wrapper.unmount()
+      return ids
+    }
+    expect(await choices()).toEqual(['here', 'pc'])
   })
 
   it('comes back to the tab it was on, after a reload', async () => {
