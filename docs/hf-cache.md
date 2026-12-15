@@ -56,8 +56,10 @@ To upgrade it:
 2. `hf update`, the command's own updater (listed in `hf --help`). It refreshes the venv and the `~/.local/bin/hf` link, and updates the `hf-cli` agent skill; run again, it says "hf is up to date". Upgrades so far, newest last (add a line per upgrade, with the machine):
    - 2026-10-27, Mac: 2.2.0 to 2.3.0
    - 2026-12-05, Mac: 2.5.0 to 2.6.0
-   - 2026-12-15, Mac: 2.6.0 to 2.7.0
+   - 2026-12-15, Mac and Windows PC: 2.6.0 to 2.7.0
 3. If that fails, upgrade the venv directly: `~/.hf-cli/venv/bin/python -m pip install --upgrade huggingface_hub`. Or run the install script again, which replaces the venv.
 4. `hf version` again, then `hf cache ls` to make sure it still reads the cache, and the orphan check above.
 
-Not tried: the pip route and the re-run of the script. `hf cache rm` on 2.3.0 does not fix the old shared blobs: removing `black-forest-labs/FLUX.2-klein-9B` on 2026-10-27 reported 34.7G freed and freed no disk, leaving six blobs (34.5 GB), which the check found and, matched by size to the repo's files, were deleted. The Windows PC has `hf` too (the owner, 2026-12-15); how it was installed there, and its version, aren't recorded yet.
+Not tried: the pip route and the re-run of the script. `hf cache rm` on 2.3.0 does not fix the old shared blobs: removing `black-forest-labs/FLUX.2-klein-9B` on 2026-10-27 reported 34.7G freed and freed no disk, leaving six blobs (34.5 GB), which the check found and, matched by size to the repo's files, were deleted.
+
+On the Windows PC (checked 2026-12-15) `hf` is a `uv tool`, unlike on the Mac: `uv tool list` shows it as `huggingface-hub`, and `~/.local/bin/hf.exe` starts it from its own environment in `%APPDATA%\uv\tools\huggingface-hub`. Upgrade it with `uv tool upgrade huggingface-hub`, then check `hf version` and `hf cache ls` as above.
