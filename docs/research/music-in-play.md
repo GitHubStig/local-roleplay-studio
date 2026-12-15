@@ -14,6 +14,7 @@ What bears on it with Flash:
 - **A Track is a piece with an ending**, crossfaded into its start. The owner likes it so, and a rest between was "very jarring".
 - **Now and then a Track is stuck**, one of 60. New take makes another; the app could find them itself, as the bench's [loops.py](../bench/music-models/README.md#screening-tracks-for-loops-2026-12-15) does.
 - **There's no steering a Cue any more** (2026-12-15): a box for "more piano, darker" went, to simplify. What the player likes goes in the Music taste.
+- **The Music taste works**, best set before the Score is written: then 55 of 60 of Flash's plans kept it. Added later, a genre the Score isn't in doesn't get through until the Score is written again ([bench](../bench/music-cues/README.md#does-the-music-taste-reach-the-music-2026-12-15-mac)).
 
 Where to start, in this order:
 

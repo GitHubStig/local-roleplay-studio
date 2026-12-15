@@ -147,3 +147,18 @@ The plainer prompt changes one passage of `cue.md`: say what plays and how, as y
 - **The change counts are too high**: most of those words are harmless ("a sudden burst of fast notes"). Read more strictly, about 35 of 204 briefs point back to the music before ("stripped of its previous warmth") with the prompt then, and about 6 with the plainer one. The last few come with the cue writer being told the music until now, which stays, to keep each Cue related to the one before (the owner: "let it be").
 - **A brief that doesn't say it loops: no gain.** Without the prompt's two mentions of looping, no brief has the word, from 138 of 204. But of the same 30 moments rendered each way (`render.py`, screened by [loops.py](../music-models/README.md#screening-tracks-for-loops-2026-12-15)), one is stuck (28 s) and two repeat for 15 and 21 s without it, against none and one (20 s) with it. So the prompt keeps it. Over the 60, one stuck track; 30 each way would show only a big difference.
 - **Not tried**: a brief that always has a melody, as both small talk briefs are a drone with stray notes.
+
+## Does the Music taste reach the music? (2026-12-15, Mac)
+
+`taste.ts` writes the Score and the first Cue of five saved stories with four tastes, by the app's own calls; `taste.py` has Flash plan each one at three seeds, without making the music, and searches the words for what each taste asks for or against. One Score and one Cue a story and taste, on Gemma 4 26B.
+
+| Taste | Set before the Score: Score, brief, Flash's plans | Added once there's a Score: brief, plans | No taste: plans |
+|---|---|---|---|
+| "only piano, no strings" | 5 of 5, 5 of 5, 12 of 15 | 5 of 5, 10 of 15 | 0 of 15 |
+| "synthwave, electronic" | 5 of 5, 5 of 5, 15 of 15 | **0 of 5, 4 of 15** | 1 of 15 |
+| "orchestral, no electronic instruments, ambience over melody" | 5 of 5, 4 of 5, 14 of 15 | 2 of 5, 10 of 15 | 10 of 15 |
+| "no drums or percussion" | 5 of 5, 5 of 5, 14 of 15 | 5 of 5, 10 of 15 | 10 of 15 |
+
+- **Set from the start, it works**: 55 of 60 plans keep it, against 21 of 60 with none.
+- **Added later, the Score can win**: an instrument asked for gets through, a genre doesn't, as every brief is built from the Score's. Writing the Score again after changing the taste is the way: it's then the first column.
+- The plans are words, not music: whether a piano plan sounds like only a piano wasn't listened to. "Ambience over melody" wasn't counted.
