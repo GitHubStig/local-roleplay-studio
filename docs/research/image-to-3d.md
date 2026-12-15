@@ -496,6 +496,10 @@ its cache keeps plain copies (harmless; more disk only when files are shared).
   paper). In practice: clean at 15°, still coherent at 30°, with what the picture never showed
   (behind people, past the end of a bar) filled with blurred, plausible content that smears
   further out. Panning or zooming far from the original camera shows the edges of the scene.
+- **How far a scene holds** (2026-12-15, the Mac). Six scenes (a person in a wood, two at a bar, the same cropped to a portrait, two in a tunnel, a close-up at sea, an open landscape), turned in the app's viewer to 40° across and 30° up and down, judged by eye. The viewer now holds the turn to **15° across, 10° up and 5° down** (`HOLDS` in `SceneViewer.vue`), until **Limit turning** is unticked.
+  - **Across:** indoors and in the wood, 20° holds, and a black edge shows at 30°. With open sky or sea behind, the edge is in by 15° (5–14% of the view) and a fifth of the close-up by 20°; at 30° her far cheek frays. So 15° still shows an edge on those two: a smaller limit for every scene would leave little depth to see.
+  - **Up and down:** 10° up is clean or nearly; by 20° the ground opens into black specks or ends. Down goes first: the landscape shows black under its near grass at 5°, and by 10° the camera is under the ground. Bodies cut off by the picture's lower edge show the cut from 8–10°.
+  - **Not limited:** zooming out and moving, which also show a scene's edges. A limit worked out per scene from its depths wasn't tried.
 - **A fixed lens, and it hardly matters.** Without EXIF it assumes 30 mm (35 mm equivalent);
   generated pictures carry none. Tried 2026-10-02 with the lens matched to the Image Prompt's camera
   sentence: a close-up (Frame 18) at 30, 50 and 85 mm and a wide shot (Frame 25) at 30, 24 and

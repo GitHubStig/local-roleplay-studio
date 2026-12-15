@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onClickOutside, useMediaQuery } from '@vueuse/core'
-import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useCloseOnLeave } from '../composables/useCloseOnLeave'
+import { useStoredFlag } from '../composables/useStoredFlag'
 
 /**
  * A full-window look at a picture made into a 2.5D scene (Gaussian splats from SHARP: it turns a
@@ -10,6 +11,7 @@ import { useCloseOnLeave } from '../composables/useCloseOnLeave'
  * first opened. A scene opens on the picture's own view; a figure from the front, turning all the
  * way round. Drag to turn, scroll (or pinch) to zoom, right-drag (or two fingers) to move, and
  * the buttons turn a set angle or go back. Both invent what the picture never showed, so the further it turns, the more is made up.
+ * A scene turns only as far as it holds (`HOLDS`), unless the player unticks the limit.
  */
 const props = defineProps<{
   /** The scene's `.ply`; null keeps the viewer closed. */
@@ -44,10 +46,22 @@ const turned = ref({ across: 0, up: 0 })
 /** A screen that can't hover, a phone's: its help says what fingers do. */
 const touch = useMediaQuery('(hover: none)')
 
+/**
+ * How far a scene turns from the picture's view before its black edges and smears take over, in
+ * degrees: less from below, where the camera soon goes under the ground
+ * (docs/research/image-to-3d.md, "How far a scene holds").
+ */
+const HOLDS = { across: 15, up: 10, down: 5 }
+/** Whether a scene's turn is held to `HOLDS`. */
+const limited = useStoredFlag('scene-turn-limited', true)
+
 /** What's drawing now, to stop and free when the viewer closes. */
 let stop: (() => void) | null = null
 /** Turns the camera to `yaw` degrees from the picture's view, at the picture's distance. */
 let home: (yaw: number) => void = () => {}
+/** Holds the camera to `HOLDS`, or lets it go, as `limited` says; past it, it comes back to the edge. */
+let applyLimit: () => void = () => {}
+watch(limited, () => applyLimit())
 
 async function open(src: string) {
   status.value = 'loading'
@@ -88,20 +102,36 @@ async function open(src: string) {
       controls.target.set(0, 0, centre)
       controls.update()
     }
-    home(0)
+    applyLimit = () => {
+      if (figure) return
+      const { across, up, down } = HOLDS
+      const { degToRad } = THREE.MathUtils
+      controls.maxAzimuthAngle = limited.value ? degToRad(across) : Infinity
+      controls.minAzimuthAngle = -controls.maxAzimuthAngle
+      controls.minPolarAngle = limited.value ? degToRad(90 - up) : 0
+      controls.maxPolarAngle = limited.value ? degToRad(90 + down) : Math.PI
+      setSpeed()
+    }
 
     // The canvas keeps the picture's shape, as large as fits.
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = stage.value!
       const width = Math.min(w, h * aspect)
       renderer.setSize(width, width / aspect)
-      // A drag the canvas's height turns it once round, far too quick on a phone's short one: it
-      // turns as on a canvas 600 px tall at the least.
-      controls.rotateSpeed = Math.min(1, width / aspect / 600)
+      setSpeed()
+    }
+    // A drag the canvas's height turns it once round, far too quick on a phone's short one: it
+    // turns as on a canvas 600 px tall at the least. Held to a few degrees, it turns at a quarter of
+    // that, or a small drag would go from the middle to the edge.
+    const setSpeed = () => {
+      const height = renderer.domElement.clientHeight
+      controls.rotateSpeed = Math.min(1, height / 600) * (!figure && limited.value ? 0.25 : 1)
     }
     const observer = new ResizeObserver(fit)
     observer.observe(stage.value)
     fit()
+    applyLimit()
+    home(0)
 
     const offset = new THREE.Vector3()
     renderer.setAnimationLoop(() => {
@@ -133,6 +163,7 @@ async function open(src: string) {
 function close() {
   stop?.()
   stop = null
+  applyLimit = () => {}
 }
 
 watch(
@@ -165,6 +196,11 @@ const FIGURE_TURNS = [
   { yaw: 90, label: 'Side →' },
   { yaw: 180, label: 'Back' },
 ]
+const turns = computed(() =>
+  props.figure
+    ? FIGURE_TURNS
+    : SCENE_TURNS.filter((t) => !limited.value || Math.abs(t.yaw) <= HOLDS.across)
+)
 </script>
 
 <template>
@@ -184,7 +220,7 @@ const FIGURE_TURNS = [
         </span>
         <span class="flex flex-wrap gap-1.5">
           <button
-            v-for="turn in figure ? FIGURE_TURNS : SCENE_TURNS"
+            v-for="turn in turns"
             :key="turn.yaw"
             type="button"
             class="rounded-md border border-white/25 px-2 py-0.5 hover:border-white/60 hover:text-white"
@@ -193,6 +229,14 @@ const FIGURE_TURNS = [
             {{ turn.label }}
           </button>
         </span>
+        <label
+          v-if="!figure"
+          class="flex items-center gap-1.5"
+          title="Turns only as far as the scene holds. Untick to look past it."
+        >
+          <input v-model="limited" type="checkbox" data-limit-turn />
+          Limit turning
+        </label>
         <button type="button" class="ml-auto hover:text-white" aria-label="Close" @click="dialog?.close()">
           Close ✕
         </button>
