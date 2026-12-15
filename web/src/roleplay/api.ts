@@ -36,9 +36,6 @@ import type {
 export type { Figure, Scene }
 export { cancelJob, type Job, type JobKind, listJobs, queueJob, retryJob } from '../api'
 
-/** The tempo range a Score may set, in beats per minute, as the server holds it. */
-export const TEMPO = { slowest: 40, fastest: 200 }
-
 const base = (id: string) => `/api/sessions/${id}/roleplay`
 
 /**

@@ -1,0 +1,68 @@
+import { assertEquals } from '@std/assert'
+import type { V7 } from './v7.ts'
+import { v8 } from './v8.ts'
+
+const base = {
+  id: 's1',
+  title: 'A storm at sea.',
+  brief: 'A storm at sea.',
+  scenarioId: null,
+  seed: 1,
+  createdAt: '2026-12-15T00:00:00.000Z',
+  settings: {},
+}
+const values = {
+  mood: 'wary, hushed',
+  energy: 'calm',
+  density: 'sparse',
+  tempo: 'slow',
+  instruments: ['fiddle', 'cello'],
+  vocals: 'none',
+  shape: 'intimate',
+  key: 'A minor',
+  caption: 'Intimate acoustic folk, wary. It opens on a lone fiddle.',
+  lyrics: '[Intro - lone fiddle, slow]',
+}
+const track = { file: 'music-cue-1.flac', seconds: 60, bpm: 66, seed: 4, timings: { music: 20 } }
+const cue = { id: 'cue-1', start: 0, entry: 'gentle' as const, reading: 'Strangers.', line: '' }
+
+Deno.test('v8 makes a Cue its caption as its brief, and its track ACE-Step 1.5 in its key', () => {
+  const roleplay = {
+    ...base,
+    kind: 'roleplay',
+    score: {
+      genre: 'dark folk',
+      palette: ['fiddle', 'cello'],
+      atmosphere: 'Damp and close.',
+      tempo: { slowest: 50, fastest: 90 },
+      avoid: ['synths'],
+    },
+    cues: [{ ...cue, values, track }, { ...cue, id: 'cue-2', start: 3 }],
+    frames: [],
+  } as unknown as V7
+  const after = v8(roleplay)
+  if (after.kind !== 'roleplay') throw new Error('Expected a Roleplay')
+  assertEquals(after.score, {
+    genre: 'dark folk',
+    palette: ['fiddle', 'cello'],
+    atmosphere: 'Damp and close.',
+  })
+  assertEquals(after.cues[0].values, {
+    mood: 'wary, hushed',
+    energy: 'calm',
+    density: 'sparse',
+    tempo: 'slow',
+    instruments: ['fiddle', 'cello'],
+    vocals: 'none',
+    brief: 'Intimate acoustic folk, wary. It opens on a lone fiddle.',
+  })
+  assertEquals(after.cues[0].track, { ...track, model: 'ACE-Step 1.5', key: 'A minor' })
+  assertEquals(after.cues[1], { ...cue, id: 'cue-2', start: 3 })
+})
+
+Deno.test('v8 leaves a Roleplay without a Score, and other Sessions, as they were', () => {
+  const roleplay = { ...base, kind: 'roleplay', cues: [], frames: [] } as unknown as V7
+  assertEquals(v8(roleplay), roleplay as unknown)
+  const chain = { ...base, kind: 'chain', frames: [] } as unknown as V7
+  assertEquals(v8(chain), chain as unknown)
+})

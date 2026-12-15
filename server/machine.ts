@@ -28,8 +28,8 @@ export type HeavyJob =
    */
   | { kind: 'video' }
   /**
-   * Music (`music/`): only a ComfyUI makes it (ADR 0035), the one Settings name for it (`musicOn`),
-   * or else the one pictures go to if they go to one, else the first.
+   * Music (`music/`): this machine where mlx-audio runs, or a ComfyUI; the one Settings name for it
+   * (`musicOn`), or else the one pictures go to, else the first listed that can.
    */
   | { kind: 'music' }
 
@@ -51,11 +51,19 @@ const WORK_OF: Record<Exclude<HeavyJob['kind'], 'video' | 'music'>, Work> = {
 }
 
 /**
+ * Whether `backend` is this machine and it makes music: through mlx-audio, run by uv, so wherever
+ * the voice service runs.
+ */
+export const musicHere = (backend: Backend, here: Here) =>
+  backend.kind === 'here' && here.voices.available
+
+/**
  * Whether `backend` can run `job`: this machine only what it has; a render where its Image Model
  * is, an edit on its edit model's kind of Backend.
  */
 export function canRun(backend: Backend, job: HeavyJob, here: Here): boolean {
-  if (job.kind === 'video' || job.kind === 'music') return backend.kind === 'comfyui'
+  if (job.kind === 'video') return backend.kind === 'comfyui'
+  if (job.kind === 'music') return backend.kind === 'comfyui' || musicHere(backend, here)
   const work = WORK_OF[job.kind]
   if (!BACKEND_WORK[backend.kind].includes(work)) return false
   if (backend.kind === 'here' && !here[work as keyof Here].available) return false
@@ -81,7 +89,7 @@ export function backendOf(
   here: Here,
 ): Backend | undefined {
   if (!job) return HERE
-  // Clips and music prefer the ComfyUI Settings name for them, else the one pictures go to.
+  // Clips and music prefer the Backend Settings name for them, else the one pictures go to.
   const preferred = job.kind === 'video'
     ? now.videoOn ?? now.runOn.images
     : job.kind === 'music'
@@ -171,7 +179,7 @@ export const sheetImageModel = (
 /**
  * Where a Session's queued job runs: a picture with the Text Model (it writes an Image Prompt), a
  * render by the Session's Image Model, an edit by its edit model (the one it was told, or Settings'
- * now), an upscale, a voice designed or a line spoken, each as Settings send it now; a clip or music
+ * now), an upscale, a voice designed, a line spoken or music, each as Settings send it now; a clip
  * on a ComfyUI; 3D and the style scores here.
  */
 export function jobBackend(

@@ -22,8 +22,8 @@ export function fakeComfyUI(
     audio?: { filename: string; bytes: Uint8Array<ArrayBuffer> }
     /** A video the workflow's `out` node made, in the output folder. */
     video?: { filename: string; bytes: Uint8Array<ArrayBuffer> }
-    /** Text a node answered (`PreviewAny`), as `{ text: [text] }`. */
-    text?: { node: string; text: string }
+    /** Text a node answered (`PreviewAny`), as `{ text: [text] }`; or several nodes'. */
+    text?: { node: string; text: string } | { node: string; text: string }[]
     /** The custom nodes it has (`/object_info/<node>`). */
     nodes?: string[]
     /** What `/system_stats` says is free on the GPU, one per ask; the last one stays. */
@@ -123,8 +123,8 @@ export function fakeComfyUI(
               output: { audio: [{ filename: opts.audio.filename, subfolder: '', type: 'temp' }] },
             })
           }
-          if (opts.text) {
-            send('executed', { node: opts.text.node, output: { text: [opts.text.text] } })
+          for (const { node, text } of [opts.text ?? []].flat()) {
+            send('executed', { node, output: { text: [text] } })
           }
           if (opts.video) {
             send('executed', {

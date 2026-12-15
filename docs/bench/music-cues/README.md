@@ -1,5 +1,7 @@
 # The cue writer's bench (2026-11-09, Mac)
 
+Its scripts ran ACE-Step 1.5 through the app's own code, which ACE Music V1 Flash replaced on 2026-12-15 ([music-models-plans.md](../../music-models-plans.md)): to run them again, check out `52a13c1`, the last commit with ACE-Step.
+
 Does the cue writer (`server/roleplay/music/director.ts`, `server/prompts/roleplay/music/cue*.md`) write what ACE-Step renders well, by the rules the music-model bench found ([research/music-models.md](../../research/music-models.md#prompting-it)), and does its reply end?
 
     deno run -A docs/bench/music-cues/run.ts write <label> <seed>...

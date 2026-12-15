@@ -17,6 +17,7 @@ import { usePutBack } from '../composables/usePutBack'
 import FoldedPrompt from '../components/FoldedPrompt.vue'
 import ShownPills from '../components/ShownPills.vue'
 import { clipCount, clipsMaking, usePlayingClip } from '../clips'
+import { musicCredits } from '../music'
 import FrameClips from '../components/FrameClips.vue'
 import FrameStrip, { type StripTile } from '../components/FrameStrip.vue'
 import FloatingBox from '../components/FloatingBox.vue'
@@ -389,6 +390,8 @@ const music = useMusicPlayer({
   allowed: musicOn,
 })
 const hasTracks = computed(() => !!session.value?.cues.some((c) => c.track))
+/** The links the music models' licences ask for beside the music, for those that made its tracks. */
+const credits = computed(() => musicCredits(session.value?.cues.flatMap((c) => c.track?.model ?? []) ?? []))
 /** A clip playing over its Frame's picture, from the drawer's Clips. */
 const playingClip = usePlayingClip(() => selectedIndex.value, () => session.value?.settings.imageModel)
 /** Plays a clip over Frame `index`'s picture, beside the story. */
@@ -886,6 +889,15 @@ const pickFromAll = (index: number) => pickFromStrip(index)
               aria-label="Music volume"
               data-music-volume
             />
+            <a
+              v-for="c in credits"
+              :key="c.href"
+              :href="c.href"
+              target="_blank"
+              rel="noopener"
+              class="px-1 text-xs text-muted underline hover:text-fg"
+              data-music-credit
+            >{{ c.text }}</a>
           </span>
           <button
             type="button"

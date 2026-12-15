@@ -16,6 +16,7 @@ Not as a tool: it's a dependency of the voice service's script, `dependencies = 
 ```sh
 grep -A1 '^name = "mlx-audio"' python/voice/serve.py.lock   # the version in use
 uv lock --script python/voice/serve.py --upgrade-package mlx-audio
+uv lock --script python/music/make.py --upgrade-package mlx-audio    # music has a lock of its own
 ```
 
 `--upgrade-package mlx-audio` moves mlx-audio and whatever its new version requires (mlx, mlx-lm, transformers…), and leaves the rest where they are. The voice service uses two models: `DESIGN_MODEL` (Qwen3-TTS VoiceDesign) to design a Character's voice once, and `SPEAK_MODEL` (Higgs TTS 3, loaded with `model_type='higgs_audio_v3'`, as mlx-audio doesn't map the renamed repo by itself) to clone it for every line, at `SPEAK_SAMPLING`.
@@ -30,7 +31,7 @@ uv lock --script python/voice/serve.py --upgrade-package mlx-audio
    - **Speaking**: cloned from the same reference clip, are the lines byte for byte the same? If not, their median pitch against the reference's, and listen. This is what decides whether Characters' saved voices still sound the same.
    - **Designing**: the same description and seed may give another take; say so, and its median pitch, but a new take changes no saved voice.
    - **Time** per line and **memory** (`/health` reports the memory the service holds), and any new warning in the log (three are known: transformers on the `qwen3_tts` type, a divide in Higgs's codec, a leaked semaphore at shutdown).
-6. **Run the app**: design a voice and speak a few lines in a test Roleplay made from the tavern Scenario, then delete it.
+6. **Run the app**: design a voice, speak a few lines and make a track with Music on this machine, in a test Roleplay made from the tavern Scenario, then delete it.
 7. **Benchmarks are scheduled, not run.** A longer comparison (the 29-line Kael conversation, pitch over several seeds, as in [research/voices.md](./research/voices.md)) is GPU time: say what will run and how long, and wait for the owner to pick a time.
 8. **Record the result.** Add a dated section to [research/mlx-audio-upgrade-log.md](./research/mlx-audio-upgrade-log.md) (newest first): versions from and to (mlx-audio, mlx, transformers), what was checked, what changed, and what wasn't tested. Update `models.md` only if a number there changed: it names no version, which is the lock's to say.
 9. **Commit the lock with the log**, as `build(voice): mlx-audio <version>`, after the owner's yes.

@@ -22,7 +22,7 @@ The vocabulary (Scenario, Session, Image Prompt, Frame, Action, …) is defined 
 
 - **[Deno](https://deno.com) 2.9+** runs the server and builds the web app. It's one command to install: `curl -fsSL https://deno.land/install.sh | sh` on a Mac or Linux, `irm https://deno.land/install.ps1 | iex` in PowerShell on Windows (or `brew install deno`, `winget install DenoLand.Deno`).
 - **A Text backend**: [Ollama](https://ollama.com) with a Text Model (below), or any server with the OpenAI chat API (LM Studio, llama.cpp's server, vLLM, or a cloud service such as OpenRouter), added on the Machines tab of Settings with its address and API key; see [ADR 0008](docs/adr/0008-own-text-client.md) for what it can't do that Ollama can.
-- **[uv](https://docs.astral.sh/uv/)** for the optional Python extras (voices, SHARP, TripoSplat, LiTo): each installs its own Python packages on first use.
+- **[uv](https://docs.astral.sh/uv/)** for the optional Python extras (voices, music on a Mac, SHARP, TripoSplat, LiTo): each installs its own Python packages on first use.
 
 **To work on it**, add **Node.js 24+**, only for the Vue type check in `deno task check` (see [Known quirks](#known-quirks)).
 
@@ -186,6 +186,7 @@ web/              Vue 3 + Vite + Tailwind 4 web app; export.html is the exported
 python/           What uv runs, each in its own folder, its packages in the file and locked beside it
                   (`make.py.lock`), so both machines run the same versions:
   voice/          the voice service (mlx-audio, so Mac only)
+  music/          ACE Music V1 Flash, a track at a time (mlx-audio, so Mac only)
   sharp/          Apple's SHARP: a picture as a 2.5D scene
   triposplat/     TripoSplat: the person in a picture as a 3D figure (VAST's code in vendor/)
   lito/           Apple's LiTo, through mlx-spatial: the same, another way

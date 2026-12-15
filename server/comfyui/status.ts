@@ -8,7 +8,7 @@ import {
 } from '../images/comfyui/models.ts'
 import { VOICE_NODES } from '../voice/comfyui/comfyui.ts'
 import { findComfyVideoModel } from '../video/comfyui/models.ts'
-import { ACE_STEP } from '../music/comfyui/comfyui.ts'
+import { ACE_MUSIC_FLASH_FILES } from '../music/comfyui/comfyui.ts'
 import type { ComfyStatus, ComfyUses } from '../../shared/comfyui.ts'
 
 /**
@@ -54,7 +54,9 @@ export async function comfyuiStatus(
     return editor && (editor.files ?? findComfyModel(editor.model))
   }, 'edit model')
   if (uses.music) {
-    await modelFiles(base, ACE_STEP, signal).catch((err) => missing.music = (err as Error).message)
+    await modelFiles(base, ACE_MUSIC_FLASH_FILES, signal).catch((err) =>
+      missing.music = (err as Error).message
+    )
   }
   if (uses.voices) {
     const absent = []

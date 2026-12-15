@@ -16,8 +16,6 @@ import type { RoleplayModel } from '../model.ts'
 import { writeScore } from './score.ts'
 import {
   type Cue,
-  CUE_KEYS,
-  CUE_SHAPES,
   CUE_VOCALS,
   type CueValues,
   type Decision,
@@ -29,7 +27,6 @@ import {
   type FrameMusic,
   type RoleplayFrame,
   type RoleplaySession,
-  type Score,
   TEMPOS,
 } from '../../../shared/roleplay.ts'
 import { GoneError, updateSession } from '../update.ts'
@@ -47,7 +44,7 @@ export const directorSchema = {
 }
 
 /** The cue writer's reply, in the order it's written. */
-export const cueSchema = (entry: Entry = 'sharp') => ({
+export const cueSchema = {
   type: 'object',
   properties: {
     mood: { type: 'string' },
@@ -56,71 +53,13 @@ export const cueSchema = (entry: Entry = 'sharp') => ({
     tempo: { type: 'string', enum: [...TEMPOS] },
     instruments: { type: 'array', items: { type: 'string' } },
     vocals: { type: 'string', enum: [...CUE_VOCALS] },
-    // Only on a sharp change: asked in words, it also took a wary or a hollow moment for danger
-    // (2026-11-09), and "sharp" is held to what breaks the scene.
-    shape: { type: 'string', enum: CUE_SHAPES.filter((s) => s !== 'danger' || entry === 'sharp') },
-    key: { type: 'string', enum: [...CUE_KEYS] },
-    caption: { type: 'string' },
-    lyrics: { type: 'string' },
+    brief: { type: 'string' },
   },
-  required: [
-    'mood',
-    'energy',
-    'density',
-    'tempo',
-    'instruments',
-    'vocals',
-    'shape',
-    'key',
-    'caption',
-    'lyrics',
-  ],
-})
+  required: ['mood', 'energy', 'density', 'tempo', 'instruments', 'vocals', 'brief'],
+}
 
-/** How long a Cue's track is, before it loops. */
+/** How long a Cue's track may be, before it loops. */
 export const CUE_SECONDS = 60
-
-/**
- * A Cue's tempo in beats per minute: half or three quarters up the Score's range, or its fastest, and
- * a fast Cue at least 100. Scores set low ranges, and the Cues the owner liked ran at 60–70, and
- * tension at 100 or more (docs/bench/music-models/README.md, "Tension").
- */
-export function bpmOf(tempo: CueValues['tempo'], range: Score['tempo']): number {
-  const at = (up: number) => Math.round(range.slowest + (range.fastest - range.slowest) * up)
-  return tempo === 'fast' ? Math.max(range.fastest, 100) : at(tempo === 'slow' ? 1 / 2 : 3 / 4)
-}
-
-/**
- * A caption that has its voices. Their lines to sing aren't enough on their own: in the bench's Cues
- * with voices, those whose captions didn't name them weren't heard (2026-11-09), and the Text Model
- * leaves them out of about half.
- */
-const withVoices = (caption: string) =>
-  !caption || /\b(choir|voices?)\b/i.test(caption)
-    ? caption
-    : `${caption} A low, soft wordless choir sings in the background throughout.`
-
-/**
- * Lyrics with lines for voices to sing, as they're only heard with them, and the Text Model gave too
- * few to 3 of 7 Cues with voices (2026-11-09): with under three, the lines of the Heaven the owner
- * could hear them in go between its first section and its last.
- */
-function withLines(lyrics: string) {
-  const lines = lyrics.split('\n').map((line) => line.trim()).filter(Boolean)
-  if (lines.filter((line) => !line.startsWith('[')).length >= 3) return lyrics
-  const tags = lines.filter((line) => line.startsWith('['))
-  if (!tags.length) return lyrics
-  return [
-    tags[0],
-    '[Choir - soft, wordless]\nOoh... ooh...\nAah... aah...',
-    '[Choir - with warm strings, fuller, calm]\nOoh... aah...\nOoh... aah...',
-    ...(tags.length > 1 ? [`${tags.at(-1)}\nAah...`] : []),
-  ].join('\n\n')
-}
-
-/** Lyrics with no lines to sing: only their section tags, as anything else would be sung. */
-const onlyTags = (lyrics: string) =>
-  lyrics.split('\n').map((line) => line.trim()).filter((line) => /^\[.*\]$/.test(line)).join('\n\n')
 
 /** What the Director decided, tidied. */
 export interface Direction {
@@ -151,16 +90,13 @@ export function cleanDirection(value: unknown): Direction {
   }
 }
 
-/** The cue writer's reply, tidied; throws without a mood, an instrument, a caption or lyrics. */
+/** The cue writer's reply, tidied; throws without a mood, an instrument or a brief. */
 export function cleanCue(value: unknown): CueValues {
   const v = (value ?? {}) as Record<string, unknown>
   const seen = new Set<string>()
   const instruments = (Array.isArray(v.instruments) ? v.instruments : [])
     .map(text)
     .filter((i) => i && !seen.has(i.toLowerCase()) && seen.add(i.toLowerCase()))
-  const vocal = oneOf(v.vocals, CUE_VOCALS)
-  const lyrics = vocal === 'none' ? onlyTags(text(v.lyrics)) : withLines(text(v.lyrics))
-  const caption = vocal === 'none' ? text(v.caption) : withVoices(text(v.caption))
   const values: CueValues = {
     // Without stray markup at its end ("fragile</", seen once on 2026-11-06).
     mood: text(v.mood).replace(/[\s<>/\\]+$/, ''),
@@ -168,16 +104,12 @@ export function cleanCue(value: unknown): CueValues {
     density: oneOf(v.density, DENSITIES),
     tempo: oneOf(v.tempo, TEMPOS),
     instruments,
-    vocals: vocal,
-    shape: oneOf(v.shape, CUE_SHAPES),
-    key: oneOf(v.key, CUE_KEYS),
-    caption,
-    lyrics,
+    vocals: oneOf(v.vocals, CUE_VOCALS),
+    brief: text(v.brief),
   }
   if (!values.mood) throw new Error('The Cue has no mood')
   if (!instruments.length) throw new Error('The Cue has no instruments')
-  if (!values.caption) throw new Error('The Cue has no caption')
-  if (!lyrics) throw new Error('The Cue has no lyrics')
+  if (!values.brief) throw new Error('The Cue has no brief')
   return values
 }
 
@@ -226,8 +158,6 @@ export const scoreText = (session: RoleplaySession) => {
     `Genre: ${s.genre}`,
     `Instruments: ${s.palette.join(', ')}`,
     `Atmosphere: ${s.atmosphere}`,
-    `Tempo: ${s.tempo.slowest} to ${s.tempo.fastest} beats per minute`,
-    `Avoid: ${s.avoid.length ? s.avoid.join(', ') : 'nothing in particular'}`,
   ].join('\n')
 }
 
@@ -317,22 +247,6 @@ export interface DirectorDeps {
   model: RoleplayModel
   /** What the Director reads; the whole story unless the bench says otherwise. */
   reads?: DirectorReads
-}
-
-/**
- * A Cue as it's made: one marked as danger takes the caption and lyrics the owner found good, fast and
- * in their key, with no voices, as no tension the Text Model wrote came near them (2026-11-09).
- */
-export async function withDanger(values: CueValues): Promise<CueValues> {
-  if (values.shape !== 'danger') return values
-  return {
-    ...values,
-    tempo: 'fast',
-    key: 'D minor',
-    vocals: 'none',
-    caption: (await loadPrompt('roleplay/music/cue-danger-caption')).trim(),
-    lyrics: (await loadPrompt('roleplay/music/cue-danger-lyrics')).trim(),
-  }
 }
 
 /** A short id for a new Cue. */
@@ -435,20 +349,19 @@ export async function writeCueAt(
 ): Promise<CueValues> {
   const values = await withRetry(
     async (onThinking) =>
-      await withDanger(cleanCue(
+      cleanCue(
         (await deps.model.writeCue(
           await cueMessages(session, index, previous, direction, steer),
-          // Danger's words are fixed, so a Cue being steered can't take them.
-          cueSchema(steer ? 'gentle' : direction.entry),
+          cueSchema,
           signal,
           onThinking,
         )).values,
-      )),
+      ),
     signal,
     emit,
   )
   const limit = crossedLimit(
-    [values.mood, ...values.instruments, values.caption, values.lyrics].join('\n'),
+    [values.mood, ...values.instruments, values.brief].join('\n'),
   )
   if (limit) throw new Error(`The Cue crossed a limit: ${limit.message}`)
   return values

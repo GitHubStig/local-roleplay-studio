@@ -1,27 +1,27 @@
 /**
- * A Cue's music (docs/design.md, ADR 0035): the track a music model makes from its caption, in
+ * A Cue's music (docs/design.md, ADR 0035): the track a music model makes from its brief, in
  * its turn behind lines and pictures, kept with the Session and replaced when the Cue is.
  */
 import { join } from '@std/path'
 import { frameName, secondsSince } from '../../frames.ts'
 import type { JobEmit } from '../../jobs.ts'
 import type { ComfyTraces } from '../../../shared/comfyui.ts'
-import type { MusicGenerator } from '../../music/musicGenerator.ts'
+import type { MadeMusic, MusicGenerator } from '../../music/musicGenerator.ts'
 import { RenderQueue } from '../../renderQueue.ts'
 import type { SessionStore } from '../../session.ts'
-import { bpmOf, CUE_SECONDS } from './director.ts'
-import type { Cue, RoleplaySession } from '../../../shared/roleplay.ts'
+import { CUE_SECONDS } from './director.ts'
+import type { Cue, CueTrack, RoleplaySession } from '../../../shared/roleplay.ts'
 import { updateSession } from '../update.ts'
 
 export interface MusicDeps {
   store: SessionStore
-  /** The music model on a ComfyUI. */
+  /** The music model, where Settings send it. */
   music?: MusicGenerator
   renderQueue?: RenderQueue
 }
 
 /** A Cue that can have a track: one with words for it, as those saved before them don't. */
-const hasWords = (cue: Cue) => !!cue.values?.caption
+const hasWords = (cue: Cue) => !!cue.values?.brief
 
 /** The Frames of the Cues still waiting for a track, to queue their `music` jobs. */
 export const cuesWaiting = (session: RoleplaySession): number[] =>
@@ -74,38 +74,34 @@ export async function makeCueTrack(
   const name = `music-${cue.id}-${crypto.randomUUID().slice(0, 8)}`
   // Each Cue its own take, repeatable from the Session's seed; a new take, the next.
   const seed = cue.track ? cue.track.seed + 1 : session.seed + index
-  const bpm = bpmOf(values.tempo, session.score!.tempo)
   const start = performance.now()
   let waited = false
   const release = await (deps.renderQueue ?? new RenderQueue()).acquire(signal, () => {
     waited = true
     emit({ type: 'phase', phase: 'queued' })
   }, { job: { kind: 'music' } })
-  let file: string | undefined
+  let made: MadeMusic | undefined
   try {
     const queued = waited ? secondsSince(start) : undefined
     emit({ type: 'phase', phase: 'audio' })
     const began = performance.now()
-    file = (left && await deps.music.pickUp?.(left, dir, name, signal)) ||
+    made = (left && await deps.music.pickUp?.(left, dir, name, signal)) ||
       await deps.music.makeMusic(
         {
-          caption: values.caption,
-          lyrics: values.lyrics,
+          brief: values.brief,
+          voices: values.vocals !== 'none',
           seconds: CUE_SECONDS,
-          bpm,
-          key: values.key,
           seed,
           dir,
           name,
         },
         signal,
         (step, total) => emit({ type: 'progress', step, total }),
+        (downloading) => emit({ type: 'phase', phase: downloading ? 'download' : 'audio' }),
       )
     signal.throwIfAborted()
-    const track = {
-      file,
-      seconds: CUE_SECONDS,
-      bpm,
+    const track: CueTrack = {
+      ...made,
       seed,
       timings: { ...(queued !== undefined ? { queued } : {}), music: secondsSince(began) },
     }
@@ -116,7 +112,7 @@ export async function makeCueTrack(
     await removeUnused(dir, updated)
     emit({ type: 'music' })
   } catch (err) {
-    if (file) await Deno.remove(join(dir, file)).catch(() => {})
+    if (made) await Deno.remove(join(dir, made.file)).catch(() => {})
     throw err
   } finally {
     release()

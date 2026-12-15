@@ -20,6 +20,30 @@ So ACE-Step 1.5 goes, with everything built only for it. The cue writer writes a
   - The plan Flash wrote is kept with the track, for the Music tab and for a retake.
 - **A model per folder** (`server/music/<model>/`). A second model, or Flash on the Mac through mlx-audio (0.6.11 runs it), is a folder of its own. There's no picker until there's a second model.
 
+## Where it stands (2026-12-15)
+
+- **Stage 1 is done** (`b50a11c`).
+- **Stage 2 is written on the PC, and its tests and `deno task check` pass, but it hasn't run through the app.** It goes on on the Mac, as the cue prompts were tuned with Gemma 4 26B there and its Sessions test the migration. The PC serves Flash: its ComfyUI at `http://192.168.50.85:8188` (Comfy Desktop, `--listen 0.0.0.0`, the checkpoint installed), which the Mac's Settings list as a ComfyUI that music goes to.
+- **What's written:**
+  - **The model:** `server/music/aceMusicFlash.ts`, plus `server/music/comfyui/` with Flash's workflow, in place of ACE-Step's. `MusicGenerator` takes the brief and returns the track's real length, tempo, key and plan.
+  - **The cue writer:** `cue.md` and `cue-steer.md` are rewritten for the brief; the danger prompts are gone.
+  - **The Score:** its tempo range and avoid list are gone.
+  - **The data:** session v8, with its test.
+  - **The Music tab:** it shows the brief, and what Flash made of it.
+  - **The licence:** an "ACE Music" link beside the Roleplay's music player.
+  - **Settings:** the music check looks for Flash's checkpoint.
+  - **The old benches:** the music-cues and trailer-music benches point at `52a13c1` to run ACE-Step again.
+- **Checked on the PC, with Gemma 4 12B:** the cue call sent straight to Ollama over seeds 1–8 (a script in the PC's scratchpad, not kept). Every reply ended, with no trailing whitespace, but most briefs told a change from the music before ("a sudden shift from the shanty"), which Flash never hears. A paragraph saying to describe the music itself was added to `cue.md`; it's not checked yet.
+- **The Mac makes music itself too** (2026-12-15, the Mac; the owner asked for both first): `server/music/mlx-audio/` runs `python/music/make.py` once per track, behind the same `MusicGenerator`. Settings' "Music on" offers this machine wherever the voice service runs, and music goes where pictures go until one is chosen.
+  - Checked through the app with a five-Frame tavern replay in a throwaway data folder, on Gemma 4 26B: two tracks on the Mac (45–46 s), then a new take on the PC (49 s). The Music tab, the "ACE Music" link and Settings were looked at; the tests and `deno task check` pass. Cancelling a track ends the script and leaves no file.
+  - A Reply waits for a track being made on the Mac: 55 s once, against 7–8 s for the others.
+  - Still to judge: Flash's plans came out faster and busier than the briefs asked ([bench](bench/music-models/README.md#ace-music-v1-flash-2026-12-15-mac)), and one of the two briefs still told a change from the music before.
+- **Next, on the Mac:**
+  1. Send the cue call over seeds 1–8 on Gemma 4 26B, and check that the briefs describe the music, not a change.
+  2. Copy `sessions/` before running the migration, then open a few Roleplays with music: their Score, their Cues and their tracks playing.
+  3. Run a music replay through the app (`deno task replay server/replay/replays/music-tavern-lost-daughter.yaml`, with Music on), and listen to its tracks.
+  4. Look at the Music tab and the bar with `deno task shot`.
+
 ## Stages
 
 1. **Record the Flash bench.**
@@ -54,4 +78,4 @@ So ACE-Step 1.5 goes, with everything built only for it. The cue writer writes a
 
 ## Open
 
-- **The Mac.** Whether the int8 checkpoint runs on the Mac's ComfyUI (MPS), or the Mac makes music through mlx-audio as a second backend. The Mac's session is setting up mlx-audio now. Until one works, the Mac has no music.
+- **Quiet briefs.** Flash plans slow, sparse briefs fast and busy, though the owner found the tracks fine. A number of beats a minute steers it, words don't, but both ways of giving one looped some tracks, and the music was no calmer ([bench](bench/music-models/README.md#steering-flashs-tempo-2026-12-15-mac)). Leaning: leave the tempo to Flash.

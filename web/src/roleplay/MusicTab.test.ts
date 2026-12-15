@@ -15,8 +15,6 @@ const score: roleplay.Score = {
   genre: 'dark folk',
   palette: ['fiddle', 'cello'],
   atmosphere: 'Close and cold.',
-  tempo: { slowest: 50, fastest: 90 },
-  avoid: ['synthesizers'],
 }
 
 const session = (extra: Partial<roleplay.RoleplaySession> = {}): roleplay.RoleplaySession => ({
@@ -172,10 +170,7 @@ describe('MusicTab', () => {
       tempo: 'slow' as const,
       instruments: ['cello', 'harp'],
       vocals: 'none' as const,
-      shape: 'intimate' as const,
-      key: 'A minor' as const,
-      caption: 'A lone cello, then a harp.',
-      lyrics: '[Intro - lone cello]',
+      brief: 'Aching and slow: a lone cello, then a harp.',
     }
     const frames = [
       frame(0, music('transition', 'a')),
@@ -202,10 +197,9 @@ describe('MusicTab', () => {
     expect(wrapper.find('[data-line]').text()).toBe('Father?')
     expect(wrapper.find('[data-reading]').text()).toBe('She knows him now.')
     expect(wrapper.find('[data-frame-cue]').text()).toContain('recognition, aching')
-    // The harp isn't among the Score's instruments: flagged, not refused.
-    expect(wrapper.findAll('[data-outside]').map((i) => i.text())).toEqual([
-      'harp (not in the Score)',
-    ])
+    expect(wrapper.find('[data-cue-brief]').text()).toBe(
+      'Aching and slow: a lone cello, then a harp.',
+    )
     // A silence of two Frames, then a Cue of one.
     expect(wrapper.findAll<HTMLElement>('[data-cue]').map((c) => c.element.style.flexGrow)).toEqual(
       [
@@ -244,7 +238,16 @@ describe('MusicTab', () => {
   })
 
   it('asks for a new take of the Cue, and says so while it is made', async () => {
-    const track = { file: 'a.flac', seconds: 60, bpm: 68, seed: 1, timings: { music: 19 } }
+    const track = {
+      file: 'a.flac',
+      model: 'ACE Music V1 Flash',
+      seconds: 57.4,
+      bpm: 68,
+      key: 'A minor',
+      planned: 'A slow cello piece.',
+      seed: 1,
+      timings: { music: 39 },
+    }
     const values = {
       mood: 'wary',
       energy: 'calm',
@@ -252,10 +255,7 @@ describe('MusicTab', () => {
       tempo: 'slow',
       instruments: ['cello'],
       vocals: 'none',
-      shape: 'intimate',
-      key: 'A minor',
-      caption: 'A cello.',
-      lyrics: '[Intro]',
+      brief: 'A cello.',
     }
     const frames = [0, 1].map((index) => ({
       index,
@@ -274,6 +274,11 @@ describe('MusicTab', () => {
     } as never)
     const wrapper = mount(MusicTab, { props: { session: s, line: saveLine(), frame: frames[1] } })
     expect(wrapper.find('[data-cue-take]').text()).toBe('New take')
+    // What the model made of it: its length, tempo and key, and its own plan.
+    expect(wrapper.find('[data-cue-track-timings]').text().replace(/\s+/g, ' ')).toBe(
+      '57 s at 68 beats a minute, in A minor, by ACE Music V1 Flash, made in 39 s',
+    )
+    expect(wrapper.find('[data-cue-planned]').text()).toContain('A slow cello piece.')
     await wrapper.find('[data-cue-take]').trigger('click')
     // By the Frame the Cue begins on, from any of its Frames.
     expect(wrapper.emitted('take')).toEqual([[0]])
@@ -290,10 +295,7 @@ describe('MusicTab', () => {
       tempo: 'slow',
       instruments: ['cello'],
       vocals: 'none',
-      shape: 'intimate',
-      key: 'A minor',
-      caption: 'A cello.',
-      lyrics: '[Intro]',
+      brief: 'A cello.',
     }
     const frames = [0, 1].map((index) => ({
       index,

@@ -112,7 +112,7 @@ export interface AppDeps {
   lito?: FigureMaker
   /** Clips from a Frame's pictures (LTX 2.5 on a ComfyUI), when set up. */
   video?: VideoGenerator
-  /** The music model on a ComfyUI, when music is set up. */
+  /** The music model, where Settings send it, when music is set up. */
   music?: MusicGenerator
   /** Embeds pictures for the Compare dialog's style scores; without it, there are none. */
   style?: StyleEmbedder

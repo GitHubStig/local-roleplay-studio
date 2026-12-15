@@ -364,6 +364,50 @@ By ear (the owner; scores in `verdicts.json`), against ACE-Step 1.5's clips of t
 - **Our plan was tuned for ACE-Step 1.5 and nothing else**, so it was expected to do worse on another model. Two of its five looped a beat.
 - **The owner leans on Flash's own plan** rather than tuning a plan for each model, which takes music expertise they don't have and doesn't scale. What follows is in [music-models-plans.md](../../music-models-plans.md).
 
+## ACE Music V1 Flash (2026-12-15, Mac)
+
+`flash.py`, through mlx-audio 0.6.11 (mlx 0.32.5): [ACE-Music/ACE-Music-V1-Flash](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash), 10.5 GB downloaded, its language model and text encoders at 8 bits (mlx-audio's default), 15 steps. The captions, lyrics, lengths, tempos and keys are the ones the owner liked from ACE-Step (`ace.py`). No Text Model or other GPU work beside it. The owner's verdicts are on the PC's clips (above); these haven't been judged by ear.
+
+| | ACE Music V1 Flash | ACE-Step 1.5 XL, 4B planner |
+|---|---|---|
+| 60 s of music | 28–31 s (39 s the first time) | 167–202 s |
+| 150 s song | 73 s | not compared here |
+| 180 s instrumental | 85 s | |
+| Memory at the most | 9.3–9.4 GB (MLX's own peak) | 26–27 GB (ComfyUI's whole process) |
+| Loading | 1.5 s (3.7 s the first time) | |
+
+- **The length is followed**: 59.0–60.0 s of 60 over 16 clips, 149.1 of 150, 180.0 of 180. The duration is a cap, as with MiniMax Music 3, but mlx-audio also writes it into the model's plan.
+- **The model rewrites the caption.** Before the music it writes a plan (tempo, key, metre, its own caption), and the music follows that. The tavern's lone fiddle, low cello and squeezebox became a lead cello over fingerpicked guitar on both seeds, and the soft Buffet "soaring crescendos". `CAPTION=ours` puts our caption back into the plan before the music is made (out/ace-music-v1-flash-our-caption/, the four instrumentals, two seeds), at the same speed.
+- **Tempo and key**: the model's own program has settings for both, written into the plan; mlx-audio 0.6.11 has no option, so `flash.py` writes them there. So neither of the Mac's sets is Flash's own plan whole, as the PC's is: one has our tempo and key, the other our caption too. Whether the music keeps to them wasn't measured.
+- **Section tags don't reach it** on an instrumental: lyrics that are only tags become "[Instrumental]", so the course has to be in the caption.
+- **The song was sung as written**: Whisper finds every line, the first two only when given that stretch alone, with "quay" heard as "cave". It also hears a wordless voice near the end, after the last chorus.
+- **With the score it writes first**, as ComfyUI's template has it do and `python/music/make.py` now does (these clips were made without): 35–44 s for 60 s of music, still 9.3 GB.
+- **The same three briefs through the app's own code on both machines**, seed 1: the Mac 35–42 s, the PC 38–45 s, with lengths within a second of each other (54.9 s each for the choir). The plans differ, as each machine draws its own.
+- **Its plan can go against a quiet brief.** The slow tavern brief came out at 73 BPM on the Mac and 130 on the PC. In a five-Frame tavern replay through the app, a "restrained, sparse" brief was planned as "intense and virtuosic" at 120 (Mac) and 125 (PC), and a "sparse, slow" one at 158. These briefs name no tempo, while the bench's captions end with one. Not judged by ear yet.
+- Not tried: a score given to it (ABC), 4 and 16 bits, more or fewer loops, and its draft model, which mlx-audio doesn't support.
+
+`out/flash-listen.html` (gitignored) plays them beside ACE-Step's kept clips.
+
+## Steering Flash's tempo (2026-12-15, Mac)
+
+`tempo.py`: briefs as the cue writer writes them, the speed in words only, against three ways of asking for a tempo. First the plan alone, four briefs over seeds 1–8 (`tempo-plans.jsonl`); then 60 s tracks with the score, three briefs over two seeds (`tempo-tracks.jsonl`).
+
+| Way | Planned, over eight seeds |
+|---|---|
+| The brief as it is | 65–158 for the slow and moderate briefs, 130–176 for the fast one |
+| "The tempo is slow." at the end | the same, but for two or three seeds |
+| "62 BPM." at the end, two slow briefs | 62–64 in 3 of 16, 111 in one, 120–130 (about double) in 12 |
+| "90 BPM." at the end | 86–100 in 6 of 8, 176 in two |
+| "145 BPM." at the end | 143 in all 8 |
+
+- **A number steers the tempo; a word doesn't.**
+- **Changing `bpm` in the plan before the score is written** ("pinned") holds it. All six pinned tracks were heard at the tempo asked or double it (123–129 for 62, 89 for 90), as were all six with the number in the brief; of the six without, one was (86 for 90). A beat tracker can't tell a slow pulse from its double, and even pinned, the score doubled the count in two of six.
+- **The tempo doesn't calm the music.** The plan's caption stays its own ("intense and virtuosic" for a sparse, slow brief), and the notes a second don't fall consistently: 2.8, 2.7 and 2.4 for the cold brief (as it is, number, pinned), 2.3, 1.9 and 2.5 for the tavern, 5.4, 4.0 and 5.5 for the opening.
+- **Pinning the tempo can leave it stuck in a loop.** The owner heard it in the tavern's pinned take 2. `loops.py` measures how long a track nearly repeats itself 1–12 s later: there 46 s of 60, the same 5.8 s over and over, against 5 s for the same seed unpinned (its plan was 158 BPM, set to 62). Over 40 s: two of six pinned (the other repeats each second, maybe a steady pulse), one of six with the number in the brief, none of six as they are. Few tracks, but the PC's run on our own plan looped on two of five too.
+- **So the tempo is left to Flash**, unless the owner says otherwise: what steers it costs loops, and didn't calm the music.
+- **ComfyUI could pin it too**, by its nodes (Generate ABC's plan through Regex Replace, then "use supplied plan"); not tried.
+- By ear, only that loop so far: `out/tempo/listen.html` (gitignored).
+
 ## Not checked yet
 
 - **Cover strength** (ACE-Step's `audio_cover_strength`, which ComfyUI's node doesn't take): a weaker cover might keep a Cue's sound where a full one didn't.
