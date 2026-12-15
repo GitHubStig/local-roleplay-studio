@@ -2,11 +2,11 @@
 
 Newest first. The procedure is in [comfyui-upgrade.md](../comfyui-upgrade.md). ComfyUI runs on both machines: the Windows PC renders through it, and the Mac can.
 
-## 0.49.0 — the Windows PC, 2026-12-15
+## 0.49.1 — the Windows PC, 2026-12-15
 
-Reviewed against the commits from v0.48.0 to v0.49.0 (`git log v0.48.0..v0.49.0` in the install, 45 commits), which take in 0.48.1 and 0.48.2. The PC ran those from 2026-12-10 and 2026-12-11 (the install's git reflog) with no review of their own; they're covered here.
+Reviewed against the commits from v0.48.0 to v0.49.1 (`git log v0.48.0..v0.49.1` in the install, 47 commits), which take in 0.48.1, 0.48.2 and 0.49.0. The PC ran 0.48.1 and 0.48.2 from 2026-12-10 and 2026-12-11 (the install's git reflog), and 0.49.0 for a few hours on 2026-12-15, with no review of their own; they're covered here. 0.49.1 adds only PixVerse V7's API nodes and the templates, so the checks below, run on 0.49.0, stand for it.
 
-**Versions**: the owner upgraded the Windows PC to **0.49.0** on 2026-12-15 (Comfy Desktop). The local API reports ComfyUI 0.49.0, frontend 1.61.21, workflow templates 0.11.135, comfy-aimdo 0.6.2, comfy-kitchen 0.2.44 (from 0.2.43), PyTorch 2.13.0+cu130 (unchanged), RTX 4070 12 GB, with the `cudaMallocAsync` allocator. The Mac isn't reviewed here.
+**Versions**: the owner upgraded the Windows PC to **0.49.1** on 2026-12-15 (Comfy Desktop). The local API reports ComfyUI 0.49.1, frontend 1.61.21, workflow templates 0.11.136, comfy-aimdo 0.6.2, comfy-kitchen 0.2.44 (from 0.2.43), PyTorch 2.13.0+cu130 (unchanged), RTX 4070 12 GB, with the `cudaMallocAsync` allocator. The Mac isn't reviewed here.
 
 ### Release items relevant to the app
 
@@ -32,7 +32,7 @@ Krea 2 at 25 steps, warm, as on 0.48: 1.87 s a step (54.9 s), against 1.83 s (53
 
 So Krea 2's and LTX 2.5's sampling came out about a fifth quicker, the whole Krea 2 render 15% and the whole clip 16%. Qwen-Image 2.1 didn't change. The outputs were bit-exact: each picture's pixels and each clip's decoded video and sound were identical in all four passes. The compiler reported 0 graph breaks and 0 rogues throughout. Two passes each, not a bench.
 
-The owner then added `--fast diffusion_graphs` to Comfy Desktop's launch arguments the same day. On Desktop's ComfyUI, Krea 2 at its 8 steps took 18.1 s warm (1.10 s a step), and with its LoRA 17.4 s (1.05 s a step), each picture pixel-identical to the morning's without the flag.
+The owner then added `--fast diffusion_graphs` to Comfy Desktop's launch arguments the same day. On Desktop's ComfyUI, Krea 2 at its 8 steps took 18.1 s warm (1.10 s a step), and with its LoRA 17.4 s (1.05 s a step), each picture pixel-identical to the morning's without the flag. On 0.49.1, with the flag still in its launch arguments, Krea 2 came out pixel-identical again.
 
 Not checked: Wan 2.2, MiniMax H3, SeedVR2, the head finder, FIBO, Ming-Image, Z-Image Turbo, Anima, voices, music, cancelling; LTX 2.5 at Large or 10 s with the flag; the Mac.
 
