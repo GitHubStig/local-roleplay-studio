@@ -90,7 +90,19 @@ So on the 4070 Ming-Image is a little faster than Qwen-Image 2.1, and Kitchen at
 
 ## Ming-Image 0.2 on ComfyUI with an RTX 4070 (2026-12-02)
 
-**Ming-Image 0.2 Design** (inclusionAI, 2026-11-25, MIT; `ming-image-0.2`) is 0.1's 6B DiT and Ling-mini 2.0 encoder retrained, both new files of the same sizes (Comfy-Org's int8 DiT 6.18 GB, w4a8 encoder 12.81 GB; 0.1's VAE). Against 0.1 on ComfyUI 0.47.0 (and again on 0.47.1, the same file), through the app's Ming workflow, three prompts (a still life, two people in a tavern, a lettered sign) at seeds 42 and 7, 832×1216, 12 steps, Ollama unloaded: the same speed (16.7–17.7 s against 17.0–18.7 s), peak VRAM (9.7–11.3 GiB) and RAM left (~2 GiB of 16). 0.2 keeps 0.1's layout for a seed, with better lighting and depth and smoother brushwork; it painted the firelight asked for where 0.1 left it out, and placed a person where asked where 0.1 didn't. The sign right in both; the signature mark stays. Picked by the owner to replace 0.1, which stays until mflux runs 0.2 (open threads). The pictures and timings are in [comfyui-upgrade-log.md](comfyui-upgrade-log.md#0471--the-windows-pc-2026-12-02).
+**Ming-Image 0.2 Design** (inclusionAI, 2026-11-25, MIT; `ming-image-0.2`) is 0.1 with its 6B DiT, connector and heads retrained (the Ling-mini 2.0 encoder and the VAE are 0.1's, by the hashes of inclusionAI's files, 2026-12-15), in new files of the same sizes (Comfy-Org's int8 DiT 6.18 GB, w4a8 encoder 12.81 GB; 0.1's VAE). Against 0.1 on ComfyUI 0.47.0 (and again on 0.47.1, the same file), through the app's Ming workflow, three prompts (a still life, two people in a tavern, a lettered sign) at seeds 42 and 7, 832×1216, 12 steps, Ollama unloaded: the same speed (16.7–17.7 s against 17.0–18.7 s), peak VRAM (9.7–11.3 GiB) and RAM left (~2 GiB of 16). 0.2 keeps 0.1's layout for a seed, with better lighting and depth and smoother brushwork; it painted the firelight asked for where 0.1 left it out, and placed a person where asked where 0.1 didn't. The sign right in both; the signature mark stays. Picked by the owner to replace 0.1, which stays until mflux runs 0.2 (open threads). The pictures and timings are in [comfyui-upgrade-log.md](comfyui-upgrade-log.md#0471--the-windows-pc-2026-12-02).
+
+## Ming-Image 0.2 on mflux (2026-12-15, Mac)
+
+**0.2's weights run on mflux 0.24.0's 0.1 port with no code changes** (M5 Pro, 48 GB). Between inclusionAI's two repos, every config, the tokenizer, the Ling-mini text encoder and the VAE are the same files; only the DiT, connector and heads differ, with the same tensor names, shapes and dtypes. Those three were converted to 8 bits with mflux's own loader and saver, and put beside the text encoder and VAE of `mflux-community/ming-image-0-1-mflux-q8`. The full repo (53 GB) was not downloaded or run, nor the app's mflux generator.
+
+Against 0.1's q8 copy, with `mflux-generate-ming` directly, 832×1216, 12 steps, three made-up prompts (a lettered tavern sign, a festival poster with four texts, two people in a tavern) at seeds 42 and 7, six pictures each, by eye at full size:
+
+- **Lettering**: the sign right in all four. The poster right in both of 0.1's and one of 0.2's; 0.2 at seed 42 wrote the date line twice.
+- **Look**: 0.2's posters are plainer (0.1 adds ornaments, and orange in the lettering). Its night street has more blue in the shadows and its tavern softer brushwork. The people and poses are close to 0.1's.
+- **Signature mark**: in one of 0.2's six (the two people, seed 42), none seen in 0.1's.
+- **Memory**: 21.74 GB peak MLX for both, without `--low-ram`.
+- **Time**: 42 s against 44 s in the first pair, run with no other render going. The later ten (0.2 46–52 s, 0.1 42–44 s) started while the app's queue was running, so they don't compare the two.
 
 ## Ideogram 4.6 on ComfyUI with an RTX 4070 (2026-12-10)
 
