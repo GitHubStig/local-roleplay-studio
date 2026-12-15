@@ -19,11 +19,4 @@ Since ADR 0005 the state is the nine-Section Image Prompt rather than a Scenario
 
 ## Who was in the picture before (2026-10-16)
 
-The case this ADR said to revisit came up with two people: someone who left the picture left the
-Image Prompt, so when an Action brought them back the Text Model described them afresh (dark hair
-came back blonde; docs/bench/two-people). Each Action now also gets everyone pictured before but
-not now, each as their part of the last subject sentence that had them (`peopleAway`), and someone
-brought back is copied from it. The latest three subject sentences were tried first, and lost the
-traveller once five others had come and gone. It's a bounded exception: only who people are, a
-line per person whatever the Session's length, and the Image Prompt is still the state: nothing
-else of earlier Frames is sent.
+The case this ADR said to revisit came up with two people: someone who left the picture left the Image Prompt, so when an Action brought them back the Text Model described them afresh (dark hair came back blonde; docs/bench/two-people). Each Action now also gets everyone pictured before but not now, each as their part of the last subject sentence that had them (`peopleAway`), and someone brought back is copied from it. The latest three subject sentences were tried first, and lost the traveller once five others had come and gone. It's a bounded exception: only who people are, a line per person whatever the Session's length, and the Image Prompt is still the state: nothing else of earlier Frames is sent.

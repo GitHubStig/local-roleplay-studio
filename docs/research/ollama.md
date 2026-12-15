@@ -16,34 +16,13 @@ How Ollama, the Text Model's backend on both machines, pulls, builds, loads and 
 
 ### Pulling GGUFs from Hugging Face
 
-`ollama pull hf.co/{user}/{repo}:{quant}` works for any public GGUF repo. The quant name is case
-insensitive, and the full file name also works as a tag
-([Hugging Face docs](https://huggingface.co/docs/hub/ollama)). Ollama 0.30 added "improved
-performance and GGUF model compatibility through llama.cpp" alongside the MLX engine
-([Ollama blog, 2026-06-05](https://ollama.com/blog)). The installed
-`pdurlej/gemma-4-26B-A4B-it-heretic` is a community Gemma 4 GGUF, and `ollama show` reports
-`gemma4` architecture with thinking levels `false, true` and Apache 2.0. So community Gemma 4
-GGUFs do get thinking control. For each new pull, check `ollama show <name>` for the
-architecture, thinking levels and template before benchmarking.
+`ollama pull hf.co/{user}/{repo}:{quant}` works for any public GGUF repo. The quant name is case insensitive, and the full file name also works as a tag ([Hugging Face docs](https://huggingface.co/docs/hub/ollama)). Ollama 0.30 added "improved performance and GGUF model compatibility through llama.cpp" alongside the MLX engine ([Ollama blog, 2026-06-05](https://ollama.com/blog)). The installed `pdurlej/gemma-4-26B-A4B-it-heretic` is a community Gemma 4 GGUF, and `ollama show` reports `gemma4` architecture with thinking levels `false, true` and Apache 2.0. So community Gemma 4 GGUFs do get thinking control. For each new pull, check `ollama show <name>` for the architecture, thinking levels and template before benchmarking.
 
 ### Building an MLX model from a Heretic checkpoint
 
-Ollama's MLX engine runs safetensors models, and llama.cpp runs GGUFs
-([Ollama blog](https://ollama.com/blog)). `ollama create` can quantize a safetensors import as it
-creates it: `-q, --quantize string  Quantize safetensors model to this level (e.g. nvfp4)`
-(local `ollama create --help`, 0.35.1; the
-[source](https://github.com/ollama/ollama/blob/main/cmd/cmd.go) rejects this for GGUF imports).
-The import itself is a Modelfile with `FROM /path/to/safetensors/directory`
-([import docs](https://github.com/ollama/ollama/blob/main/docs/import.mdx)). Ollama's
-[MLX performance post](https://ollama.com/blog/mlx-performance) (2026-06-11) measured Gemma 4 12B
-and found that NVFP4 "roughly halves the quality loss of 4-bit quantization, relative to
-unquantized BF16" compared with q4_K_M, and "generates about 20% faster than q4_K_M".
+Ollama's MLX engine runs safetensors models, and llama.cpp runs GGUFs ([Ollama blog](https://ollama.com/blog)). `ollama create` can quantize a safetensors import as it creates it: `-q, --quantize string  Quantize safetensors model to this level (e.g. nvfp4)` (local `ollama create --help`, 0.35.1; the [source](https://github.com/ollama/ollama/blob/main/cmd/cmd.go) rejects this for GGUF imports). The import itself is a Modelfile with `FROM /path/to/safetensors/directory` ([import docs](https://github.com/ollama/ollama/blob/main/docs/import.mdx)). Ollama's [MLX performance post](https://ollama.com/blog/mlx-performance) (2026-06-11) measured Gemma 4 12B and found that NVFP4 "roughly halves the quality loss of 4-bit quantization, relative to unquantized BF16" compared with q4_K_M, and "generates about 20% faster than q4_K_M".
 
-Whether `ollama create` accepts a directory that is *already* MLX-quantized, such as
-[ailexleon/gemma-4-12B-it-qat-uncensored-heretic-mlx-4Bit](https://huggingface.co/ailexleon/gemma-4-12B-it-qat-uncensored-heretic-mlx-4Bit)
-(6.77 GB, made with mlx-vlm 0.6.5 from llmfan46's QAT ARA heretic), is **not verified**. The
-create help also lists a `--force` flag to "Continue local creation when MLX validation fails",
-which suggests creation validates the model against the MLX engine.
+Whether `ollama create` accepts a directory that is *already* MLX-quantized, such as [ailexleon/gemma-4-12B-it-qat-uncensored-heretic-mlx-4Bit](https://huggingface.co/ailexleon/gemma-4-12B-it-qat-uncensored-heretic-mlx-4Bit) (6.77 GB, made with mlx-vlm 0.6.5 from llmfan46's QAT ARA heretic), is **not verified**. The create help also lists a `--force` flag to "Continue local creation when MLX validation fails", which suggests creation validates the model against the MLX engine.
 
 ### Memory and context
 
@@ -51,28 +30,13 @@ which suggests creation validates the model against the MLX engine.
 
 ### Structured outputs
 
-Every candidate goes through the same Ollama `format` JSON schema
-([structured outputs](https://github.com/ollama/ollama/blob/main/docs/capabilities/structured-outputs.mdx)).
-The installed MLX (`orcarouter …:mlx-4bit`) and GGUF (`pdurlej …`) models both already produce
-the app's schemas, so both engines handle `format`. No source reports schema reliability for any
-of these specific small models. The harness's Reply and Art cuts are the test. Watch for the two
-Gemma traps already recorded: blank lines until the token cap when yes/no fields come first, and
-runaway whitespace ([text-models.md](text-models.md)).
+Every candidate goes through the same Ollama `format` JSON schema ([structured outputs](https://github.com/ollama/ollama/blob/main/docs/capabilities/structured-outputs.mdx)). The installed MLX (`orcarouter …:mlx-4bit`) and GGUF (`pdurlej …`) models both already produce the app's schemas, so both engines handle `format`. No source reports schema reliability for any of these specific small models. The harness's Reply and Art cuts are the test. Watch for the two Gemma traps already recorded: blank lines until the token cap when yes/no fields come first, and runaway whitespace ([text-models.md](text-models.md)).
 
 ### What `ollama create` can and can't build
 
-**Converting to MLX saves little memory; bits do.** Memory is the weights times the bits per
-weight, and the 4-bit formats store about the same (Q4_K_M about 4.8 bits a weight, NVFP4 about
-4.5): the 12B went from 9.5 GB to 8.1. What MLX buys is speed. Ollama 0.35.1's `create -q` offers
-only `int4`, `int8`, `nvfp4`, `mxfp4` and `mxfp8`, so nothing under 4 bits can be built this way.
+**Converting to MLX saves little memory; bits do.** Memory is the weights times the bits per weight, and the 4-bit formats store about the same (Q4_K_M about 4.8 bits a weight, NVFP4 about 4.5): the 12B went from 9.5 GB to 8.1. What MLX buys is speed. Ollama 0.35.1's `create -q` offers only `int4`, `int8`, `nvfp4`, `mxfp4` and `mxfp8`, so nothing under 4 bits can be built this way.
 
-**mlx-community's ready-made MLX models don't run in Ollama when they're mixtures of experts.**
-`mlx-community/gemma-4-26B-A4B-it-heretic-4bit` (and its 2.6-bit sibling) imported with
-`ollama create` from the folder, but every request failed with "mlx runner failed: layer 0: missing
-MoE expert weights". mlx-vlm, which converted them, splits each layer's experts into three
-quantized matrices (`experts.switch_glu.gate_proj`, `up_proj`, `down_proj`); Ollama's runner wants
-the original layout (`experts.gate_up_proj`, `experts.down_proj`), which only an `ollama create -q`
-from the full-precision weights writes (2026-10-05).
+**mlx-community's ready-made MLX models don't run in Ollama when they're mixtures of experts.** `mlx-community/gemma-4-26B-A4B-it-heretic-4bit` (and its 2.6-bit sibling) imported with `ollama create` from the folder, but every request failed with "mlx runner failed: layer 0: missing MoE expert weights". mlx-vlm, which converted them, splits each layer's experts into three quantized matrices (`experts.switch_glu.gate_proj`, `up_proj`, `down_proj`); Ollama's runner wants the original layout (`experts.gate_up_proj`, `experts.down_proj`), which only an `ollama create -q` from the full-precision weights writes (2026-10-05).
 
 **Qwen4 35B-A3B's MLX uploads are in the same split layout** (2026-12-08, read from their `config.json` and `model.safetensors.index.json`, nothing run). Both [orcarouter/Qwen4-35B-A3B-abliterated-MLX](https://huggingface.co/orcarouter/Qwen4-35B-A3B-abliterated-MLX) (gated; 34 and 43 GB folders, mixed 4–8-bit affine) and [nokeepai/Qwen4-35B-A3B-Unbound-MLX-8bit](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-MLX-8bit) (59.9 GB, 8-bit affine with 208 per-layer overrides) and its [6-bit sibling](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-MLX-6bit) (46.0 GB of weights, also with 208 overrides) store each layer's experts as `mlp.switch_mlp.gate_proj`, `up_proj` and `down_proj`, so they are expected to fail as above. `ollama pull hf.co/…` takes GGUFs only, so an MLX repo would need `hf download` and `ollama create`. A tag on ollama.com shows its engine in the registry manifest (`registry.ollama.ai/v2/<name>/manifests/<tag>`) with no download: one `application/vnd.ollama.image.model` layer is a GGUF, and many `application/vnd.ollama.image.tensor` layers are an MLX build (1,184 for `orcarouter/Qwen3.8-27B-Uncensored:mlx-4bit`). `orcarouter/Qwen4-35B-A3B-abliterated`'s three tags (`latest`, `mix-31g`, `mix-33g`, 30.9–33.1 GB) were all GGUFs then.
 

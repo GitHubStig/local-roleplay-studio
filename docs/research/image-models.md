@@ -7,12 +7,7 @@ The evidence behind the Image Models in [models.md](../models.md): each one's tr
 The Image Model section of models.md as it stood before 2026-10-28, kept for its notes on each model; the current figures are in [models.md](../models.md).
 
 
-**Use Qwen-Image 2.1** (`qwen-image-2.1`, the default since 2026-10-08), 25 steps: the model both
-backends run (mflux on the Mac, ComfyUI on either; "mflux and ComfyUI side by side" in
-[research/comfyui.md](comfyui.md)), and the one measured most here (the steps trial, the
-step cache and Viggle's turbo, below). On the Mac at 832×1216: 96.5 s with mflux, 55.7 s with the step cache;
-on the RTX 4070 through ComfyUI, ~21 s. For speed on a Mac alone, FLUX.2 Klein 4B (`flux2-klein-4b`,
-4 steps, ~10–13 s) was the default until then; ComfyUI runs it too since 2026-10-15 (below).
+**Use Qwen-Image 2.1** (`qwen-image-2.1`, the default since 2026-10-08), 25 steps: the model both backends run (mflux on the Mac, ComfyUI on either; "mflux and ComfyUI side by side" in [research/comfyui.md](comfyui.md)), and the one measured most here (the steps trial, the step cache and Viggle's turbo, below). On the Mac at 832×1216: 96.5 s with mflux, 55.7 s with the step cache; on the RTX 4070 through ComfyUI, ~21 s. For speed on a Mac alone, FLUX.2 Klein 4B (`flux2-klein-4b`, 4 steps, ~10–13 s) was the default until then; ComfyUI runs it too since 2026-10-15 (below).
 
 | Model | Time per image | Notes |
 |---|---|---|
@@ -29,34 +24,17 @@ on the RTX 4070 through ComfyUI, ~21 s. For speed on a Mac alone, FLUX.2 Klein 4
 | FIBO 1.5 (8-bit) | 512×512: ~82 s (6 steps) | Added 2026-10-12 (mflux 0.22). Bria's distilled FIBO (DMD, then DMD-R for realism): 4–6 steps at guidance 1, against FIBO's 50 at 5, so the app passes both (mflux reads it as FIBO); the test render bore them out. mflux-community's saved 8-bit copy (14 GB; CC BY-NC like FIBO). Trained on long JSON captions: a prose Image Prompt is first written out as one by FIBO's own VLM (`briaai/FIBO-vlm`, 8.3 GB, always seed 42), freed before rendering. The 6 steps took ~14 s of the 82; the rest is loading both models and the VLM writing, not timed apart. Peak memory footprint 28.7 GB. Reads up to 2048 tokens. One test scene from prose: everything described, the sign's lettering right but partly hidden behind a carved stag. **Quoted lines break it** (2026-10-12): the VLM copies a prompt's straight double quotes (a speech bubble's line) into its JSON unescaped, and mflux fails on the JSON (`JSONDecodeError`), whatever the seed (the VLM's is fixed at 42 in mflux anyway; the Frame's seed reaches only the render). The app sends FIBO curly quotes instead; the Frame that failed then rendered (832×1216: 131 s, 37.3 GB peak), its bubbles' lines legible. Removed from the app 2026-11-05, superseded by FIBO 2.0, which takes prose without a VLM ([ADR 0033](../adr/0033-no-json-captions-from-the-art-agent.md)). |
 | Ideogram 4 (8-bit) | 512×512: ~57 s (20 steps) · ~36 s (12) | Added 2026-10-11 (mflux 0.22). A typography model. Runs mflux-community's saved 8-bit copy (26 GB): the same size as the FP8 original, without dequantizing at each step. Gated: accept its terms on Hugging Face and `hf auth login` once. Peak memory ~30.4 GB. A preset sets the steps (and its guidance schedule): Steps offers its three, 12 (turbo), 20 (the default) and 48 (quality). **Needs JSON captions**: from prose it stamped a line of garbled lettering across the middle of the picture (both presets); the same scene as a JSON caption came out clean, sign spelled right. Captions from the Art Agent were decided against ([ADR 0033](../adr/0033-no-json-captions-from-the-art-agent.md)). |
 
-Ming-Image and Ideogram 4 were timed on the 48 GB Mac (2026-10-11; FIBO 1.5 2026-10-12; mflux 0.22, seed 42, with the
-app's own arguments, `--low-ram` included): one image each, wall time including loading, with no
-Text Model loaded; peak is macOS's peak memory footprint. Timings for the four before those are one test image each (2026-09-25, 48 GB Mac, no quantization,
-including model loading), not a comparison of how well they follow the prompt or keep a
-subject consistent. FLUX.2 Klein 9B (added 2026-09-29) is about twice as slow as 4B and needs twice
-the memory, which next to gemma4 on a 48 GB Mac is tight.
+Ming-Image and Ideogram 4 were timed on the 48 GB Mac (2026-10-11; FIBO 1.5 2026-10-12; mflux 0.22, seed 42, with the app's own arguments, `--low-ram` included): one image each, wall time including loading, with no Text Model loaded; peak is macOS's peak memory footprint. Timings for the four before those are one test image each (2026-09-25, 48 GB Mac, no quantization, including model loading), not a comparison of how well they follow the prompt or keep a subject consistent. FLUX.2 Klein 9B (added 2026-09-29) is about twice as slow as 4B and needs twice the memory, which next to gemma4 on a 48 GB Mac is tight.
 
 ## On ComfyUI with an RTX 4070: four Image Models (2026-10-15)
 
-Three Image Models joined Qwen-Image 2.1 on ComfyUI, each from ComfyUI's own template
-(`workflows/` in `server/images/comfyui/`), with Comfy-Org's files:
+Three Image Models joined Qwen-Image 2.1 on ComfyUI, each from ComfyUI's own template (`workflows/` in `server/images/comfyui/`), with Comfy-Org's files:
 
-- **Qwen-Image 2.1 Turbo** (`qwen-image-2.1-turbo`): Qwen's own distilled DiT
-  (`qwen_image_2.1_turbo_int8_convrot`, 7.3 GB), not mflux's Viggle LoRA (a separate Image Model,
-  `qwen-image-2.1-viggle`). It shares Qwen-Image 2.1's text encoder and VAE. The template fixes 8
-  steps (`ManualSigmas`), so Steps offers only 8, and adds `QwenImage21Cache` (the prompt's part of
-  each step kept rather than recomputed). The template's optional prompt rewriter is left out.
-- **FLUX.2 Klein 4B** (`flux-2-klein-4b`, 7.8 GB, bf16: Comfy-Org has no smaller build): the
-  template's distilled half, 4 steps.
-- **Z-Image Turbo** (`z_image_turbo_int8_convrot`, 6.2 GB): 8 steps. Its template names the fp8
-  Qwen3 4B, but the bf16 one Klein uses (`qwen_3_4b`, 8.0 GB) is the same file in both of Comfy-Org's
-  repos, so one download serves both.
+- **Qwen-Image 2.1 Turbo** (`qwen-image-2.1-turbo`): Qwen's own distilled DiT (`qwen_image_2.1_turbo_int8_convrot`, 7.3 GB), not mflux's Viggle LoRA (a separate Image Model, `qwen-image-2.1-viggle`). It shares Qwen-Image 2.1's text encoder and VAE. The template fixes 8 steps (`ManualSigmas`), so Steps offers only 8, and adds `QwenImage21Cache` (the prompt's part of each step kept rather than recomputed). The template's optional prompt rewriter is left out.
+- **FLUX.2 Klein 4B** (`flux-2-klein-4b`, 7.8 GB, bf16: Comfy-Org has no smaller build): the template's distilled half, 4 steps.
+- **Z-Image Turbo** (`z_image_turbo_int8_convrot`, 6.2 GB): 8 steps. Its template names the fp8 Qwen3 4B, but the bf16 one Klein uses (`qwen_3_4b`, 8.0 GB) is the same file in both of Comfy-Org's repos, so one download serves both.
 
-Measured on the Windows PC (RTX 4070 12 GB, 16 GB of RAM, ComfyUI 0.40.0), through the app's own
-ComfyUI generator: one picture each at 832×1216, seed 42, one prose prompt (the tavern scenario's
-opening: two people, rain, firelight), ComfyUI's models freed before each, Ollama unloaded. The
-second of two passes (the first ran while a download was still writing to the disk, and was up to
-twice as slow):
+Measured on the Windows PC (RTX 4070 12 GB, 16 GB of RAM, ComfyUI 0.40.0), through the app's own ComfyUI generator: one picture each at 832×1216, seed 42, one prose prompt (the tavern scenario's opening: two people, rain, firelight), ComfyUI's models freed before each, Ollama unloaded. The second of two passes (the first ran while a download was still writing to the disk, and was up to twice as slow):
 
 | Model | Steps | From cold | Sampling and decoding | What it drew |
 |---|---|---|---|---|
@@ -65,19 +43,13 @@ twice as slow):
 | FLUX.2 Klein 4B | 4 | 9.8 s | 3.0 s | everything, but an old grey innkeeper, resting rather than polishing; the most cartoon-like |
 | Z-Image Turbo | 8 | 11.4 s | 4.8 s | everything, illustrated; rain falling inside the tavern too |
 
-"From cold" includes loading the models from disk; the rest of it is loading and the text encoder.
-ComfyUI filled the card for every model (~11.6 GB peak VRAM in each), so VRAM doesn't tell them
-apart. Not checked: keeping a subject consistent across Frames, prompts from tags, or more than one
-picture each.
+"From cold" includes loading the models from disk; the rest of it is loading and the text encoder. ComfyUI filled the card for every model (~11.6 GB peak VRAM in each), so VRAM doesn't tell them apart. Not checked: keeping a subject consistent across Frames, prompts from tags, or more than one picture each.
 
 ## FLUX.3 Klein on ComfyUI with an RTX 4070 (2026-10-16)
 
 **FLUX.3 Image Klein** (`flux3-klein`), added with ComfyUI 0.41 ([research/comfyui.md](comfyui.md), "Image Models built into ComfyUI"): BFL's distilled checkpoint (`flux3_image_klein_sd_int8_convrot`, 5.4 GB) with its Qwen3-VL-4B encoder (`qwen3vl_4b_int8_convrot`, 4.5 GB) and FLUX.2's VAE, 16 steps, no guidance, no prompt upsampler. Gated on Hugging Face (`black-forest-labs/flux-3-image-klein-comfy`: accept the FLUX Kommunity License).
 
-Measured on the Windows PC (ComfyUI 0.41.1), through the app's own ComfyUI generator: one prose
-prompt written from the tavern scenario (Kael behind the bar with the letter, the traveller in the
-doorway, the lamp, the rainy window, the scenario's style), seed 42, 832×1216, each from cold (the
-generator frees ComfyUI's models after a render), Ollama unloaded, one after another:
+Measured on the Windows PC (ComfyUI 0.41.1), through the app's own ComfyUI generator: one prose prompt written from the tavern scenario (Kael behind the bar with the letter, the traveller in the doorway, the lamp, the rainy window, the scenario's style), seed 42, 832×1216, each from cold (the generator frees ComfyUI's models after a render), Ollama unloaded, one after another:
 
 | Model | Steps | From cold | From step 1 | What it drew |
 |---|---|---|---|---|
@@ -85,10 +57,7 @@ generator frees ComfyUI's models after a render), Ollama unloaded, one after ano
 | FLUX.2 Klein 4B | 4 | 10.5 s | 3.3 s | everything; the scars as cuts on his face; her in a long coat and trousers, more modern than 18th-century |
 | Qwen-Image 2.1 Turbo | 8 | 13.7 s | 4.9 s | everything, the darkest and most chiaroscuro; the letter held up in his hands |
 
-So FLUX.3 Klein costs about as much as the other quick models on the 4070, and needs no step
-setting changed. Not checked: the Mac (ComfyUI or mflux), keeping a subject consistent across
-Frames, tags, more than one seed, and whether the Text Model's Image Prompts are full enough
-captions without BFL's upsampler (this prompt was, by hand).
+So FLUX.3 Klein costs about as much as the other quick models on the 4070, and needs no step setting changed. Not checked: the Mac (ComfyUI or mflux), keeping a subject consistent across Frames, tags, more than one seed, and whether the Text Model's Image Prompts are full enough captions without BFL's upsampler (this prompt was, by hand).
 
 ## MOSS-Image on ComfyUI with an RTX 4070 (2026-10-19)
 
@@ -302,10 +271,7 @@ Two Image Models render Qwen-Image 2.1 in about half its time: **Viggle's turbo 
 
 ## How much of the Image Prompt each model reads (2026-10-09)
 
-mflux tokenizes the prompt, inside each model's own template or chat template, and silently cuts it
-at a fixed length (mflux 0.22, from each model's weight definition). Counted with mflux's own
-tokenizers on the Mac, over the 37 Image Prompts in the local Sessions (35 from Roleplays' Art
-Agent, 2 from a Chain; 120–380 words, median 253 for the Roleplays):
+mflux tokenizes the prompt, inside each model's own template or chat template, and silently cuts it at a fixed length (mflux 0.22, from each model's weight definition). Counted with mflux's own tokenizers on the Mac, over the 37 Image Prompts in the local Sessions (35 from Roleplays' Art Agent, 2 from a Chain; 120–380 words, median 253 for the Roleplays):
 
 | Image Model | Cut at (tokens) | Template | Median prompt | Longest | Cut |
 |---|---|---|---|---|---|
@@ -324,13 +290,8 @@ Agent, 2 from a Chain; 120–380 words, median 253 for the Roleplays):
 \* Counted 2026-10-16 on the Mac (mflux 0.22, the same method) over a different, shorter set: the 198 Image Prompts in `docs/bench/two-people/prompts/`, from the public tavern scenario (99–307 words, median 185). Every count includes the template.
 
 - **Qwen-Image 2.1, the default, reads all of every prompt**, with room for four times as much.
-- **Klein and Z-Image already lose the end of the longest** (a 380-word Roleplay picture, by 7–11
-  tokens). The end is the **art style**, as every Image Prompt ends with it (ADR 0005), so those
-  are the words a 512-token model drops first.
-- **The caps allow more than was seen**: seven sentences of up to 280 characters each come to about
-  450 tokens on their own, before the identities and the style, so a busy Frame with both people
-  could reach ~600. A Storyboard Frame adds an identity for each person it shows (up to three); no
-  Storyboard was saved here to measure.
+- **Klein and Z-Image already lose the end of the longest** (a 380-word Roleplay picture, by 7–11 tokens). The end is the **art style**, as every Image Prompt ends with it (ADR 0005), so those are the words a 512-token model drops first.
+- **The caps allow more than was seen**: seven sentences of up to 280 characters each come to about 450 tokens on their own, before the identities and the style, so a busy Frame with both people could reach ~600. A Storyboard Frame adds an identity for each person it shows (up to three); no Storyboard was saved here to measure.
 - **ComfyUI cuts nothing** (checked 2026-10-16 in ComfyUI 0.41.1's code, `comfy/text_encoders/`, on the PC): every text encoder the app uses on it sets `max_length=99999999`, unpadded: Qwen3-VL 8B for Qwen-Image 2.1 and its Turbo, Qwen3-VL 4B for FLUX.3 Klein, Qwen3 4B for FLUX.2 Klein 4B and Z-Image Turbo; and past a tokenizer's length ComfyUI starts another chunk rather than cutting (`sd1_clip.py`). So on ComfyUI the whole prompt is always read; the cuts above are mflux's.
 - **None of the bench's prompts is cut by the five models added since** (2026-10-16). Their longest, 297 words from a long Chain, is 414–435 tokens. But that set is shorter than the Sessions'.
 - **Z-Image (full) reads like Z-Image Turbo**: the same token ids over all the bench's prompts, the same 8-token template, the same cut at 512 (`z_image_weight_definition.py`). So it would also lose the end, the art style, of the longest Session prompt.
@@ -340,8 +301,7 @@ Agent, 2 from a Chain; 120–380 words, median 253 for the Roleplays):
 - **FIBO 1.5 cuts the caption, not the prose**: FIBO's VLM (`FiboVLM.generate`) reads the whole prose prompt in an 11-token template, uncut (the 1024 in its weight definition isn't used on that path). It writes a JSON caption of up to 4096 tokens, and FIBO's text encoder reads that caption, without a template, cut at 2048 (`fibo_weight_definition.py`, `fibo_text_encoder/prompt_encoder.py`). How long the captions run wasn't measured: the app doesn't keep them, and counting them needs the VLM run on each prompt.
 - A limit is set by the model's text encoder and by mflux's or ComfyUI's code, so it changes only with a new model or an upgrade of either: check again then, as above (mflux 0.22, ComfyUI 0.41.1).
 
-"About 250 words" (2026-09-27) was a measure of what the Art Agent wrote, not a target; the limit
-in force is the 280-character cap per sentence (`FIELD_LENGTH`, `server/roleplay/art.ts`).
+"About 250 words" (2026-09-27) was a measure of what the Art Agent wrote, not a target; the limit in force is the 280-character cap per sentence (`FIELD_LENGTH`, `server/roleplay/art.ts`).
 
 ## Qwen-Image 2.1 Edit: fixing a hand with a painted mask (2026-10-23, Mac)
 
@@ -525,42 +485,19 @@ Not checked: more prompts, pictures and seeds, edits with nothing painted, and r
 
 ## Upscaler
 
-Upscale uses **SeedVR2 7B** by default (`seedvr2-7b`, `mflux-upscale-seedvr2 --resolution 2048`);
-3B can be chosen in **Settings → Upscaler**. From a
-512×512 image to 2048×2048: 7B ~46 s, 3B ~41 s, most of it loading the model (832×1216 to
-2048×2992 with 7B: 64–66 s, through the app or the CLI alike, 2026-10-07; the upscale itself ~15 s); both add real
-texture (fabric weave, skin) over plain resizing, 7B slightly cleaner. Peak memory ~39 GB for
-either, so, like the larger Image Models, it can push a 48 GB Mac into swap next to gemma4.
+Upscale uses **SeedVR2 7B** by default (`seedvr2-7b`, `mflux-upscale-seedvr2 --resolution 2048`); 3B can be chosen in **Settings → Upscaler**. From a 512×512 image to 2048×2048: 7B ~46 s, 3B ~41 s, most of it loading the model (832×1216 to 2048×2992 with 7B: 64–66 s, through the app or the CLI alike, 2026-10-07; the upscale itself ~15 s); both add real texture (fabric weave, skin) over plain resizing, 7B slightly cleaner. Peak memory ~39 GB for either, so, like the larger Image Models, it can push a 48 GB Mac into swap next to gemma4.
 
-**`--low-ram` on SeedVR2** (2026-10-09, Mac, mflux 0.22, 7B, a 1024×1024 picture to 2048×2048,
-twice each): **57 s and 20.1 GB with it, against 45–47 s and 36.4–36.5 GB without**, the same
-picture to the pixel. Unlike the Image Models it costs time, about 25%, but it nearly halves the
-peak, so the app passes it to every upscale too.
+**`--low-ram` on SeedVR2** (2026-10-09, Mac, mflux 0.22, 7B, a 1024×1024 picture to 2048×2048, twice each): **57 s and 20.1 GB with it, against 45–47 s and 36.4–36.5 GB without**, the same picture to the pixel. Unlike the Image Models it costs time, about 25%, but it nearly halves the peak, so the app passes it to every upscale too.
 
-**On ComfyUI with an RTX 4070** (2026-10-07; Comfy-Org's fp8 builds, ComfyUI's built-in SeedVR2):
-512×512 to 2048×2048 in **9.5 s with 7B, 7.9 s with 3B**, about 5× the Mac; 832×1216 to 2048×2992
-in 11–14 s. Settings → "Upscale with" can send Upscale there from a Mac rendering with mflux. Its
-colour correction is `lab`: without it the result came out 11% darker. Details in
-[research/comfyui.md](comfyui.md).
+**On ComfyUI with an RTX 4070** (2026-10-07; Comfy-Org's fp8 builds, ComfyUI's built-in SeedVR2): 512×512 to 2048×2048 in **9.5 s with 7B, 7.9 s with 3B**, about 5× the Mac; 832×1216 to 2048×2992 in 11–14 s. Settings → "Upscale with" can send Upscale there from a Mac rendering with mflux. Its colour correction is `lab`: without it the result came out 11% darker. Details in [research/comfyui.md](comfyui.md).
 
-Model loading is only ~5 s of an image, so keeping the Image Model loaded in a separate process
-isn't worth it yet ([open-threads.md](../open-threads.md)).
+Model loading is only ~5 s of an image, so keeping the Image Model loaded in a separate process isn't worth it yet ([open-threads.md](../open-threads.md)).
 
 ## Memory, and Python
 
-The Text Model and the Image Model share the Mac's memory. gemma4 31B (~19 GB) plus FLUX.2 Klein
-(~10.5 GB at 512 px, ~17.6 GB at 832×1216) fits comfortably on a large-memory Mac; on a smaller
-one, use the 512 px sizes. The larger Image Models (Krea 2, Qwen-Image 2.1, Boogu, ERNIE) peak
-at 25–39 GB even at 512 px: next to gemma4 on a 48 GB Mac they can push the system into swap.
+The Text Model and the Image Model share the Mac's memory. gemma4 31B (~19 GB) plus FLUX.2 Klein (~10.5 GB at 512 px, ~17.6 GB at 832×1216) fits comfortably on a large-memory Mac; on a smaller one, use the 512 px sizes. The larger Image Models (Krea 2, Qwen-Image 2.1, Boogu, ERNIE) peak at 25–39 GB even at 512 px: next to gemma4 on a 48 GB Mac they can push the system into swap.
 
-**Python's version doesn't change memory or speed** (2026-10-01, uv's Python 3.14.4 against
-3.11.15, same Mac, nothing else loaded): FLUX.2 Klein 4B at 512 px peaked at 10.53 GB on both and
-rendered in ~4.0 s against ~4.4 s (within `uv run`'s own overhead); Higgs TTS 3 peaked at 10.1 GB
-on both and spoke the same three lines in 2.55–2.84 s on both. The work runs in MLX's compiled
-code on the GPU; Python only drives it. The memory is the models' weights: see the memory
-headroom thread in [open-threads.md](../open-threads.md). mflux, mlx-audio and the voice service run
-on uv's own Python (`--managed-python`, `python-preference = "only-managed"`), apart from any
-other Python on the Mac.
+**Python's version doesn't change memory or speed** (2026-10-01, uv's Python 3.14.4 against 3.11.15, same Mac, nothing else loaded): FLUX.2 Klein 4B at 512 px peaked at 10.53 GB on both and rendered in ~4.0 s against ~4.4 s (within `uv run`'s own overhead); Higgs TTS 3 peaked at 10.1 GB on both and spoke the same three lines in 2.55–2.84 s on both. The work runs in MLX's compiled code on the GPU; Python only drives it. The memory is the models' weights: see the memory headroom thread in [open-threads.md](../open-threads.md). mflux, mlx-audio and the voice service run on uv's own Python (`--managed-python`, `python-preference = "only-managed"`), apart from any other Python on the Mac.
 
 ## Qwen-Image 2.1 Turbo's text encoder stored twice (open thread)
 
