@@ -95,7 +95,7 @@ The danger shape was also picked for a wary moment and a hollow one. Its wording
 
 ### Would a better writer do better freely?
 
-The owner asked for the test (2026-11-09), since adapted captions could hold back a better Text Model: Claude wrote the same eight moments by hand, from what the cue writer sees (the Score, the reading and the line), with the bench's findings in mind, choosing its own tempos and keys ([by-hand.jsonl](by-hand.jsonl)). Two seeds each, on the PC. By ear (the owner):
+The owner asked for the test (2026-11-09), since adapted captions could hold back a better Text Model: Claude wrote the same eight moments by hand, from what the cue writer sees (the Score, the reading and the line), with the bench's findings in mind, choosing its own tempos and keys (`by-hand.jsonl`, in `406d2f0`). Two seeds each, on the PC. By ear (the owner):
 
 - Opening, wary: "both works, slow but works, feel safe". A half-remembered tune: "weird foreground tune", "passable".
 - Bolted door: the same four notes "over and over till the end", though the take where it lasts half the time is better.
@@ -103,7 +103,7 @@ The owner asked for the test (2026-11-09), since adapted captions could hold bac
 - Awe: "notes too high", "hovering on celebrative", "not really awe", no choir heard. Rising: "so so, passable", the second seed better.
 - A personal ache: "fancy restaurant music, no ache". A brief lightness: "both decent".
 
-**About level with the adapted captions, and no better**: free writing by a stronger writer hit the same walls. So the limit isn't only Gemma's: ACE-Step takes direction loosely, and awe and a heard choir haven't come reliably from anyone's words. Asked plainly for a tune, a repeated figure or a clearly heard choir, it does the first too much and not always the last. The adapted captions stay, and the rules are kept in [rules-prompt.md](rules-prompt.md) to try again with any new Text Model or music model, by ear.
+**About level with the adapted captions, and no better**: free writing by a stronger writer hit the same walls. So the limit isn't only Gemma's: ACE-Step takes direction loosely, and awe and a heard choir haven't come reliably from anyone's words. Asked plainly for a tune, a repeated figure or a clearly heard choir, it does the first too much and not always the last. The adapted captions stay, and the rules are in `406d2f0` (`rules-prompt.md`), for a music model that can't plan for itself.
 
 **New for judging**: a Cue is heard as a change from the one before, not alone, so a fight can be right alone and too strong after the tavern. Isolated clips can't test that, which is one more reason to judge the rest in play.
 

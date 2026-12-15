@@ -10,7 +10,7 @@
  * Writes `out/<label>.jsonl`: every change in the Director's runs at seeds 1-4, each at two seeds.
  */
 import { join } from 'node:path'
-import { cleanCue, cueMessages, cueSchema, CUE_SECONDS, behaviourOf } from '../../../server/roleplay/music/director.ts'
+import { cleanCue, cueMessages, cueSchema, CUE_SECONDS } from '../../../server/roleplay/music/director.ts'
 import { chatRoleplayModel } from '../../../server/roleplay/model.ts'
 import type { Cue, RoleplaySession } from '../../../shared/roleplay.ts'
 import { textBackend } from '../../../server/text/backend.ts'
@@ -44,7 +44,7 @@ for (const run of [1, 2, 3, 4]) {
         const start = performance.now()
         try {
           const messages = await cueMessages(session, frame.index, previous, { ...frame, decision: 'transition' })
-          if (other) messages[0] = { ...messages[0], content: other.replaceAll('{{seconds}}', String(CUE_SECONDS)).replaceAll('{{behaviour}}', await behaviourOf(session)) }
+          if (other) messages[0] = { ...messages[0], content: other.replaceAll('{{seconds}}', String(CUE_SECONDS)) }
           const { values } = await model.writeCue(messages, cueSchema, AbortSignal.timeout(180_000))
           const cue = cleanCue(values)
           took.push((performance.now() - start) / 1000)

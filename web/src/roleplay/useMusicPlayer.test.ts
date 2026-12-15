@@ -46,9 +46,6 @@ describe('musicAt', () => {
     expect(musicAt(session, at('playing'))).toEqual({ file: 'a.flac', entry: 'gentle' })
     expect(musicAt(session, at('sharp'))).toEqual({ file: 'b.flac', entry: 'sharp' })
   })
-  it('gives two Frames of one Cue the same track', () => {
-    expect(musicAt(session, at('playing'))?.file).toBe(musicAt(session, at('playing'))?.file)
-  })
   it('says silence for a silence', () => {
     expect(musicAt(session, at('silent'))).toEqual({ file: null, entry: 'gentle' })
   })

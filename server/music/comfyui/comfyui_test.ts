@@ -117,7 +117,7 @@ Deno.test("Flash's missing checkpoint is named before anything is queued", () =>
     }
   }))
 
-Deno.test('Music needs a ComfyUI: with none, it says where to add one', async () => {
+Deno.test('Music with no Backend to make it says where to add one', async () => {
   const music = musicBackends({
     comfyui: () => {
       throw new Error('not reached')

@@ -444,7 +444,7 @@ def comfyui_memory():
     gb = 1024 ** 3
     try:
         if sys.platform == 'win32':
-            import psutil  # here, as analyse.py runs this file for its captions without psutil
+            import psutil  # here, as only this needs it
             pid = next(c.pid for c in psutil.net_connections('tcp')
                        if c.status == psutil.CONN_LISTEN and c.laddr.port == PORT)
             process = psutil.Process(pid).memory_info()
