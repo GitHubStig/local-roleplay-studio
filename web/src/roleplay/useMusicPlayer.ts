@@ -101,7 +101,9 @@ export function useMusicPlayer(opts: {
 
   function follow() {
     if (!playing.value || away) return
-    ctx ??= new AudioContext()
+    // Longer buffers: with the browser's usual short ones, made for games, the music popped on a busy
+    // page (2026-12-15). It needn't start to the millisecond.
+    ctx ??= new AudioContext({ latencyHint: 'playback' })
     if (!engine) {
       engine = new MusicEngine(ctx, load)
       engine.setVolume(volume.value)
