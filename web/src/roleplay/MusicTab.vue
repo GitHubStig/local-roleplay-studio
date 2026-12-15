@@ -41,6 +41,8 @@ const props = defineProps<{
   frame: RoleplayFrame | null
   /** The Frame's music is being directed, or waits to be. */
   directing?: boolean
+  /** The whole Roleplay is being scored, or waits to be. */
+  scoringAll?: boolean
   /** The Frames whose Cue's music is being made, or waits to be. */
   makingMusic?: readonly number[]
   /** Where the track playing is, if the music is on. */
@@ -50,6 +52,8 @@ const emit = defineEmits<{
   saved: [session: RoleplaySession]
   /** Direct the music at this Frame (again). */
   direct: [index: number]
+  /** Score the Roleplay: every Frame's music, with hindsight. */
+  scoreAll: []
   /** Go to this Frame. */
   go: [index: number]
   /** Make the music of the Cue beginning on this Frame, or a new take of it. */
@@ -445,9 +449,17 @@ defineExpose({ flush })
           <p v-else class="mt-1 text-muted">Silence</p>
         </div>
       </template>
-      <p v-else-if="!directing" class="text-muted">
-        Not directed yet: Score as you play directs each new reply, Direct does this one, and Score
-        the Roleplay does them all.
+      <p v-else-if="scoringAll" class="text-muted" data-not-directed>Scoring the Roleplay…</p>
+      <p v-else-if="!directing" class="text-muted" data-not-directed>
+        Not directed yet: Score as you play directs each new reply, Direct does this one, and
+        <button
+          type="button"
+          class="underline hover:text-fg"
+          title="Score every Frame's music with hindsight, as a film is scored once it's cut"
+          data-score-all-link
+          @click="emit('scoreAll')"
+        >Score the Roleplay</button>
+        does them all.
       </p>
     </section>
 

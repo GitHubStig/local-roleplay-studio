@@ -1263,6 +1263,23 @@ describe('RoleplayView', () => {
     await useFeatures().refreshFeatures()
   })
 
+  it('scores the whole Roleplay from the Music tab too, where a Frame says it is not directed', async () => {
+    vi.mocked(api.getSettings).mockResolvedValue({ features: ALL_ON, music: true } as api.Settings)
+    await useFeatures().refreshFeatures()
+    vi.mocked(api.queueJob).mockReset().mockResolvedValue([
+      job({ kind: 'score-roleplay', status: 'running', frameIndex: 0 }),
+    ])
+    const { wrapper } = await mountIt()
+    await wrapper.find('[data-open-music]').trigger('click')
+    expect(wrapper.find('[data-score-all-link]').text()).toBe('Score the Roleplay')
+    await wrapper.find('[data-score-all-link]').trigger('click')
+    await flushPromises()
+    expect(api.queueJob).toHaveBeenCalledWith('r1', 'score-roleplay', 0)
+    expect(wrapper.find('[data-not-directed]').text()).toBe('Scoring the Roleplay…')
+    vi.mocked(api.getSettings).mockResolvedValue({ features: ALL_ON } as api.Settings)
+    await useFeatures().refreshFeatures()
+  })
+
   it('scores the whole Roleplay with hindsight in the ⋯ menu, once confirmed if it has Cues', async () => {
     const off = await mountIt()
     await openMenu(off.wrapper, '[data-more]')
