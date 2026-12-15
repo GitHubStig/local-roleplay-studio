@@ -1,6 +1,6 @@
 # Music in play: what's left
 
-What playing with music has shown, and what was planned and not built, kept for when music is worked on again (2026-11-22). How music works now is in [design/music.md](../design/music.md); the models in [music-models.md](music-models.md), the Music Director in [music-director.md](music-director.md). The short list is in [open-threads.md](../open-threads.md). What's below was found with ACE-Step 1.5, which ACE Music V1 Flash replaced on 2026-12-15 ([ADR 0047](../adr/0047-the-music-model-plans-for-itself.md)): judge it again with Flash.
+What playing with music has shown, and what was planned and not built, kept for when music is worked on again (2026-11-22). How music works now is in [design/music.md](../design/music.md); the models in [music-models.md](music-models.md), the Music Director in [music-director.md](music-director.md). The short list is in [open-threads.md](../open-threads.md). What's below was found with ACE-Step 1.5. With ACE Music V1 Flash in its place ([ADR 0047](../adr/0047-the-music-model-plans-for-itself.md)), the owner scored a 100-Frame Roleplay again and listened (2026-12-15): "it's not the best but it'll do". So the fit is no longer an open thread; this is where to start if it's taken up again.
 
 ## What still fits badly
 
@@ -14,6 +14,7 @@ Where to start, in this order:
 - **Awe.** Heaven has never come out as awe, from anyone's words: "not awe", "churchlike but ok", "celebrative".
 - **How strongly danger comes in.** The fight's thriller score was "too strong or actiony" after the tavern, and its take on the PC "neither". Perhaps a track should start later, as the Mac's was "good 40 sec in".
 - **A steer's limits.** With ACE-Step, "slower" did nothing, as Cues were already at the slow tempo. Flash picks its own tempo and instruments from the brief, so whether a steer gets through isn't known.
+- **With Flash**: whether awe needs the images the plainer brief took out (the owner preferred the old wording for Heaven's door), and a Track stuck in a loop, one of 60, which the app could find and make again as the bench's `loops.py` does ([bench](../bench/music-models/README.md#screening-tracks-for-loops-2026-12-15)).
 - **A choir under a spoken line.** Not yet heard together. If it's a problem: lower the music further under a line when the Cue has voices, or have the cue writer avoid them while lines are spoken.
 - **On the PC itself:** the player, the music job and the steer box haven't been run with the app's server and browser on Windows, only its ComfyUI from the Mac.
 
