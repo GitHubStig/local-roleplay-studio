@@ -116,3 +116,36 @@ The owner asked for the test (2026-11-09), since adapted captions could hold bac
 The hired-killer replay through the app, with its pictures, by the owner (2026-11-09): "music sounds good but doesn't really match what's going on in the story". Reading its Cues showed why: the Director read each moment well, but a caption kept almost whole kept its own feeling, so the opening, the barred door and the cold confession had nearly one caption ("warmer but still hushed"), and the aftermath of an attempted murder went "giving way to peace". Keeping a liked caption kept its story too.
 
 So a shape now keeps only the course and production, its feeling left in brackets for the Text Model to fill from the reading, and nothing has to turn warm or end at peace. A shape for a threat that hasn't broken out (`uneasy`) was added, not from a clip the owner liked, and danger is kept to violence that has. Written over that story's Cues in the Session itself, at the owner's word; not yet heard. The model fills brackets with a little of the story at times ("the hidden blade", "the storm outside"), which the old rules forbade.
+
+## Briefs for ACE Music V1 Flash, and plainer ones (2026-12-15, Mac)
+
+`briefs.ts` writes each change's brief with the app's own call, from the same saved stories and readings (204 calls: seeds 1–8, Gemma 4 26B); `briefs.py` has Flash plan each one, without making the music, and counts by word searches.
+
+The plainer prompt changes one passage of `cue.md`: say what plays and how, as you'd ask a musician in the room; no images or comparisons; a calm or restrained Cue said to be quiet, with no word of force; a sparse one, few notes with space between.
+
+| | The prompt now | Plainer |
+|---|---|---|
+| Replies that failed | 0 of 204 | 0 of 204 |
+| Median call, and the longest | 2.8 s, 8.9 s | 3.0 s, 10.8 s |
+| Briefs with words of change ("shifts", "now") | 95 | 47 |
+| Briefs with an image ("like ice") | 112 | 4 |
+| Calm or restrained briefs whose plan has two or more forceful words ("intense", "virtuosic") | 120 of 179 | 88 of 185 |
+| Forceful words a plan, calm or restrained, then building or intense | 3.2, 5.0 | 1.8, 5.3 |
+| Calm and slow briefs planned over 100 BPM | 58 of 149 | 51 of 154 |
+
+- **Plain words reach the plan**: quiet briefs get calmer plans, and the loud ones stay as strong. Nearly half the quiet plans still have forceful words, and the tempo hardly moves.
+- **No reply ran away**, on either.
+- **By ear (the owner, 2026-12-15)**, four quiet moments, one per story, picked at random (`out/pairs/listen.html`, gitignored):
+
+| Moment | The prompt then | Plainer |
+|---|---|---|
+| Heaven's door, Frame 13 | better | |
+| Lost daughter, Frame 10 | | better |
+| Small talk, Frame 1 | "doesn't fit at all" | no better, and ends early (49.9 s of 60) |
+| Hired killer, Frame 1 | "loopy from start to end", not good | "works well here" |
+
+- **So `cue.md` took the plainer passage**: two to one, with one that neither got right. Few moments, one take each.
+- **What it may cost**: Heaven's brief lost its course and its "vast, golden light", for a "constant, luminous presence". Awe may want the image.
+- **Flash loops on its own too**: the hired killer's first brief repeats itself for 45 s of 60 (`loops.py`, 2.8 s apart), with no tempo set, as does the plainer small talk for 29 s.
+- **The player's loop stays** (the owner): Flash's tracks are finished pieces that fade or end on a chord, but the 3 s crossfade from the end into the start "works well", while ending, resting 8 s and playing again was "very jarring".
+- **Not tried**: a brief that doesn't say it loops. Most do, as the prompt tells the cue writer the track loops, and Flash may take it as an instruction; or one that always has a melody, as both small talk briefs are a drone with stray notes.

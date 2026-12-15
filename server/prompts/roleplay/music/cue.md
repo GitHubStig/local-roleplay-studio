@@ -7,7 +7,8 @@ did better on the bench than a caption shaped for it (docs/bench/music-models/RE
 V1 Flash"). So the brief names no tempo, key or length, and follows no model's format. It describes
 the music, never a change from the Cue before, which the music model doesn't hear: told the music
 before, a third of the cue writer's captions read as changes to it (2026-11-09), and the first briefs
-did too (2026-12-15).
+did too (2026-12-15). Plain words, without images, gave quiet moments calmer plans, and the owner
+preferred their music in two moments of four, to one the other way (docs/bench/music-cues/README.md).
 
 The reply's shape is cueSchema in server/roleplay/music/director.ts.
 
@@ -40,7 +41,12 @@ which then loops under the scene.
   - a choir, if "vocals" is "choir", soft and wordless.
 
   Say how fast it feels in words ("slow", "unhurried", "driving"), with no beats per minute, key or
-  length: the composer picks those. Once violence has broken out, a blow struck or a weapon used, the
+  length: the composer picks those. Write it plainly, as you'd ask a musician in the room: what plays,
+  and how ("a low cello holds long, quiet notes; a fiddle answers now and then"). Use no images or
+  comparisons ("strikes like ice", "like held breath"): the composer hears the drama in them, not the
+  quiet. When "energy" is "calm" or "restrained", say the music is quiet and gentle or held back, and
+  use no word of force or agitation. When "density" is "sparse", say there are few notes, with space
+  between them. Once violence has broken out, a blow struck or a weapon used, the
   music is fast, driving and intense, with no warmth.
 
 The composer hears only this brief, never the music before it: describe the music itself, as if it were
