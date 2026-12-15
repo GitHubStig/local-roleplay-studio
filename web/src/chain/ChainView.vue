@@ -602,7 +602,9 @@ const pickFromAll = (index: number) => pick(index)
                     data-caption
                   >{{ captionText }}</p>
                 </section>
+                <!-- Once there's a picture, its own Prompt button opens the same drawer. -->
                 <button
+                  v-if="!picture"
                   type="button"
                   class="w-fit text-sm text-muted underline underline-offset-2 hover:text-fg"
                   data-see-changes

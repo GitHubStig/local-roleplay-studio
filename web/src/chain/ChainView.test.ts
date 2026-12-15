@@ -114,7 +114,7 @@ async function openMenu(wrapper: Wrapper, button: string) {
   }
 }
 /** Opens the drawer at the shown Frame's Image Prompt. */
-const openPrompt = (wrapper: Wrapper) => wrapper.find('[data-see-changes]').trigger('click')
+const openPrompt = (wrapper: Wrapper) => wrapper.find('[data-open-prompt]').trigger('click')
 
 beforeEach(async () => {
   vi.mocked(api.getSettingsOptions).mockResolvedValue(
@@ -359,6 +359,18 @@ describe('ChainView', () => {
     expect(panel.findAll('[data-diff=removed]').map((d) => d.text())).toEqual(['0, calm,'])
     expect(panel.findAll('[data-diff=added]').map((d) => d.text())).toEqual(['1, scared,'])
     expect(panel.text()).toContain('since Frame 1')
+  })
+
+  it('links to the prompt beside a Frame with no picture only', async () => {
+    vi.mocked(api.getSession).mockResolvedValue(
+      session([frame(0, null), frame(1, 'Sit', { pictures: [] })]),
+    )
+    const { wrapper } = await mountIt()
+    await wrapper.find('[data-see-changes]').trigger('click')
+    expect(wrapper.find('[data-drawer]').attributes('data-drawer-tab')).toBe('prompt')
+
+    await tiles(wrapper)[0].trigger('click')
+    expect(wrapper.find('[data-see-changes]').exists()).toBe(false)
   })
 
   it('can hide the removed words, remembering the choice', async () => {
