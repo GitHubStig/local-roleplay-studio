@@ -2,6 +2,14 @@
 
 Newest first. The procedure is in [uv-upgrades.md](../uv-upgrades.md). This is the Windows PC's log; the Mac's is [uv-upgrade-log-mac.md](./uv-upgrade-log-mac.md).
 
+## 2026-12-16 — uv 0.13.16
+
+On the Windows PC with an RTX 4070 12 GB, updated uv from 0.13.15 to 0.13.16 with `uv self update 0.13.16`. The [release](https://github.com/astral-sh/uv/releases/tag/0.13.16) has no new builds of the Pythons used here and no change to the lock format, so Python stays at 3.15.3, 3.14.11 and 3.13.18. Two of its fixes are for Windows: `uv run` waits for its child to finish after Ctrl+Break, and slow temporary-file moves no longer stall other operations.
+
+All ten checked-in lockfiles (the app's seven and the trailer's three) passed `uv lock --script … --check`, and none changed. `--help` passed for SHARP, TripoSplat and style scoring.
+
+With weights already cached and offline, SHARP made one 1,179,648-splat scene (66 MB) from `docs/bench/backends/seed7-mac.webp` (12.3 s load, 10.1 s make), TripoSplat made one 524,288-splat figure (36 MB) from `docs/bench/reference-portraits/2026-10-06/blink-6.jpg` (15.0 s load, 31.3 s make), and the style embedder returned CSD and CLIP vectors for that scene and one caption (10.6 s load, 0.6 s embed). These are smoke runs, not a full test of the scripts or their download paths.
+
 ## 2026-12-15 — uv 0.13.15, Python 3.15.3 and 3.14.11
 
 On the Windows PC with an RTX 4070 12 GB, updated uv from 0.13.13 to 0.13.15 with `uv self update 0.13.15`. 0.13.15 adds CPython 3.15.3 and 3.14.11 and rebuilds the managed builds with pip 26.3.1: `uv python upgrade 3.15 3.14 3.13` installed 3.15.3 and 3.14.11 and reinstalled 3.13.18. Removed the leftover 3.15.2 and 3.14.10 after checking that no `pyvenv.cfg` under the user folder or `C:\github` pointed at them: the script environments and the `hf` tool run through the minor-version links, and moved to the new patches by themselves. ComfyUI was open but idle throughout; its venv is built on Comfy Desktop's own Python (3.13.12), not uv's.
