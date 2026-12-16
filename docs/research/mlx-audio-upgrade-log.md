@@ -1,6 +1,16 @@
 # mlx-audio upgrade log
 
-Newest first. The procedure is in [mlx-audio-upgrade.md](../mlx-audio-upgrade.md). mlx-audio runs the voice service (`python/voice/serve.py`) on the Apple Silicon Mac only; the Windows PC speaks through ComfyUI.
+Newest first. The procedure is in [mlx-audio-upgrade.md](../mlx-audio-upgrade.md). mlx-audio runs the voice service (`python/voice/serve.py`) and music (`python/music/make.py`) on the Apple Silicon Mac only; the Windows PC does both through ComfyUI.
+
+## 0.6.12 — Mac, 2026-12-16
+
+From 0.6.11, in both locks (`python/voice/serve.py.lock` and `python/music/make.py.lock`, the first upgrade since music had one). Only mlx-audio moved in each: the voice service stays on mlx 0.32.4, transformers 5.20.2 and torch 2.15.0, music on mlx 0.32.5 and transformers 5.27.1, and the Python range is unchanged. The release is two changes: smaller Phonon text-to-speech models (4.5M to 13.3M, #1320), all in `pocket_tts`, and a flaky test (#1321). Read in the code diff from 0.6.11, nothing in Qwen3-TTS, Higgs, ACE Music or the loading they share changed.
+
+Checked on both versions (Python 3.15.3):
+
+- **Voices**, through the service's own HTTP routes (port 8799, with `serve.py` beside each lock): one voice designed from a fixed description (seed 7) and four lines cloned from 0.6.11's clip (seed 3: plain, slow with a sigh and a pause, fast, and a whispered thought), with tavern-style text, the app's tags (`higgsText`) and its frame cap (`maxFrames`). **Everything is byte for byte the same**, WAV and MP3, so a Character's saved voice sounds exactly as before. The same time, 2.8–6.8 s a line on both, 2.8 s to design (3.1); memory polled from `/health` peaked at 7.6 GB designing and 10.9 GB speaking (7.1 and 10.5 on 0.6.11). None of the lines ran on, and the same two known warnings, none new. (The lines are longer than in the checks before, so their times don't compare with those.)
+- **Music**, through `make.py`: one track from a tavern brief (60 s asked, seed 7) is **byte for byte the same**, the plan too, in 31.9 s (31.1) at 9.2 GB on both. `parity.py`, now on 0.6.12, still finds each text as ComfyUI sends it.
+- **The app**: a Roleplay of two Frames from the bench tavern Scenario designed Kael's voice, spoke both Replies and, with music sent to this machine, made the opening's Track (36 s). The Session was deleted after.
 
 ## 0.6.11 — Mac, 2026-12-15
 

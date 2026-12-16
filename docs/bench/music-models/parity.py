@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.15,<3.16"
-# dependencies = ["mlx-audio[music]==0.6.11", "soundfile"]
+# dependencies = ["mlx-audio[music]==0.6.12", "soundfile"]
 # [tool.uv]
 # python-preference = "only-managed"
 # ///
