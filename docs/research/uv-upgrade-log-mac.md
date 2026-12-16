@@ -2,6 +2,14 @@
 
 Newest first. The procedure is in [uv-upgrades.md](../uv-upgrades.md). This is the Mac's log; the Windows PC's is [uv-upgrade-log-windows.md](./uv-upgrade-log-windows.md).
 
+## 2026-12-16 — uv 0.13.16
+
+On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.15 to 0.13.16 with `uv self update 0.13.16`. The [release notes](https://github.com/astral-sh/uv/releases/tag/0.13.16) bring no new builds of the Pythons used here (only CPython 3.16.0a3) and no change to the lock format. Nearest to the app is a fix to a process lookup error when an `uv run` child exits during Ctrl-C; the rest is message layout, resolver and marker fixes, Windows fixes and preview features. Python stays at 3.15.3, 3.14.11 and 3.13.18.
+
+All ten checked-in lockfiles (the app's seven, music's among them now, and the trailer's three) passed `uv lock --script … --check`, and none changed. `--help` passed for the app's seven and `scroll-still` with `--offline`.
+
+With weights already cached and offline, SHARP made its 1,179,648-splat scene (66 MB) from `docs/bench/backends/seed7-mac.webp` (3.9 s load, 6.2 s make), and the style embedder returned CSD and CLIP vectors for that image and one caption (4.0 s load, 0.3 s embed). The voice service, on a spare port, designed a voice and cloned four lines, byte for byte the same as under 0.13.15 earlier the same day ([mlx-audio 0.6.12's check](./mlx-audio-upgrade-log.md)). TripoSplat, LiTo, heads and music inference weren't run: their locks and Pythons are unchanged.
+
 ## 2026-12-15 — uv 0.13.15, Python 3.15.3 and 3.14.11
 
 On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.13 to 0.13.15 with `uv self update 0.13.15`. [0.13.14](https://github.com/astral-sh/uv/releases/tag/0.13.14) is mostly fixes to exit codes, the resolver and publishing; [0.13.15](https://github.com/astral-sh/uv/releases/tag/0.13.15) adds CPython 3.15.3 and 3.14.11 and rebuilds the managed builds with pip 26.3.1. `uv python upgrade 3.15 3.14 3.13` installed 3.15.3 and 3.14.11 and reinstalled 3.13.18 as the rebuilt build. Removed the leftover 3.15.2 and 3.14.10: no link pointed at them, and the two venvs whose `pyvenv.cfg` named 3.14.10 (`hf`, Google Cloud's) run through the minor-version link and were already on 3.14.11.
