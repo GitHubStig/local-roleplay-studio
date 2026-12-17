@@ -7,7 +7,7 @@
  */
 import { AbsoluteFill, Audio, Composition, Folder, Sequence, staticFile } from 'remotion'
 import { EXTENDED, REPLACED } from './beats/Features.tsx'
-import { compare, compareDark, renderAll, renderAllDark } from './beats/RenderAll.tsx'
+import { compare, renderAll } from './beats/RenderAll.tsx'
 import { themeSwitch } from './beats/Theme.tsx'
 import { Act, ACT_1, ACT_2, ACT_2_SUGGEST_TWICE, ACT_3, actSeconds } from './Trailer.tsx'
 import { orbitFlick } from './beats/OrbitFlick.tsx'
@@ -177,7 +177,7 @@ export function Root() {
             Compare and a beat per feature, the Cue under it. */}
         <Composition id='Old-act3' component={() => <Act beats={ACT_3} room cue />} durationInFrames={actSeconds(ACT_3)} {...size} />
         <Folder name='Features-beats'>
-          {[...ACT_3.slice(2), renderAllDark, compareDark, ...REPLACED].map(beatComposition)}
+          {[...ACT_3.slice(2), ...REPLACED].map(beatComposition)}
         </Folder>
         {/* Put aside for the extended trailer (the owner, 2026-12-11), now the reel. */}
         <Folder name='Extended-beats'>

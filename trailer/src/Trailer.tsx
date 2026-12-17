@@ -38,10 +38,8 @@ export const ACT_2: Beat[] = [message, suggest, scroll, voice, music]
 export const ACT_2_SUGGEST_TWICE: Beat[] = [message, suggestTwice, scroll, voice, music]
 
 /**
- * Act 3, the tools, faster and faster: Render all across two machines and Compare, in light (the
- * owner, 2026-12-12: the tavern's shots read better in light), and a beat per feature. The switch to
- * dark deferred (the owner, the same day: later in the act, or the extended trailer), in the studio's
- * Extended-beats.
+ * Act 3, the tools, faster and faster: Render all across two machines and Compare, and a beat per
+ * feature, all in light (the owner, 2026-12-17). The theme's switch is in the studio's Extended-beats.
  */
 export const ACT_3: Beat[] = [renderAll, compare, ...FEATURES]
 

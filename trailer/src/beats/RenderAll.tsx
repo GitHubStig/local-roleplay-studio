@@ -32,7 +32,7 @@ import { CUE, CUE_PLAYED_TO, LEVEL, PAGE_END } from './Music.tsx'
 import { SIZE, STAGE_HERE } from './Scroll.tsx'
 import { STAGE_COLOUR } from './Start.tsx'
 
-/** One run's takes and their timings: in light (2026-12-09) or in dark (2026-12-12). */
+/** One run's takes and their timings. */
 interface Run {
   settings: string
   full: string
@@ -70,29 +70,6 @@ const LIGHT: Run = {
   queueAt: 15.175,
   closedAt: 625.05,
   panel: '#f4eedc',
-}
-
-/**
- * In dark (2026-12-12), taken again, the real run (Krea 2 on the Mac, MOSS-Image on the PC, ~10
- * minutes; none of the six renders byte for byte 0b66's this time): the full take from 13.8 s,
- * matched to the settings take's 10.59 s (the panel shut in both, 0.04 of 255 apart), the Queue
- * clicked at 14.96 s, the last render's end at 621.9 s, the Queue closed at 622.66 s (no Dismiss).
- */
-const DARK: Run = {
-  settings: 'render-all-settings-dark-clean',
-  full: 'render-all-dark-clean',
-  compare: 'compare-dark-clean',
-  settingsPieces: [{ from: 0.3, to: 10.59, rate: 1.6 }],
-  queuePieces: [
-    { from: 13.8, to: 16.2 },
-    { from: 16.2, to: 621.4, rate: 200 },
-    { from: 621.4, to: 622.3, rate: 1.2 },
-    { from: 622.3, to: 623.2 },
-    { from: 623.2, to: 624.2, rate: 0.6 },
-  ],
-  queueAt: 14.96,
-  closedAt: 622.66,
-  panel: '#141213',
 }
 
 /**
@@ -146,25 +123,21 @@ export const WHOLE: View = { x: 2560, y: 1440, zoom: 0.5 }
 const QUEUE_ZOOM = 0.56
 const QUEUE_VIEW: View = { x: 1280 / QUEUE_ZOOM, y: 1440, zoom: QUEUE_ZOOM }
 
-/**
- * When the rail and the Message box come in: as the camera pulls back from the settings; or there
- * from the start, after the theme's switch has brought them in (`afterTheme`).
- */
-const railIn = (run: Run, t: number, afterTheme: boolean) => {
+/** When the rail and the Message box come in: as the camera pulls back from the settings. */
+const railIn = (run: Run, t: number) => {
   const { inSettings, inQueue } = timesOf(run)
-  return afterTheme ? 1 : interpolate(t, [inSettings(9.0), inQueue(run.queueAt) - 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+  return interpolate(t, [inSettings(9.0), inQueue(run.queueAt) - 0.3], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
 }
 
-function keys(run: Run, clickAt: (marks: Marks | undefined, what: string) => number | undefined, afterTheme: boolean, s?: Marks, f?: Marks): Key[] {
+function keys(run: Run, clickAt: (marks: Marks | undefined, what: string) => number | undefined, s?: Marks, f?: Marks): Key[] {
   const { inQueue, allFramesClick } = timesOf(run)
   const open = clickAt(s, 'This Roleplay') ?? 1
   const moss = clickAt(s, 'Render all with MOSS-Image') ?? 6
   const queue = inQueue(clickOf(f, 'Queue')?.t ?? run.queueAt)
   const closed = inQueue(f?.marks.filter((m) => m.what === 'Queue')[1]?.t ?? run.closedAt)
-  const start = afterTheme ? WHOLE : PAGE_END
   return [
-    { t: 0, ...start },
-    { t: open + 0.05, ...start },
+    { t: 0, ...PAGE_END },
+    { t: open + 0.05, ...PAGE_END },
     { t: open + 0.8, ...SETTINGS_VIEW, edges: true },
     { t: moss + 0.5, ...SETTINGS_VIEW, zoom: SETTINGS_ZOOM + 0.03, x: SETTINGS_VIEW.x - 20, ease: (u) => u },
     { t: queue - 0.3, ...WHOLE, edges: true },
@@ -231,13 +204,13 @@ function Compare({ run }: { run: Run }) {
   )
 }
 
-function RenderAll({ run, afterTheme }: { run: Run; afterTheme: boolean }) {
+function RenderAll({ run }: { run: Run }) {
   const { fps } = useVideoConfig()
   const t = useCurrentFrame() / fps
   const { settingsSeconds, compareAt, allFramesClick, inSettings, inQueue } = timesOf(run)
   const s = useMarks(run.settings)
   const f = useMarks(run.full)
-  const k = railIn(run, t, afterTheme)
+  const k = railIn(run, t)
   const settingsClick = (marks: Marks | undefined, what: string) => {
     const c = clickOf(marks, what)
     return c && inSettings(c.t)
@@ -262,7 +235,7 @@ function RenderAll({ run, afterTheme }: { run: Run; afterTheme: boolean }) {
   const [opened, closed] = clicks.slice(5).map((c) => c.clickAt)
   return (
     <AbsoluteFill>
-      <Camera keys={keys(run, settingsClick, afterTheme, s, f)} width={SIZE.width} height={SIZE.height} background={STAGE_COLOUR}>
+      <Camera keys={keys(run, settingsClick, s, f)} width={SIZE.width} height={SIZE.height} background={STAGE_COLOUR}>
         <Only area={area} fade={28 * (1 - k)} background={STAGE_COLOUR}>
           <Capture name={run.settings} pieces={run.settingsPieces} size={SIZE} />
           <Sequence from={Math.round(settingsSeconds * fps)} layout='none'>
@@ -309,7 +282,7 @@ function RenderAll({ run, afterTheme }: { run: Run; afterTheme: boolean }) {
 export const renderAll: Beat = {
   id: 'Act3-RenderAll',
   seconds: timesOf(LIGHT).compareAt,
-  Component: () => <RenderAll run={LIGHT} afterTheme={false} />,
+  Component: () => <RenderAll run={LIGHT} />,
 }
 
 /** Compare, a beat of its own after Render all (the owner, 2026-12-09: a beat per feature, each to adjust alone). */
@@ -317,16 +290,4 @@ export const compare: Beat = {
   id: 'Act3-Compare',
   seconds: COMPARE_SECONDS,
   Component: () => <Compare run={LIGHT} />,
-}
-
-/** In dark, after the theme's switch, the rail in from the start: kept to compare. */
-export const renderAllDark: Beat = {
-  id: 'Act3-RenderAll-dark',
-  seconds: timesOf(DARK).compareAt,
-  Component: () => <RenderAll run={DARK} afterTheme />,
-}
-export const compareDark: Beat = {
-  id: 'Act3-Compare-dark',
-  seconds: COMPARE_SECONDS,
-  Component: () => <Compare run={DARK} />,
 }

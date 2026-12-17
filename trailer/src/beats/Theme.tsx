@@ -1,10 +1,9 @@
 /**
- * Act 3's opening: the trailer turns dark (the owner, 2026-12-11: one screen, the theme switched, and
- * every take after it dark), on the page as act 2 ends it (`theme-switch-clean`, taken by
+ * The theme switched to dark, for the feature reel (the owner, 2026-12-11; made as act 3's opening, when
+ * every take after it was dark, till all went back to light on 2026-12-17), on the page as act 2 ends it (`theme-switch-clean`, taken by
  * `capture/beats/renderall.ts` with `RENDERALL_THEME=1`, 5120 across). The camera pulls back from act
  * 2's last framing to the whole window, the rail and the Message box coming in with it, to stay; the
  * pointer presses the rail's theme button, and the app's switch, all at once, is eased by a dissolve.
- * Render all goes on from the whole window (`renderAll`, `afterTheme`).
  */
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion'
 import { Camera, type Key } from '../camera.tsx'

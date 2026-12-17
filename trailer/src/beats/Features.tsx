@@ -3,7 +3,8 @@
  * the owner, 2026-12-09), in the plan's order (stage 7): a Chain, the Camera menu and what it makes,
  * Compare across eleven models and the style scores, the Session manager and an export, Settings,
  * light and dark, play anyone, the music. Each plays its take at its pace, but for waits and slow
- * scrolls, sped up: act 3 is trimmed later by speeding more of a beat up (its pieces).
+ * scrolls, sped up: act 3 is trimmed later by speeding more of a beat up (its pieces). All in light
+ * (the owner, 2026-12-17: it represents the app better); the dark takes of 2026-12-11 and 12 are gone.
  */
 import { clipMake, clipsGrid } from './Clips.tsx'
 import { featureBeat } from './Feature.tsx'
@@ -11,7 +12,7 @@ import { featureBeat } from './Feature.tsx'
 /** A take played whole: its length (its `.json`), less a moment at its end. */
 const whole = (id: string, take: string, seconds: number) => featureBeat({ id, take }, seconds - 0.2)
 
-export const chain = whole('Act3-Chain', 'feature-chain-dark', 31.525)
+export const chain = whole('Act3-Chain', 'feature-chain', 31.537)
 /**
  * The Camera menu, From behind, Send, and the edit made (FLUX.3 Klein Edit, ~95 s on the Mac, at
  * 40×: played from a file of its own, made by `capture/speedup.ts`), then Compare edits, zoomed in on
@@ -20,35 +21,29 @@ export const chain = whole('Act3-Chain', 'feature-chain-dark', 31.525)
  */
 export const camera = featureBeat({
   id: 'Act3-Camera',
-  // Taken again (2026-12-12), opening on the Original, the pointer marked on the old man's head
-  // through the zoom. The owner's cuts: the first second gone, From behind to Send at 2×, the edit
-  // (8.3–107.3 s) at 99×, a second (from a file of its own); the zoom 111.0–122.8 s at 6×.
-  take: 'feature-camera-dark',
+  take: 'feature-camera',
   pieces: [
-    { from: 1.0, to: 5.1 },
-    { from: 5.1, to: 7.5, rate: 2 },
-    { from: 7.5, to: 8.3 },
-    { from: 8.3, to: 107.3, rate: 99 },
-    { from: 107.3, to: 111.0 },
-    { from: 111.0, to: 122.8, rate: 6 },
-    { from: 122.8, to: 125.6 },
+    { from: 0, to: 8.8 },
+    { from: 8.8, to: 101.2, rate: 40 },
+    { from: 101.2, to: 105.8 },
+    { from: 105.8, to: 117.7, rate: 6 },
+    { from: 117.7, to: 120.5 },
   ],
 }, 0)
 /**
  * Compare's eleven models panned across and the scores scrolled: taken slowly, a few pixels a
  * screenshot, and sped up here, as a quick scroll at ~10 screenshots a second jumped (the owner,
- * 2026-12-09: janky). In dark (2026-12-11): the pan (4.9–70.6 s) at 13.2×, the scroll (74.8–98.5 s)
- * at 7×, each as long on screen as in the light take.
+ * 2026-12-09: janky). The pan (4.8–68.2 s) at 12.7×, the scroll (72.3–96.4 s) at 7×.
  */
 export const models = featureBeat({
   id: 'Act3-Models',
-  take: 'feature-compare-dark',
+  take: 'feature-compare',
   pieces: [
-    { from: 0, to: 4.9 },
-    { from: 4.9, to: 70.6, rate: 13.2 },
-    { from: 70.6, to: 74.8 },
-    { from: 74.8, to: 98.5, rate: 7 },
-    { from: 98.5, to: 99.6 },
+    { from: 0, to: 4.8 },
+    { from: 4.8, to: 68.2, rate: 12.7 },
+    { from: 68.2, to: 72.3 },
+    { from: 72.3, to: 96.4, rate: 7 },
+    { from: 96.4, to: 97.5 },
   ],
 }, 0)
 /** The Session manager, the tavern with its clips, What to keep's parts opened, Export ticked. Out of act 3
@@ -56,20 +51,18 @@ export const models = featureBeat({
 export const sessions = whole('Act3-Sessions', 'feature-sessions', 18.535)
 /** Settings, out of act 3 (the owner, 2026-12-10: to trim it; a still for the README instead), kept for that. */
 export const settings = whole('Act3-Settings', 'feature-settings', 14.809)
-export const playRed = whole('Act3-PlayRed', 'feature-play-red-dark', 8.003)
-export const playFenris = whole('Act3-PlayFenris', 'feature-play-fenris-dark', 8.011)
-export const playGuest = whole('Act3-PlayGuest', 'feature-play-guest-dark', 7.911)
-export const playDuchess = whole('Act3-PlayDuchess', 'feature-play-duchess-dark', 8.142)
+export const playRed = whole('Act3-PlayRed', 'feature-play-red', 7.77)
+export const playFenris = whole('Act3-PlayFenris', 'feature-play-fenris', 7.994)
+export const playGuest = whole('Act3-PlayGuest', 'feature-play-guest', 7.84)
+export const playDuchess = whole('Act3-PlayDuchess', 'feature-play-duchess', 8.097)
 /**
  * A Storyboard's grid filling in: from Home into the Kestrel, Render all, All Frames, its eight
  * renders (Krea 2 on the PC, ~143 s) at 30×, from a file of its own.
  */
 export const storyboard = featureBeat({
   id: 'Act3-Storyboard',
-  // In dark (2026-12-11), Krea 2 on the Mac's mflux (the PC busy): the eight renders ~761 s
-  // (8.7–770.1 s) at 160×, 4.8 s on screen as before.
-  take: 'feature-storyboard-dark',
-  pieces: [{ from: 0, to: 8.7 }, { from: 8.7, to: 770.1, rate: 160 }, { from: 770.1, to: 772.9 }],
+  take: 'feature-storyboard',
+  pieces: [{ from: 0, to: 8.7 }, { from: 8.7, to: 151.7, rate: 30 }, { from: 151.7, to: 154.5 }],
 }, 0)
 /**
  * The Night Market as a Storyboard into the Camera edit (the owner, 2026-12-12): its eight Frames
@@ -116,18 +109,15 @@ export const cameraNight = featureBeat({
  */
 export const sheets = featureBeat({
   id: 'Act3-Sheets',
-  // In dark (2026-12-11), the sheets on the Mac (the PC busy), so new People: the wait and the Cast
-  // written (8.1–26.1 s) at 4×, the five sheets (~505 s) at 96×, 5.3 s on screen as before, and the
-  // scroll down the People at 10× for as long as before (25.7 s of it).
-  take: 'feature-sheets-dark',
+  take: 'feature-sheets',
   pieces: [
-    { from: 0, to: 8.1 },
-    { from: 8.1, to: 26.1, rate: 4 },
-    { from: 26.1, to: 31.3 },
-    { from: 31.3, to: 536.6, rate: 96 },
-    { from: 536.6, to: 538.6 },
-    { from: 538.6, to: 564.3, rate: 10 },
-    { from: 564.3, to: 565.3 },
+    { from: 0, to: 9.6 },
+    { from: 9.6, to: 31.4, rate: 4 },
+    { from: 31.4, to: 36.1 },
+    { from: 36.1, to: 246.4, rate: 40 },
+    { from: 246.4, to: 248.4 },
+    { from: 248.4, to: 274, rate: 10 },
+    { from: 274, to: 275 },
   ],
 }, 0)
 /**
@@ -137,68 +127,67 @@ export const sheets = featureBeat({
  */
 export const modern = featureBeat({
   id: 'Act3-Modern',
-  // In dark (2026-12-11), the edits on the Mac's mflux (the PC busy): each ~95 s at 46×, 2.1 s on
-  // screen as before.
-  take: 'modern-dark',
+  take: 'modern',
   pieces: [
-    { from: 0, to: 9.7 },
-    { from: 9.7, to: 105.1, rate: 46 },
-    { from: 105.1, to: 122.6 },
-    { from: 122.6, to: 217.9, rate: 46 },
-    { from: 217.9, to: 232.1 },
-    { from: 232.1, to: 325.3, rate: 46 },
-    { from: 325.3, to: 342.7 },
-    { from: 342.7, to: 436, rate: 46 },
-    { from: 436, to: 437.7 },
+    { from: 0, to: 9.8 },
+    { from: 9.8, to: 34.6, rate: 12 },
+    { from: 34.6, to: 52.6 },
+    { from: 52.6, to: 77.4, rate: 12 },
+    { from: 77.4, to: 91.6 },
+    { from: 91.6, to: 115.5, rate: 12 },
+    { from: 115.5, to: 133 },
+    { from: 133, to: 156.8, rate: 12 },
+    { from: 156.8, to: 158.5 },
   ],
 }, 0)
-export const modernCompare = featureBeat({ id: 'Act3-ModernCompare', take: 'modern-compare-dark' }, 6.52 - 0.2)
+export const modernCompare = featureBeat({ id: 'Act3-ModernCompare', take: 'modern-compare' }, 6.423 - 0.2)
 /**
- * An Upscale: from Home into the Kestrel, Frame 5, Upscale (SeedVR2; on the PC ~12 s, at 8×); the
+ * An Upscale: from Home into the Kestrel, Frame 5, Upscale (SeedVR2 on the PC, ~12 s) at 8×; the
  * picture opened and pinched in on Ruth's eyes, dragged to her mouth, Upscaled off and on, pinched
  * in after each: the pinches (~13 s each, taken slowly) at 6×, the drag at 2×.
  */
 export const upscale = featureBeat({
   id: 'Act3-Upscale',
-  // In dark (2026-12-11), SeedVR2 on the Mac (the PC busy): the Upscale ~96 s (8.5–104.1 s) at 63×,
-  // 1.5 s on screen as before; the rest as the light take, 83.5 s later.
-  take: 'feature-upscale-dark',
+  take: 'feature-upscale',
   pieces: [
     { from: 0, to: 8.5 },
-    { from: 8.5, to: 104.1, rate: 63 },
-    { from: 104.1, to: 107.5 },
-    { from: 107.5, to: 120.2, rate: 6 },
-    { from: 120.2, to: 121.7 },
-    { from: 121.7, to: 125.3, rate: 2 },
-    { from: 125.3, to: 128.0 },
-    { from: 128.0, to: 140.7, rate: 6 },
-    { from: 140.7, to: 144.0 },
-    { from: 144.0, to: 156.9, rate: 6 },
-    { from: 156.9, to: 159.7 },
+    { from: 8.5, to: 20.6, rate: 8 },
+    { from: 20.6, to: 24 },
+    { from: 24, to: 36.8, rate: 6 },
+    { from: 36.8, to: 38.3 },
+    { from: 38.3, to: 41.9, rate: 2 },
+    { from: 41.9, to: 44.6 },
+    { from: 44.6, to: 57.5, rate: 6 },
+    { from: 57.5, to: 60.9 },
+    { from: 60.9, to: 73.8, rate: 6 },
+    { from: 73.8, to: 76.6 },
   ],
 }, 0)
 /**
- * SHARP (`capture/beats/sharp.ts`, the Mac, dark, 2026-12-11): the scene, TripoSplat's figure and LiTo
- * made off camera beforehand (the owner: shorter), so a Frame picked, the 3D menu opened with its
- * three View rows, View SHARP pressed, and the scene turned by hand, ±25° and back (~21 s, taken
- * slowly) at 4×. The sea cave (Frame 9) and the tunnel (Frame 8), for the cut to choose.
+ * SHARP (`capture/beats/sharp.ts`, the Mac): a Frame picked, Make a scene from the picture's 3D menu
+ * (~14 s) at 8×, the scene opened and turned by hand, ±25° and back (~21 s, taken slowly) at 4×. The
+ * sea cave (Frame 9) and the tunnel (Frame 8), for the cut to choose.
  */
 export const sharpCave = featureBeat({
   id: 'Act3-SharpCave',
-  take: 'sharp-cave-dark',
+  take: 'sharp-cave',
   pieces: [
-    { from: 0.6, to: 8.1 },
-    { from: 8.1, to: 29.7, rate: 4 },
-    { from: 29.7, to: 31.3 },
+    { from: 0, to: 5.4 },
+    { from: 5.4, to: 17.5, rate: 8 },
+    { from: 17.5, to: 23.1 },
+    { from: 23.1, to: 44.6, rate: 4 },
+    { from: 44.6, to: 46.5 },
   ],
 }, 0)
 export const sharpTunnel = featureBeat({
   id: 'Act3-SharpTunnel',
-  take: 'sharp-tunnel-dark',
+  take: 'sharp-tunnel',
   pieces: [
-    { from: 0.6, to: 8.1 },
-    { from: 8.1, to: 29.4, rate: 4 },
-    { from: 29.4, to: 31.0 },
+    { from: 0, to: 5.4 },
+    { from: 5.4, to: 18.5, rate: 8 },
+    { from: 18.5, to: 24 },
+    { from: 24, to: 45.4, rate: 4 },
+    { from: 45.4, to: 47.4 },
   ],
 }, 0)
 /**

@@ -1,7 +1,7 @@
 /**
  * Lists the files in `assets/` a composition reads, into `assets-needed.txt`: what a clone is missing to
- * render it, as `assets/` is ignored but for the trailer's music. The folder has 4 GB, and the finished
- * trailer reads under 600 MB of it (2026-12-17). Every frame is drawn, tiny and thrown away, from a server
+ * render it, as `assets/` is ignored but for the trailer's music. The folder has 2 GB, and the finished
+ * trailer reads under 350 MB of it (2026-12-17). Every frame is drawn, tiny and thrown away, from a server
  * that notes what's asked for; a few minutes. Run it again when the cut changes.
  *
  *   node capture/needed.ts [composition]     Short-trailer-new-music if not said
