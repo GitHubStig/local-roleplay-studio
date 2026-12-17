@@ -119,12 +119,12 @@ function EndIcon() {
           {t >= MORPH_AT
             ? (
               <Sequence from={Math.round(MORPH_AT * fps)} layout='none'>
-                <OffthreadVideo src={staticFile(`orbits/close/idle/${MORPH}.mp4`)} playbackRate={MORPH_RATE} muted style={clipStyle} />
+                <OffthreadVideo src={staticFile(`orbits/idle/${MORPH}.mp4`)} playbackRate={MORPH_RATE} muted style={clipStyle} />
               </Sequence>
             )
             : (
               <OffthreadVideo
-                src={staticFile(`orbits/close/idle/${LOOP}.mp4`)}
+                src={staticFile(`orbits/idle/${LOOP}.mp4`)}
                 trimBefore={Math.round(LOOP_PART[0] * fps)}
                 muted
                 style={clipStyle}

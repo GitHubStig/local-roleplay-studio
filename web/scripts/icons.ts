@@ -15,7 +15,7 @@
  *   (the monitor, its screen cut out and no tile, so no edge shows on the page) and `masks.svg` (the
  *   masks alone, which drop onto it); and `art-wide.png`, the screen's picture widened to 16:9 by
  *   running its bands on to the sides, 3584 × 2048, the last frame its morph clip was made to end on
- *   (`trailer/assets/orbits/close/idle/hired-to-icon.mp4`, from a copy of it). That clip has to be made
+ *   (`trailer/assets/orbits/idle/hired-to-icon.mp4`, from a copy of it). That clip has to be made
  *   again if the screen's picture changes.
  *
  * Splitting reads the icon's top-level parts by what they are (the tile, the monitor's group, the

@@ -2,7 +2,7 @@
  * The horizon pairs' orbit flick (docs/research/trailer-making.md, the montage): eight orbits, each from a
  * pair facing us, waist-up, round her side to their backs in a wide shot (2026-12-11: MiniMax H3 at
  * Large, 10 s, between a front framed alike for all eight and a widened back, in H3's own prompt
- * format, on the PC; in `assets/orbits/close/`, 1248×704, 24 fps). All eight run in step and the
+ * format, on the PC; in `assets/orbits/`, 1248×704, 24 fps). All eight run in step and the
  * screen cuts to the next every half second (CUTS), light to dark and round again, so it reads as one
  * camera going round while the world changes.
  *
@@ -23,7 +23,7 @@
  * Then the flick carries on through each pair's Idle Loop for IDLE seconds, the cuts in step: each
  * loop starts on the back picture its orbit ends on, framed as that orbit's last frame, and held
  * there, as the camera doesn't move (2026-12-11: MiniMax H3 at Large, 5 s, in its own prompt format,
- * on the PC; the owner's picks in `assets/orbits/close/idle/`).
+ * on the PC; the owner's picks in `assets/orbits/idle/`).
  */
 import { AbsoluteFill, Freeze, interpolate, OffthreadVideo, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import type { Beat } from './beat.ts'
@@ -225,7 +225,7 @@ function Flick({ match, zoom }: { match: number; zoom: number[] }) {
   // Past the orbits, framed as the orbit's last frame and held.
   const at = Math.min(t, WHOLE)
   const { seconds, left, top, width, height } = place(at, n, zoom[Math.min(zoom.length - 1, Math.round(at * 60))], match)
-  const src = looping ? `orbits/close/idle/${LOOPS[FILES[n]]}.mp4` : `orbits/close/${FILES[n]}.mp4`
+  const src = looping ? `orbits/idle/${LOOPS[FILES[n]]}.mp4` : `orbits/${FILES[n]}.mp4`
   return (
     <AbsoluteFill style={{ background: 'black', overflow: 'hidden' }}>
       {/* Trimmed to the source frame and frozen at its start: a Freeze past the composition's

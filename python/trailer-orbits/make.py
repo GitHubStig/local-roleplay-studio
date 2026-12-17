@@ -22,7 +22,7 @@ clip's height (x of its width):
 
 each smoothed over 9 frames, gaps filled from the frames either side.
 
-  uv run python/trailer-orbits/make.py trailer/src/beats/orbitFramingClose.json trailer/assets/orbits/close/<name>.mp4 …
+  uv run python/trailer-orbits/make.py trailer/src/beats/orbitFramingClose.json trailer/assets/orbits/<name>.mp4 …
 
 and with --check <folder>, a contact sheet per clip with her box drawn, to look at.
 """
