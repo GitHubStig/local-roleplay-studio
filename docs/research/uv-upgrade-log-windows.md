@@ -2,6 +2,14 @@
 
 Newest first. The procedure is in [uv-upgrades.md](../uv-upgrades.md). This is the Windows PC's log; the Mac's is [uv-upgrade-log-mac.md](./uv-upgrade-log-mac.md).
 
+## 2026-12-17 — uv 0.13.17
+
+On the Windows PC with an RTX 4070 12 GB, updated uv from 0.13.16 to 0.13.17 with `uv self update 0.13.17`. The [release](https://github.com/astral-sh/uv/releases/tag/0.13.17) has no new builds of the managed Pythons and no change to the lock format, so Python stays at 3.15.3, 3.14.11 and 3.13.18. The fix that matters here: installing a wheel or tool no longer modifies cached files through hardlinks, which is how the script environments and ComfyUI's venv share this machine's cache. Comfy Desktop installs with its own older uv, which doesn't have the fix.
+
+All ten checked-in lockfiles (the app's seven and the trailer's three) passed `uv lock --script … --check`, and none changed. `--help` passed for SHARP, TripoSplat and style scoring.
+
+With weights already cached and offline, SHARP made one 1,179,648-splat scene (66 MB) from `docs/bench/backends/seed7-mac.webp` (12.4 s load, 10.2 s make), TripoSplat made one 524,288-splat figure (36 MB) from `docs/bench/reference-portraits/2026-10-06/blink-6.jpg` (14.9 s load, 31.1 s make), and the style embedder returned CSD and CLIP vectors for that scene and one caption (10.5 s load, 0.7 s embed). These are smoke runs, not a full test of the scripts or their download paths.
+
 ## 2026-12-16 — uv 0.13.16
 
 On the Windows PC with an RTX 4070 12 GB, updated uv from 0.13.15 to 0.13.16 with `uv self update 0.13.16`. The [release](https://github.com/astral-sh/uv/releases/tag/0.13.16) has no new builds of the Pythons used here and no change to the lock format, so Python stays at 3.15.3, 3.14.11 and 3.13.18. Two of its fixes are for Windows: `uv run` waits for its child to finish after Ctrl+Break, and slow temporary-file moves no longer stall other operations.
