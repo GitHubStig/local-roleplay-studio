@@ -60,7 +60,7 @@ export const stageAt = (zoom: number, k = 1): View => ({ x: STAGE_VIEW.x * k, y:
 /**
  * Into the story from Start Roleplay's click, over the cut that jumped from the Scenario page's bar,
  * close, to the wide, empty stage (the owner, 2026-12-14): the click's last frame (a still,
- * `capture/still.ts Raw-Act1-StoryToStart last act1-start-click`) fading out over the stage in 0.45 s,
+ * `capture/still.ts Still-Act1-StoryToStart last act1-start-click`) fading out over the stage in 0.45 s,
  * the camera going on into the button (at 2120, 100 in the frame) as it fades.
  */
 const INTO_SECONDS = 0.45
@@ -81,7 +81,7 @@ function Into() {
   )
 }
 
-function Begins({ into }: { into: boolean }) {
+function Begins() {
   return (
     <AbsoluteFill>
       <Camera
@@ -95,7 +95,7 @@ function Begins({ into }: { into: boolean }) {
         </Only>
         <TitleBand k={0.5} />
       </Camera>
-      {into && <Into />}
+      <Into />
     </AbsoluteFill>
   )
 }
@@ -108,8 +108,5 @@ function Begins({ into }: { into: boolean }) {
 export const begins: Beat = {
   id: 'Act1-Begins',
   seconds: piecesSeconds(FORMING),
-  Component: () => <Begins into />,
+  Component: Begins,
 }
-
-/** The same by the hard cut it was, kept to compare. */
-export const beginsCut: Beat = { ...begins, id: 'Act1-Begins-cut', Component: () => <Begins into={false} /> }

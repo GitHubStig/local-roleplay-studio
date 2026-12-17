@@ -14,10 +14,7 @@ import { orbitFlick } from './beats/OrbitFlick.tsx'
 import { endIcon } from './beats/EndIcon.tsx'
 import { BRIDGE, JOIN_COMPARE, STORY_CLIPS, STORY_FLIP } from './beats/Stories.tsx'
 import { MUSIC_ON, musicNoCue } from './beats/Music.tsx'
-import { beginsCut } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
-import { FONTS, HorizonLine } from './beats/HorizonLine.tsx'
-import { HorizonVoice } from './beats/HorizonVoice.tsx'
 import { TrailerMusic } from './TrailerMusic.tsx'
 import { FPS, frames, HEIGHT, WIDTH } from './video.ts'
 import type { Beat } from './beats/beat.ts'
@@ -64,75 +61,19 @@ export function Root() {
           {...size}
         />
         <Composition id='Act1' component={() => <Act beats={ACT_1} room />} durationInFrames={actSeconds(ACT_1)} {...size} />
-        {/* Into the story from Start Roleplay's click by the hard cut it was, kept beside the push the
-            act has (the owner, 2026-12-14: the cut was jumpy). */}
-        <Composition
-          id='Act1-cut'
-          component={() => <Act beats={[...ACT_1.slice(0, -1), beginsCut]} room />}
-          durationInFrames={actSeconds(ACT_1)}
-          {...size}
-        />
         <Composition id='Act2' component={() => <Act beats={ACT_2} room />} durationInFrames={actSeconds(ACT_2)} {...size} />
         <Folder name='Act1-beats'>{ACT_1.map(beatComposition)}</Folder>
         <Folder name='Act2-beats'>{ACT_2.map(beatComposition)}</Folder>
         {/* Act 3, in the trailer: Render all and Compare, and the join from Compare into the stories. */}
         <Folder name='Act3-beats'>{[renderAll, compare, JOIN_COMPARE].map(beatComposition)}</Folder>
         <Folder name='Stories-beats'>{[...STORY_FLIP, BRIDGE, ...STORY_CLIPS].map(beatComposition)}</Folder>
-        <Folder name='Montage'>{[orbitFlick].map(beatComposition)}</Folder>
-        <Folder name='End'>{[endIcon].map(beatComposition)}</Folder>
-        <Folder name='Scratch'>
-          <Composition
-            id='Scratch-flick-into-end'
-            component={() => <Act beats={[orbitFlick, endIcon]} />}
-            durationInFrames={actSeconds([orbitFlick, endIcon])}
-            {...size}
-          />
-          {/* The horizon pairs' line written over it, in several fonts to compare. */}
-          {FONTS.map((font) => (
-            <Composition
-              key={`line-${font.name}`}
-              id={`Scratch-flick-into-end-line-${font.name}`}
-              component={() => (
-                <AbsoluteFill>
-                  <Act beats={[orbitFlick, endIcon]} />
-                  <HorizonLine font={font} />
-                </AbsoluteFill>
-              )}
-              durationInFrames={actSeconds([orbitFlick, endIcon])}
-              {...size}
-            />
-          ))}
-          {/* The line whispered in Elara's voice, alone and with the written line in Parisienne. */}
-          <Composition
-            id='Scratch-flick-into-end-whisper'
-            component={() => (
-              <AbsoluteFill>
-                <Act beats={[orbitFlick, endIcon]} />
-                <HorizonVoice />
-              </AbsoluteFill>
-            )}
-            durationInFrames={actSeconds([orbitFlick, endIcon])}
-            {...size}
-          />
-          <Composition
-            id='Scratch-flick-into-end-whisper-line'
-            component={() => (
-              <AbsoluteFill>
-                <Act beats={[orbitFlick, endIcon]} />
-                <HorizonLine font={FONTS.find((f) => f.name === 'parisienne')!} />
-                <HorizonVoice />
-              </AbsoluteFill>
-            )}
-            durationInFrames={actSeconds([orbitFlick, endIcon])}
-            {...size}
-          />
-        </Folder>
+        {[orbitFlick, endIcon].map(beatComposition)}
         {/* Beats without the act's look (its vignette), for a still another beat holds
             (`capture/still.ts`): Start Roleplay's click, which act 1 pushes on through, and Compare's
             last frame, which the join into the stories pushes in on. */}
-        <Folder name='Raw'>
-          <Composition id='Raw-Act1-StoryToStart' component={storyToStart.Component} durationInFrames={frames(storyToStart.seconds)} {...size} />
-          <Composition id='Raw-Act3-Compare' component={compare.Component} durationInFrames={frames(compare.seconds)} {...size} />
+        <Folder name='For-stills'>
+          <Composition id='Still-Act1-StoryToStart' component={storyToStart.Component} durationInFrames={frames(storyToStart.seconds)} {...size} />
+          <Composition id='Still-Act3-Compare' component={compare.Component} durationInFrames={frames(compare.seconds)} {...size} />
         </Folder>
       </Folder>
       <Folder name='Feature-reel'>

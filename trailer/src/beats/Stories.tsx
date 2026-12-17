@@ -220,7 +220,7 @@ function joinFrom(still: string, picture: { left: number; top: number; width: nu
  * Compare into the run of stories, for the short trailer, where act 3's Render all and Compare come
  * between act 2 and the stories (the owner, 2026-12-14, over a join from act 2's last frame, since
  * dropped): from Compare's last frame
- * (`capture/still.ts Raw-Act3-Compare last compare-end`), in on Krea 2's Frame 4, in the middle of the
+ * (`capture/still.ts Still-Act3-Compare last compare-end`), in on Krea 2's Frame 4, in the middle of the
  * grid (measured on the still).
  */
 export const JOIN_COMPARE: Beat = {

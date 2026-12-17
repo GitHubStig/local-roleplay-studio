@@ -4,7 +4,7 @@
  * rather than a `<Freeze>` of the beat, which would bring its sound along. Made again whenever the
  * beat it's taken from changes.
  *
- *   node capture/still.ts <composition> <frame | last> <name>     e.g. Raw-Act3-Compare last compare-end
+ *   node capture/still.ts <composition> <frame | last> <name>     e.g. Still-Act3-Compare last compare-end
  */
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
