@@ -6,6 +6,9 @@
  *   node capture/speedup.ts <capture> <from> <to> <rate>     e.g. render-all-clean 16.4 621.4 200
  *
  * writes `assets/captures/<capture>@<from>-<to>x<rate>.mp4` (`spedUpName` in `src/Capture.tsx`).
+ *
+ * `render-all-clean` and `feature-clip-bridge-clean` have had their waits cut out (2026-12-17): put the
+ * whole one back from `assets/captures/full/` first.
  */
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'

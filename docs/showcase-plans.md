@@ -85,5 +85,5 @@ Built from [showcase/README.md](showcase/README.md)'s list, in `docs/showcase/` 
 - The horizon line: written, whispered, both or neither.
 - What follows the icon: the app's name, a line, or nothing.
 - The feature reel's list of beats.
-- Where the trailer's assets are backed up (a drive, a GitHub release). The finished trailer reads 129 files, 571 MB of the folder's 4.1 GB (traced by a render, 2026-12-17): 74 captures (445 MB, one of them 187), the orbits and loops (60), the clips (48), sounds, stills, voice and icon (15). Only its music is in git, so a clone can't render it yet.
+- Where the trailer's assets are backed up (a drive, a GitHub release). The finished trailer reads 128 files that aren't in git, 337 MB of the folder's 4 GB (`trailer/assets-needed.txt`, made by `trailer/capture/needed.ts`, 2026-12-17); the largest is 21 MB, so they could go in the repo, or in a release. Until then a clone can't render it. Two recordings were cut to what's played, without re-encoding (`render-all-clean` 187 MB to 11, `feature-clip-bridge-clean` 61 to 7): the packets between are dropped and the rest keep their times, so no timing in the code changed, and both shots draw the same, frame for frame. The whole ones are in `assets/captures/full/`, which `capture/speedup.ts` needs if their waits are sped up again.
 - Where the showcase page is hosted.

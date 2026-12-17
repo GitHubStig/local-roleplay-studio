@@ -1,0 +1,130 @@
+# The files in assets/ that Short-trailer-new-music reads and git doesn't have: 128, 337 MB.
+# By capture/needed.ts. The MB, the file, and when it's in the trailer, where that's known.
+   0.0  captures/brief-clean.json
+   0.7  captures/brief-clean.mp4
+   9.6  captures/compare-clean-first.png
+  21.3  captures/compare-clean-tall.png
+   0.0  captures/expand-clean.json
+   1.5  captures/expand-clean.mp4
+   0.0  captures/feature-clip-bridge-clean.json
+   6.6  captures/feature-clip-bridge-clean.mp4
+   0.7  captures/feature-clip-bridge-clean@21.4-198.5x354.mp4
+   0.0  captures/feature-story-area-51-clean.json
+   7.7  captures/feature-story-area-51-clean.mp4
+   0.0  captures/feature-story-buffet-clean.json
+   1.2  captures/feature-story-buffet-clean.mp4
+   0.0  captures/feature-story-camp-clean.json
+   9.0  captures/feature-story-camp-clean.mp4
+   0.0  captures/feature-story-hired-hand-clean.json
+   7.5  captures/feature-story-hired-hand-clean.mp4
+   0.0  captures/feature-story-hollow-god-clean.json
+   7.5  captures/feature-story-hollow-god-clean.mp4
+   0.0  captures/feature-story-inside-job-clean.json
+   7.4  captures/feature-story-inside-job-clean.mp4
+   0.0  captures/feature-story-last-train-clean.json
+   9.3  captures/feature-story-last-train-clean.mp4
+   0.0  captures/feature-story-night-market-clean.json
+   5.3  captures/feature-story-night-market-clean.mp4
+   0.0  captures/feature-story-rain-clean.json
+   5.6  captures/feature-story-rain-clean.mp4
+   0.0  captures/feature-story-tavern-5-clean.json
+   2.5  captures/feature-story-tavern-5-clean.mp4
+   0.0  captures/feature-story-tavern-clean.json
+   4.4  captures/feature-story-tavern-clean.mp4
+   0.0  captures/feature-story-tranquility-clean.json
+   6.0  captures/feature-story-tranquility-clean.mp4
+   0.0  captures/feature-story-wizard-clean.json
+   3.8  captures/feature-story-wizard-clean.mp4
+   0.0  captures/feature-story-wolf-clean.json
+   5.8  captures/feature-story-wolf-clean.mp4
+   0.0  captures/message-clean.json
+  12.8  captures/message-clean.mp4
+   0.3  captures/message-clean@32.5-46.6x35.mp4
+   0.0  captures/music-clean.json
+   3.0  captures/music-clean.mp4
+   0.0  captures/render-all-clean.json
+  10.5  captures/render-all-clean.mp4
+   2.0  captures/render-all-clean@16.4-621.4x200.mp4
+   0.0  captures/render-all-settings-clean.json
+   4.8  captures/render-all-settings-clean.mp4
+   5.2  captures/scroll-page-clean.png
+   3.0  captures/scroll-picture-2-clean.png
+   3.6  captures/scroll-picture-3-clean.png
+   3.6  captures/scroll-picture-4-clean.png
+   3.2  captures/scroll-picture-5-clean.png
+   3.5  captures/scroll-picture-6-clean.png
+   0.9  captures/scroll-strip-2-clean.png
+   0.9  captures/scroll-strip-3-clean.png
+   0.9  captures/scroll-strip-4-clean.png
+   0.9  captures/scroll-strip-5-clean.png
+   0.9  captures/scroll-strip-6-clean.png
+   2.3  captures/scroll-transcript-2-clean.png
+   2.3  captures/scroll-transcript-3-clean.png
+   2.3  captures/scroll-transcript-4-clean.png
+   2.3  captures/scroll-transcript-5-clean.png
+   2.3  captures/scroll-transcript-6-clean.png
+   1.9  captures/start-picture-clean.mp4
+   0.1  captures/start-picture-clean@8.8-20.8x30.mp4
+   1.1  captures/story-page-clean.png
+   1.6  captures/story-people-clean.png
+   1.6  captures/story-people-flipped-clean.png
+   0.9  captures/story-story-clean.png
+   0.0  captures/suggest-clean.json
+   2.6  captures/suggest-clean.mp4
+   0.0  captures/title-clean.png
+   0.0  captures/voice-clean.json
+   9.5  captures/voice-clean.mp4
+   0.0  end/art.svg
+   0.0  end/masks.svg
+   0.0  end/monitor.svg
+   3.9  montage/area-51-camcorder.mp4
+   1.6  montage/buffet-patrick.mp4
+   3.0  montage/camp-jess.mp4
+   4.6  montage/hired-hand-run.mp4
+   2.6  montage/hollow-god-kick.mp4
+   6.4  montage/inside-job-escape.mp4
+   5.0  montage/last-train-farewell.mp4
+   3.1  montage/night-market-spill.mp4
+   2.0  montage/rain-headlights.mp4
+   3.8  montage/tavern-play-out.mp4
+   3.3  montage/tranquility-crash.mp4
+   3.4  montage/wizard-chop.mp4
+   4.9  montage/wolf-door.mp4
+   3.8  orbits/camp.mp4
+   6.1  orbits/hired.mp4
+   6.0  orbits/hollow.mp4
+   2.0  orbits/idle/hired-to-icon.mp4
+   2.9  orbits/idle/hired-v3.mp4
+   1.4  orbits/idle/market-v3.mp4
+   3.4  orbits/idle/train.mp4
+   2.1  orbits/idle/wolf.mp4
+   6.9  orbits/market.mp4
+   4.3  orbits/rain.mp4
+   3.7  orbits/tavern.mp4
+   9.1  orbits/train.mp4
+   8.5  orbits/wolf.mp4
+   0.0  sounds/backspace.wav  0:03.4-0:37.2
+   0.0  sounds/click.wav  0:10.9-1:39.5
+   0.0  sounds/enter.wav  0:39.7-0:40.2
+   0.0  sounds/key-01.wav  0:02.5-0:38.6
+   0.0  sounds/key-02.wav  0:03.6-0:39.5
+   0.0  sounds/key-03.wav  0:02.8-0:37.9
+   0.0  sounds/key-04.wav  0:02.8-0:39.6
+   0.0  sounds/key-05.wav  0:02.8-0:39.6
+   0.0  sounds/key-06.wav  0:02.8-0:39.7
+   0.0  sounds/key-07.wav  0:02.9-0:39.7
+   0.0  sounds/key-08.wav  0:03.0-0:39.7
+   0.0  sounds/key-09.wav  0:03.0-0:39.9
+   0.0  sounds/key-10.wav  0:03.0-0:39.0
+   0.0  sounds/key-11.wav  0:03.0-0:39.0
+   0.0  sounds/key-12.wav  0:06.7-0:39.0
+   0.0  sounds/key-13.wav  0:03.2-0:38.5
+   0.0  sounds/key-14.wav  0:03.2-0:39.3
+   0.0  sounds/key-15.wav  0:03.3-0:39.4
+   0.0  sounds/key-16.wav  0:04.5-0:39.4
+   8.6  sounds/room.wav  0:00.0-2:24.3
+   0.0  sounds/space.wav  0:02.6-0:39.5
+   0.3  stills/act1-start-click.png
+   4.4  stills/compare-end.png
+   0.7  voices/speech-5-cut.wav  0:59.8-1:03.2
+   0.3  voices/thought-5-cut.wav  0:56.7-0:59.5
