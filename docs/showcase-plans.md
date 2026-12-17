@@ -6,7 +6,7 @@ How the app gets shown to people who haven't run it: screenshots in the README, 
 
 - **The icon: done** (2026-12-11): the two at a sunset with the masks on the monitor's frame, and the masks alone for the browser tab; every round in [retrospectives/app-icon/](retrospectives/app-icon/index.html).
 - **The example Scenarios: done** (2026-12-01 to 04): sixteen, in `example-scenarios/`; the record in [research/example-scenarios.md](research/example-scenarios.md).
-- **The trailer: cut whole, for touch-ups** (`Short-trailer` in the studio's Trailer folder, 2 min 30.6 s), below. Waiting on a piece of music to replace First Step, used for now.
+- **The trailer: cut whole, for touch-ups** (`Short-trailer` in the studio's Trailer folder, 2 min 26.3 s; `Short-trailer-no-music` is the same cut with no music, to lay a piece over), below. Waiting on a piece of music to replace First Step, used for now.
 - **The feature reel: begun as an idea** (the owner, 2026-12-14), below. Next: an inventory of what's left over for it.
 - **The README's screenshots and the showcase page: not begun.**
 
@@ -42,7 +42,7 @@ The app's main trailer, short: it sells the app, building from a caret to the wh
 | Act 2, it comes alive | A Message sent and answered; Suggest; the story scrolled to Frame 6; Kael's voice; the Music switch, where the music comes in | 35.2 s |
 | Render all and Compare | The three Image Models across two machines, the Queue, then Compare's three columns | 20.9 s |
 | Into the stories | From Compare, in on Krea 2's Frame 4 to where the next page's picture sits (`Compare-into-stories`) | 0.9 s |
-| The stories | Fifteen stories' Roleplay pages, two Frames each, quickening (0.43 s to 0.2 s); the tavern's clip made (Play out, sped through); then each story's clip in its page's picture, 2.2 s quickening to 1.4 s, the camera pushing in until the picture fills the screen | 39.1 s |
+| The stories | The tavern's Frame 5, on from Compare's Frame 4, then thirteen stories' Roleplay pages, two Frames each, 0.3 s a Frame; the tavern's clip made (Play out, sped through); then each story's clip in its page's picture, 2.4 s quickening to 1.4 s, the camera pushing in until the picture fills the screen | 34.8 s |
 | The horizon pairs | The couples of different stories facing the horizon, flicked between | 13.7 s |
 | The end | Into the icon | 8.5 s |
 

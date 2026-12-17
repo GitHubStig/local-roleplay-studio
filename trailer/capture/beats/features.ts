@@ -683,8 +683,12 @@ const STORIES: Feature[] = [
   storyPages('tranquility', '20261203-131818-9634', [1, 3, 6]),
   storyPages('hollow-god', '20261214-023845-cea8', [2, 3, 6]),
   storyPages('last-train', '20261201-100943-9147', [1, 4, 9]),
-  // The tavern last, ending on the Frame its clip is made from on camera (`feature-clip-bridge`).
-  storyPages('tavern', CLIPS_TAVERN, [1, 6, 11]),
+  // The tavern last, ending on the Frame its clip is made from on camera (`feature-clip-bridge`), from
+  // Frame 9, as both have the boat (the owner, 2026-12-16; Frame 1 before).
+  storyPages('tavern', CLIPS_TAVERN, [9, 11]),
+  // And its Frame 5 first of all, on from Compare's Frame 4 (the owner, 2026-12-16): Krea 2's, as the
+  // join pushes in on, since Qwen-Image 2.1 Turbo's, which the page shows, has another Kael.
+  storyPages('tavern-5', CLIPS_TAVERN, [5], true),
 ]
 
 const FEATURES: Feature[] = [

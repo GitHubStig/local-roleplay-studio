@@ -45,7 +45,7 @@ export function Root() {
   return (
     <>
       <Folder name='Trailer'>
-        {/* The whole cut (2 min 30.6 s), First Step from the Music switch. */}
+        {/* The whole cut (2 min 26.3 s), First Step from the Music switch. */}
         <Composition
           id='Short-trailer'
           component={() => (
@@ -56,6 +56,13 @@ export function Root() {
               </Sequence>
             </AbsoluteFill>
           )}
+          durationInFrames={actSeconds(SHORT_TRAILER)}
+          {...size}
+        />
+        {/* The same cut with no music, the app's own sounds kept, to lay a new piece over. */}
+        <Composition
+          id='Short-trailer-no-music'
+          component={() => <Act beats={SHORT_TRAILER} room />}
           durationInFrames={actSeconds(SHORT_TRAILER)}
           {...size}
         />

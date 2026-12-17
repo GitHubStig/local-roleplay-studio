@@ -39,18 +39,23 @@ const WHOLE = 10
  * the start, each cut a little longer, so the flick slows evenly all the way towards 1 s: 20 cuts,
  * 13.7 s, ending on the Hollow God's loop at 0.97 s (the tavern's after it cut, the owner). Tried before: 0.5 s through the orbits, then 0.6, 0.7 and 0.8 s
  * into the Idle Loops (and on to 1 s, too long). A cut can run across the switch from orbit to
- * loop, as each orbit ends on its loop's first frame.
+ * loop, as each orbit ends on its loop's first frame. Now 19 cuts in the same 13.7 s, from 0.47 s
+ * to the same 0.97 s, the Last Train's first left out (2026-12-16, PAIRS).
  */
-const CUTS = Array.from({ length: 20 }, (_, i) => 0.4 + (0.6 * i) / 20)
+const CUTS = Array.from({ length: 19 }, (_, i) => 0.472 + (0.498 * i) / 18)
 /** Where each cut starts, and where the last ends. */
 const STARTS = CUTS.reduce((starts, cut) => [...starts, starts[starts.length - 1] + cut], [0])
 /**
  * Which pair each cut shows: the eight in turn, but for Hired Hand's Idle Loop, as the end opens on
- * it (the owner, 2026-12-11).
+ * it (the owner, 2026-12-11), and the Last Train the first time round: the short trailer's last clip
+ * before the flick is hers, and she's drawn a little differently in the two, so 0.4 s apart they
+ * jarred (the owner, 2026-12-16). Later in the first round didn't work: the camera comes in close
+ * there and cuts his head off at the eyes.
  */
 const PAIRS = CUTS.reduce((pairs: number[], _, i) => {
   let n = i === 0 ? 0 : (pairs[i - 1] + 1) % 8
   if (STARTS[i + 1] > WHOLE && FILES[n] === 'hired') n = (n + 1) % 8
+  if (i < 8 && FILES[n] === 'train') n = (n + 1) % 8
   return [...pairs, n]
 }, [])
 /** Which cut is on screen at t, so which pair. */
