@@ -386,7 +386,7 @@ By ear (the owner; scores in `verdicts.json`), against ACE-Step 1.5's clips of t
 - **With the score it writes first**, as ComfyUI's template has it do and `python/music/make.py` now does (these clips were made without): 35–44 s for 60 s of music, still 9.3 GB.
 - **The same three briefs through the app's own code on both machines**, seed 1: the Mac 35–42 s, the PC 38–45 s, with lengths within a second of each other (54.9 s each for the choir). The plans differ, as each machine draws its own.
 - **Its plan can go against a quiet brief.** The slow tavern brief came out at 73 BPM on the Mac and 130 on the PC. In a five-Frame tavern replay through the app, a "restrained, sparse" brief was planned as "intense and virtuosic" at 120 (Mac) and 125 (PC), and a "sparse, slow" one at 158. These briefs name no tempo, while the bench's captions end with one. Not judged by ear yet.
-- Not tried: a score given to it (ABC), 4 and 16 bits, more or fewer loops, and its draft model, which mlx-audio doesn't support.
+- Not tried here: 4 and 16 bits, more or fewer loops, and its draft model, which mlx-audio doesn't support. A score given to it (ABC) has been since, for [the trailer's piece](../trailer-music/README.md).
 
 The clips weren't kept.
 

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "climb",
+    "score": "climb.abc",
+    "seconds": 62,
+    "seed": 2,
+    "words": "Music of wonder and discovery for deep piano, violins and double bass, instrumental. It starts calm and soft on a deep, dark felt piano alone, played low on the keyboard, warm and resonant, a gentle walking figure, then stops on one soft low note. Out of the silence the low piano picks the figure up again and races away, faster and faster, rolling, rippling notes climbing from the depths from chord to chord, urgent and excited, with strong low left-hand notes, while warm violins grow fuller over long, deep double bass notes that give it weight. At the top it is fast, rich and powerful, the low piano thundering softly under wide, warm violins and a deep, full bass, full of awe. Then it slows and softens to the deep piano alone and one long, low last note that fades. No organ, no synthesizer, no guitar, no brass, no voices, no drums."
+  },
+  {
+    "name": "ending",
+    "score": "ending.abc",
+    "seconds": 38,
+    "seed": 3,
+    "words": "Music of wonder and discovery for felt piano and a small wordless choir, instrumental. It starts calm and soft on a felt piano, close and intimate, playing a gentle walking figure, then stops on one soft held note. Then it springs to life, the felt piano playing quick, upbeat running notes, climbing from chord to chord without a break, while the small choir enters very softly behind, holding long, warm 'ooh' chords that swell bar by bar, close and human. At the top the choir opens out wide on long held chords, full of awe, the piano ringing underneath. The choir only holds chords and never sings the melody. Then it slows and softens, the choir thins to a hum, and the felt piano alone plays one low, long last note that fades. No strings, no organ, no synthesizer, no brass, no drums."
+  }
+]

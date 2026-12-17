@@ -94,3 +94,13 @@ For the trailer, the owner wanted the feel of Hans Zimmer's "First Step" (Inters
 - **So the piece is written note by note** (`python/trailer-music/make.py`): MIDI for GarageBand, with a rough preview through the GeneralUser GS sound bank (`tinysoundfont`, its pyaudio dependency overridden away, so nothing is installed on the machine) and `pedalboard`'s reverb. Its course follows First Step's, its notes our own. Versions and the owner's verdicts: v1, a tune that changed every bar ("not catchy or relatable", lacking First Step's sense); v2, one hook repeated over Em–C–G–D with the organ ticking in eighths ("a tad sad"); v3, the hook brighter over C–G–D–Em, under four accompaniments: **strings ticking with a choir holding the chords** was "nice", the melody not, the piano "kinda loud"; v4, three hooks on a softer piano; v5, a leaping figure matching First Step's top line by the numbers (1.2 notes a second, 67% leaps): "no". **The instrument mattered**: First Step has almost no struck notes, and a piano strikes every one; v4's six long notes ("long tones") on organ, strings and French horn: **the horn best**, and of three hooks on it the long tones (v6, `theme-v6-horn`). The bank's double bass gave nothing under 60 Hz, so the low pedal stays the organ's under strings and choir.
 - **Statistics of a recording's notes didn't make a tune that felt like it.** Matching its loudness's shape (0.78–0.80 for every written version) and its top line's traits didn't carry the feeling; and through GarageBand's own instruments v6 sounded "even worse" than the bank's preview, so it's the notes. Parked; the next step is the moments the owner names, measured alone.
 
+## The trailer's piece, played by ACE Music V1 Flash (2026-12-15 to 17, Mac)
+
+Picked up with Flash, which can be given a score in ABC and plays it, and finished: the owner's approval on 2026-12-17. The piece, its scripts, every round and its verdict, and what was learnt are in the [bench](../bench/trailer-music/README.md). In short:
+
+- **A tune given to it comes through**, and so do a score's timings, to the bar. Loud and soft don't, and times written in the words do nothing.
+- **Our own description put in the plan** keeps the instruments asked for, where a brief is planned afresh.
+- **Nothing quicker than sixteenths at the tempo written**: for faster notes, write at twice the tempo.
+- **A choir has to be made with the rest.** Recorded alone and laid under, it didn't sound like it belonged.
+
+The app's Cues don't use any of this: a Cue is a plain brief ([ADR 0047](../adr/0047-the-music-model-plans-for-itself.md)), with no cut to keep to.
