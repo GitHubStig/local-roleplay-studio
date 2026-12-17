@@ -46,7 +46,7 @@ export function Root() {
           id='Short-trailer'
           component={() => (
             <AbsoluteFill>
-              <Act beats={SHORT_TRAILER} room />
+              <Act beats={SHORT_TRAILER} home />
               <Sequence from={Math.round(SHORT_MUSIC_STARTS * FPS)} layout='none'><TrailerMusic /></Sequence>
             </AbsoluteFill>
           )}
@@ -56,12 +56,12 @@ export function Root() {
         {/* The same cut with no music, the app's own sounds kept, to lay a new piece over. */}
         <Composition
           id='Short-trailer-no-music'
-          component={() => <Act beats={SHORT_TRAILER} room />}
+          component={() => <Act beats={SHORT_TRAILER} home />}
           durationInFrames={actSeconds(SHORT_TRAILER)}
           {...size}
         />
-        <Composition id='Act1' component={() => <Act beats={ACT_1} room />} durationInFrames={actSeconds(ACT_1)} {...size} />
-        <Composition id='Act2' component={() => <Act beats={ACT_2} room />} durationInFrames={actSeconds(ACT_2)} {...size} />
+        <Composition id='Act1' component={() => <Act beats={ACT_1} home />} durationInFrames={actSeconds(ACT_1)} {...size} />
+        <Composition id='Act2' component={() => <Act beats={ACT_2} home />} durationInFrames={actSeconds(ACT_2)} {...size} />
         <Folder name='Act1-beats'>{ACT_1.map(beatComposition)}</Folder>
         <Folder name='Act2-beats'>{ACT_2.map(beatComposition)}</Folder>
         {/* Act 3, in the trailer: Render all and Compare, and the join from Compare into the stories. */}
@@ -79,7 +79,7 @@ export function Root() {
       <Folder name='Feature-reel'>
         {/* Act 3 as it was cut for the trailer before the stories (2026-12-09 to 12-13): Render all,
             Compare and a beat per feature, the Cue under it. */}
-        <Composition id='Old-act3' component={() => <Act beats={ACT_3} room cue />} durationInFrames={actSeconds(ACT_3)} {...size} />
+        <Composition id='Old-act3' component={() => <Act beats={ACT_3} cue />} durationInFrames={actSeconds(ACT_3)} {...size} />
         <Folder name='Features-beats'>
           {[...ACT_3.slice(2), ...REPLACED].map(beatComposition)}
         </Folder>
@@ -87,7 +87,7 @@ export function Root() {
         <Folder name='Extended-beats'>
           <Composition
             id='Act2-suggest-twice'
-            component={() => <Act beats={ACT_2_SUGGEST_TWICE} room />}
+            component={() => <Act beats={ACT_2_SUGGEST_TWICE} home />}
             durationInFrames={actSeconds(ACT_2_SUGGEST_TWICE)}
             {...size}
           />

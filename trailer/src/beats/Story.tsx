@@ -6,9 +6,10 @@
  * page, measured to the pixel (`story-story.png` at 192, −188; `story-people.png` at 2656, 204), so the
  * camera can go below the window's edge.
  */
-import { AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { Camera, type Key } from '../camera.tsx'
 import { Pointer } from '../Pointer.tsx'
+import { Click } from '../Sounds.tsx'
 import type { Beat } from './beat.ts'
 
 const PAGE_W = 5120
@@ -152,7 +153,7 @@ function StoryToStart() {
       <Scenario keys={TO_START} flipAt={FLIP_AT} />
       {[FLIP_AT, START_AT].map((t) => (
         <Sequence key={t} from={Math.round(t * fps)} durationInFrames={Math.round(fps / 2)} layout='none'>
-          <Audio src={staticFile('sounds/click.wav')} />
+          <Click />
         </Sequence>
       ))}
     </AbsoluteFill>

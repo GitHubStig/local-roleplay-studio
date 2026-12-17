@@ -1,4 +1,4 @@
-# The files in assets/ that Short-trailer reads and git doesn't have: 128, 337 MB.
+# The files in assets/ that Short-trailer reads and git doesn't have: 139, 344 MB.
 # By capture/needed.ts. The MB, the file, and when it's in the trailer, where that's known.
    0.0  captures/brief-clean.json
    0.7  captures/brief-clean.mp4
@@ -104,6 +104,8 @@
    9.1  orbits/train.mp4
    8.5  orbits/wolf.mp4
    0.0  sounds/backspace.wav  0:03.4-0:37.2
+   0.2  sounds/chair-roll.wav  0:00.0-0:03.0
+   0.2  sounds/chair-sit.wav  0:01.4-0:04.3
    0.0  sounds/click.wav  0:10.9-1:39.5
    0.0  sounds/enter.wav  0:39.7-0:40.2
    0.0  sounds/key-01.wav  0:02.5-0:38.6
@@ -122,9 +124,18 @@
    0.0  sounds/key-14.wav  0:03.2-0:39.3
    0.0  sounds/key-15.wav  0:03.3-0:39.4
    0.0  sounds/key-16.wav  0:04.5-0:39.4
-   8.6  sounds/room.wav  0:00.0-2:24.3
+   0.1  sounds/mouse-1.wav  0:16.1-0:19.1
+   0.1  sounds/mouse-2.wav  0:17.3-0:20.3
+   0.1  sounds/mouse-3.wav  0:19.5-0:22.5
+   0.2  sounds/mouse-4.wav  0:21.3-0:24.3
+   0.2  sounds/mouse-5.wav  0:24.5-0:27.5
+   0.1  sounds/mug.wav  0:31.3-0:34.3
+  14.4  sounds/room.wav  0:00.0-1:04.0
+   0.2  sounds/sip-1.wav  0:28.5-0:31.5
+   0.1  sounds/sip-2.wav  0:43.1-0:46.1
    0.0  sounds/space.wav  0:02.6-0:39.5
    0.3  stills/act1-start-click.png
    4.4  stills/compare-end.png
-   0.7  voices/speech-5-cut.wav  0:59.8-1:03.2
+   0.1  voices/speech-5-first.wav  0:59.8-1:00.8
+   0.2  voices/speech-5-rest.wav  1:00.8-1:02.9
    0.3  voices/thought-5-cut.wav  0:56.7-0:59.5

@@ -9,6 +9,11 @@ import { Audio, getStaticFiles, Sequence, staticFile, useVideoConfig } from 'rem
 import type { Marks } from './marks.ts'
 import { type Piece, shownAt } from './timeline.ts'
 
+/** A mouse click, from where its `Sequence` starts, held down to go with the quiet keys. */
+export function Click() {
+  return <Audio src={staticFile('sounds/click.wav')} volume={0.55} />
+}
+
 export function Sounds({ marks, pieces }: { marks: Marks | undefined; pieces: Piece[] }) {
   const { fps } = useVideoConfig()
   const files = getStaticFiles().map((f) => f.name)
@@ -29,19 +34,10 @@ export function Sounds({ marks, pieces }: { marks: Marks | undefined; pieces: Pi
         if (at === undefined || !file) return null
         return (
           <Sequence key={i} from={Math.round(at * fps)} durationInFrames={Math.round(fps / 2)} layout='none'>
-            <Audio src={staticFile(file)} />
+            {m.kind === 'click' ? <Click /> : <Audio src={staticFile(file)} />}
           </Sequence>
         )
       })}
     </>
   )
-}
-
-/**
- * A room's quiet under an act, looped (the plan's stage 8: someone at home, before the music), from
- * `assets/sounds/room.wav`, at `volume`. Silent until it's there.
- */
-export function RoomTone({ volume = 0.35 }: { volume?: number }) {
-  if (!getStaticFiles().some((f) => f.name === 'sounds/room.wav')) return null
-  return <Audio src={staticFile('sounds/room.wav')} loop volume={volume} />
 }

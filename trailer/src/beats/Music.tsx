@@ -24,7 +24,7 @@ import type { Beat } from './beat.ts'
 import { TitleBand } from '../TitleBand.tsx'
 import { SIZE, STAGE_AND_STRIP, STAGE_HERE } from './Scroll.tsx'
 import { STAGE_COLOUR } from './Start.tsx'
-import { LINE_CUT, LINE_HEARD, SPOKEN_VIEW } from './Voice.tsx'
+import { LINE_REST, SPOKEN_VIEW } from './Voice.tsx'
 
 /**
  * The take (2026-12-09): the switch clicked at 2.064 s, on (`plays`) at 2.146 s, its icon lit from
@@ -96,18 +96,14 @@ function CueSound({ seconds }: { seconds: number }) {
 
 /**
  * The rest of Kael's line, from where the voice beat left it, under the camera's rise to the switch,
- * faded out from the click so the Cue is heard (the owner, 2026-12-12).
+ * faded out from the click as the Cue fades in (the owner, 2026-12-17), the fade in the file.
  */
-const LINE_FADE = 0.5
+const LINE_FADE = 0.7
 function LineGoesOn() {
   const { fps } = useVideoConfig()
   return (
     <Sequence durationInFrames={Math.round((CLICK + LINE_FADE) * fps)} layout='none'>
-      <Audio
-        src={staticFile(LINE_CUT)}
-        trimBefore={Math.round(LINE_HEARD * fps)}
-        volume={(f) => interpolate(f / fps, [CLICK, CLICK + LINE_FADE], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}
-      />
+      <Audio src={staticFile(LINE_REST)} />
     </Sequence>
   )
 }

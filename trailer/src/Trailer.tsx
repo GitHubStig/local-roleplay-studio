@@ -3,6 +3,7 @@
  * the screen's look. Acts 1 and 2 so far.
  */
 import { AbsoluteFill, Series, useCurrentFrame } from 'remotion'
+import { AtHome } from './AtHome.tsx'
 import type { Beat } from './beats/beat.ts'
 import { brief } from './beats/Brief.tsx'
 import { expand } from './beats/Expand.tsx'
@@ -15,7 +16,6 @@ import { begins } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
 import { voice } from './beats/Voice.tsx'
 import { LOOK, ScreenLook, vignetteAt } from './ScreenLook.tsx'
-import { RoomTone } from './Sounds.tsx'
 import { FPS, frames } from './video.ts'
 
 /**
@@ -57,10 +57,11 @@ function beatAt(beats: Beat[], frame: number): { beat: Beat; seconds: number } {
   return { beat: last, seconds: last.seconds }
 }
 
-export function Act({ beats, look = LOOK, room = false, cue = false }: {
+export function Act({ beats, look = LOOK, home = false, cue = false }: {
   beats: Beat[]
   look?: typeof LOOK
-  room?: boolean
+  /** Someone at home under acts 1 and 2, until the music (`AtHome`). */
+  home?: boolean
   /** Act 2's Cue carried on under the whole act, across its beats (act 3, until the trailer's piece). */
   cue?: boolean
 }) {
@@ -68,7 +69,7 @@ export function Act({ beats, look = LOOK, room = false, cue = false }: {
   return (
     <ScreenLook look={look} vignette={vignetteAt(beat.vignette, seconds)}>
       <AbsoluteFill>
-        {room && <RoomTone />}
+        {home && <AtHome beats={beats} />}
         {cue && <CueOn seconds={actSeconds(beats.slice(0, beats.findIndex((b) => b.ownMusic) >>> 0)) / FPS} />}
         <Series>
           {beats.map((b) => (

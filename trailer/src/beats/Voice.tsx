@@ -44,7 +44,9 @@ const THOUGHT_END = THOUGHT_PLAYS + 3.95
  * flipped, then faded so the Cue is heard (`Music.tsx`).
  */
 export const LINE_HEARD = 1.0
-export const LINE_CUT = LINE.cut
+/** The line cut in two there, the rest faded out after the switch, so the studio's preview can't play past either. */
+const LINE_FIRST = 'voices/speech-5-first.wav'
+export const LINE_REST = 'voices/speech-5-rest.wav'
 /**
  * The capture, with the Thought's pause cut (from where "looks." ends to where "This one." starts,
  * less a breath), to a second into the line.
@@ -121,7 +123,7 @@ function Voices({ pieces }: { pieces: Piece[] }) {
         <Audio src={staticFile(THOUGHT.cut)} />
       </Sequence>
       <Sequence from={f(shownAt(pieces, LINE_PLAYS)!)} durationInFrames={f(LINE_HEARD)} layout='none'>
-        <Audio src={staticFile(LINE.cut)} />
+        <Audio src={staticFile(LINE_FIRST)} />
       </Sequence>
     </>
   )

@@ -11,14 +11,14 @@
  * Both takes wide, 3840 across (`record`'s `width`), so the camera can move over them and push in on
  * the box and stay sharp; act 1's framing, measured on a 2560 take, is scaled to match (`K`).
  */
-import { AbsoluteFill, Audio, Freeze, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
+import { AbsoluteFill, Freeze, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { Camera, type Key, type View } from '../camera.tsx'
 import { Capture, Dissolve, type Size } from '../Capture.tsx'
 import { PICTURE, STAGE, STAGE_COLOUR, STAGE_ZOOM, stageAt } from './Start.tsx'
 import { clickOf, useMarks } from '../marks.ts'
 import { Only, scaled } from '../Only.tsx'
 import { Pointer } from '../Pointer.tsx'
-import { Sounds } from '../Sounds.tsx'
+import { Click, Sounds } from '../Sounds.tsx'
 import { Sweep } from '../Sweep.tsx'
 import { type Piece, piecesSeconds, shownAt } from '../timeline.ts'
 import type { Beat } from './beat.ts'
@@ -267,7 +267,7 @@ function Suggest({ parts }: { parts: Part[] }) {
       </Camera>
       {parts.map((part, i) => <BoxSounds key={i} part={part} from={starts[i]} />)}
       <Sequence from={Math.round(sendAt * useVideoConfig().fps)} layout='none'>
-        <Audio src={staticFile('sounds/click.wav')} />
+        <Click />
       </Sequence>
     </AbsoluteFill>
   )

@@ -48,6 +48,8 @@ The app's main trailer, short: it sells the app, building from a caret to the wh
 
 **The music**: the tavern's Cue from act 2's Music switch, then a piece of our own from a second before the stories to the end, `trailer/assets/music/trailer-piece.flac`, both in git. It's fitted to the cut section by section, down to the last four cuts, so a change to the length of any part from the stories on needs it fitted again: [bench/trailer-music/](bench/trailer-music/README.md#the-piece), which is quick for a few seconds either way. First Step (Hans Zimmer, Interstellar), the stand-in until then, is out of the studio (2026-12-17).
 
+**The sounds before it**: someone at home, without words (`trailer/src/AtHome.tsx`): an office chair rolled up and sat in, quiet MacBook keys, the mouse slid with the camera's moves over the Scenario page, a drink while the first Reply comes and the mug put down to type, another drink and then only clicks; the room under it all. It fades from the click on the Music switch, with Kael's line, as the music fades in.
+
 The couples' flick has no line over it, written or whispered: it explains itself (the owner, 2026-12-17).
 
 ## How the work is done
@@ -84,5 +86,5 @@ Built from [showcase/README.md](showcase/README.md)'s list, in `docs/showcase/` 
 - The trailer's touch-ups, from the owner's notes; a wordiness pass ([the record](research/trailer-making.md#5-the-remotion-project) lists what was noted).
 - What follows the icon: the app's name, a line, or nothing.
 - The feature reel's list of beats.
-- Where the trailer's assets are backed up (a drive, a GitHub release). The finished trailer reads 128 files that aren't in git, 337 MB of the folder's 2 GB (`trailer/assets-needed.txt`, made by `trailer/capture/needed.ts`, 2026-12-17); the largest is 21 MB, so they could go in the repo, or in a release. Until then a clone can't render it. Two recordings were cut to what's played, without re-encoding (`render-all-clean` 187 MB to 11, `feature-clip-bridge-clean` 61 to 7): the packets between are dropped and the rest keep their times, so no timing in the code changed, and both shots draw the same, frame for frame. The whole ones are in `assets/captures/full/`, which `capture/speedup.ts` needs if their waits are sped up again.
+- Where the trailer's assets are backed up (a drive, a GitHub release). The finished trailer reads 139 files that aren't in git, 344 MB of the folder's 2 GB (`trailer/assets-needed.txt`, made by `trailer/capture/needed.ts`, 2026-12-17); the largest is 21 MB, so they could go in the repo, or in a release. Until then a clone can't render it. Two recordings were cut to what's played, without re-encoding (`render-all-clean` 187 MB to 11, `feature-clip-bridge-clean` 61 to 7): the packets between are dropped and the rest keep their times, so no timing in the code changed, and both shots draw the same, frame for frame. The whole ones are in `assets/captures/full/`, which `capture/speedup.ts` needs if their waits are sped up again.
 - Where the showcase page is hosted.
