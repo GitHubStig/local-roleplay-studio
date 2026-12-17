@@ -4,7 +4,7 @@
  * trailer reads under 350 MB of it (2026-12-17). Every frame is drawn, tiny and thrown away, from a server
  * that notes what's asked for; a few minutes. Run it again when the cut changes.
  *
- *   node capture/needed.ts [composition]     Short-trailer-new-music if not said
+ *   node capture/needed.ts [composition]     Short-trailer if not said
  */
 import { execFileSync } from 'node:child_process'
 import { createReadStream, existsSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -13,7 +13,7 @@ import { extname, join } from 'node:path'
 import { bundle } from '@remotion/bundler'
 import { renderFrames, selectComposition } from '@remotion/renderer'
 
-const id = process.argv[2] ?? 'Short-trailer-new-music'
+const id = process.argv[2] ?? 'Short-trailer'
 const root = new URL('..', import.meta.url).pathname
 const TYPES: Record<string, string> = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp4': 'video/mp4', '.png': 'image/png', '.jpg': 'image/jpeg',

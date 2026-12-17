@@ -6,7 +6,7 @@ How the app gets shown to people who haven't run it: screenshots in the README, 
 
 - **The icon: done** (2026-12-11): the two at a sunset with the masks on the monitor's frame, and the masks alone for the browser tab; every round in [retrospectives/app-icon/](retrospectives/app-icon/index.html).
 - **The example Scenarios: done** (2026-12-01 to 04): sixteen, in `example-scenarios/`; the record in [research/example-scenarios.md](research/example-scenarios.md).
-- **The trailer: cut whole, for touch-ups** (`Short-trailer` in the studio's Trailer folder, 2 min 24.3 s; `Short-trailer-no-music` is the same cut with no music, to lay a piece over), below. **Its music is made** (2026-12-17): `Short-trailer-new-music` is the one to publish, as `Short-trailer` still has First Step.
+- **The trailer: cut whole, for touch-ups** (`Short-trailer` in the studio's Trailer folder, 2 min 24.3 s; `Short-trailer-no-music` is the same cut with no music, to lay a piece over), below. **Its music is made** (2026-12-17), so `Short-trailer` is the one to publish.
 - **The feature reel: begun as an idea** (the owner, 2026-12-14), below. Next: an inventory of what's left over for it.
 - **The README's screenshots and the showcase page: not begun.**
 
@@ -46,7 +46,7 @@ The app's main trailer, short: it sells the app, building from a caret to the wh
 | The horizon pairs | The couples of different stories facing the horizon, flicked between | 12.7 s |
 | The end | Into the icon | 7.5 s |
 
-**The music**: the tavern's Cue from act 2's Music switch, then a piece of our own from a second before the stories to the end, `trailer/assets/music/trailer-piece.flac`, both in git. It's fitted to the cut section by section, down to the last four cuts, so a change to the length of any part from the stories on needs it fitted again: [bench/trailer-music/](bench/trailer-music/README.md#the-piece), which is quick for a few seconds either way. First Step (Hans Zimmer, Interstellar), the stand-in until then, is still under `Short-trailer`, not to publish.
+**The music**: the tavern's Cue from act 2's Music switch, then a piece of our own from a second before the stories to the end, `trailer/assets/music/trailer-piece.flac`, both in git. It's fitted to the cut section by section, down to the last four cuts, so a change to the length of any part from the stories on needs it fitted again: [bench/trailer-music/](bench/trailer-music/README.md#the-piece), which is quick for a few seconds either way. First Step (Hans Zimmer, Interstellar), the stand-in until then, is out of the studio (2026-12-17).
 
 **Kept beside it, in case**: `Act1-cut`, act 1 with the hard cut into the story that the push replaced. **Scratch**: the flick into the end with the horizon line written (in several fonts), whispered, or both; the line itself undecided.
 

@@ -1,4 +1,4 @@
-# The files in assets/ that Short-trailer-new-music reads and git doesn't have: 128, 337 MB.
+# The files in assets/ that Short-trailer reads and git doesn't have: 128, 337 MB.
 # By capture/needed.ts. The MB, the file, and when it's in the trailer, where that's known.
    0.0  captures/brief-clean.json
    0.7  captures/brief-clean.mp4
