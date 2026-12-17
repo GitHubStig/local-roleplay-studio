@@ -52,7 +52,7 @@ The app's main trailer, short: it sells the app, building from a caret to the wh
 
 The couples' flick has no line over it, written or whispered: it explains itself (the owner, 2026-12-17).
 
-**What it's made of is in git** (the owner, 2026-12-17), so a clone can render it: the 141 files it reads, 351 MB, the only ones of `trailer/assets/`'s 2 GB that are (`trailer/assets-needed.txt`; `node capture/needed.ts` makes the list again and says if git is missing one, to add with `git add -f`). Two recordings among them were cut to what's played, without re-encoding (`render-all-clean` 187 MB to 11, `feature-clip-bridge-clean` 61 to 7): the packets between are dropped and the rest keep their times. The whole ones are in `assets/captures/full/` on the Mac, which `capture/speedup.ts` needs if their waits are sped up again.
+**What it's made of is in git** (the owner, 2026-12-17), so a clone can render it: the 141 files it reads, 351 MB, the only ones of `trailer/assets/`'s 2 GB that are (`node capture/needed.ts` in `trailer/` says if git is missing one, to add with `git add -f`). Two recordings among them were cut to what's played, without re-encoding (`render-all-clean` 187 MB to 11, `feature-clip-bridge-clean` 61 to 7): the packets between are dropped and the rest keep their times. The whole ones are in `assets/captures/full/` on the Mac, which `capture/speedup.ts` needs if their waits are sped up again.
 
 ## How the work is done
 

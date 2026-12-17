@@ -1,13 +1,14 @@
 /**
- * Lists the files in `assets/` a composition reads, into `assets-needed.txt`, and says which git hasn't,
- * so a clone can render it. `assets/` is ignored, 2 GB of takes, but for the files the finished trailer
- * reads, under 350 MB, which were added with `git add -f` (the owner, 2026-12-17): add a new one the same way. Every frame is drawn, tiny and thrown away, from a server
- * that notes what's asked for; a few minutes. Run it again when the cut changes.
+ * Says which of the files in `assets/` a composition reads aren't in git, so a clone can render it.
+ * `assets/` is ignored, 2 GB of takes, but for the files the finished trailer reads, about 350 MB, which
+ * were added with `git add -f` (the owner, 2026-12-17): add a new one the same way. Every frame is drawn,
+ * tiny and thrown away, from a server that notes what's asked for; a few minutes. Run it when the cut
+ * changes.
  *
  *   node capture/needed.ts [composition]     Short-trailer if not said
  */
 import { execFileSync } from 'node:child_process'
-import { createReadStream, existsSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, rmSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { bundle } from '@remotion/bundler'
@@ -59,16 +60,11 @@ try {
 }
 
 const inGit = new Set(execFileSync('git', ['ls-files', 'assets'], { cwd: root, encoding: 'utf8' }).split('\n').map((f) => f.replace('assets/', '')))
-const files = [...seen].sort(([a], [b]) => a.localeCompare(b))
 const size = (file: string) => statSync(join(root, 'assets', file)).size
 const clock = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`
-const total = files.reduce((sum, [file]) => sum + size(file), 0)
-writeFileSync(join(root, 'assets-needed.txt'), [
-  `# The files in assets/ that ${id} reads: ${files.length}, ${Math.round(total / 1e6)} MB.`,
-  '# By capture/needed.ts. The MB, the file, and when it\'s in the trailer, where that\'s known.',
-  ...files.map(([file, when]) => `${(size(file) / 1e6).toFixed(1).padStart(6)}  ${file}${when ? `  ${clock(when[0])}-${clock(when[1])}` : ''}`),
-].join('\n') + '\n')
-console.log(`${files.length} files, ${Math.round(total / 1e6)} MB: assets-needed.txt`)
-const missing = files.filter(([file]) => !inGit.has(file))
-if (missing.length) console.log(`Not in git, so a clone can't render it; git add -f in assets/:\n${missing.map(([file]) => `  ${file}`).join('\n')}`)
+console.log(`${id} reads ${seen.size} files, ${Math.round([...seen.keys()].reduce((sum, file) => sum + size(file), 0) / 1e6)} MB`)
+const missing = [...seen].filter(([file]) => !inGit.has(file)).sort(([a], [b]) => a.localeCompare(b))
+// With when it's in the picture or heard, where that's known.
+for (const [file, when] of missing) console.log(`  not in git: assets/${file}${when ? `, ${clock(when[0])}-${clock(when[1])}` : ''}`)
+console.log(missing.length ? "A clone can't render it: git add -f them" : 'All in git')
 process.exit(0)
