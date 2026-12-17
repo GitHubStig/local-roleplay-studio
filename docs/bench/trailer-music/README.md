@@ -4,16 +4,17 @@ The music for the trailer ([showcase-plans.md](../../showcase-plans.md)), from i
 
 ## The piece
 
-A piano over violins and double bass ([clips/piece.flac](clips/piece.flac), 56 s, at full quality): it starts as the stories do, stops as a clip is made, gathers speed through the clips, opens onto long notes as the couples come in, with a faint choir, and ends on one note as the last couple does. In the trailer it follows the tavern's own Cue, 81.5 s in all. Everything that makes it is in `piece/`, and run again on the Mac it comes out the same, sample for sample (2026-12-17):
+A piano over violins and double bass ([trailer-piece.flac](../../../trailer/assets/music/trailer-piece.flac), 56 s, at full quality): it starts as the stories do, stops as a clip is made, gathers speed through the clips, opens onto long notes as the couples come in, with a faint choir, and ends on one note as the last couple does. In the trailer it follows the tavern's own Cue, 81.5 s in all. Everything that makes it is in `piece/`, and run again on the Mac it comes out the same, sample for sample (2026-12-17):
 
     uv run arrange.py piece/tune.json piece/climb.abc     # the score, from its chords
     uv run perform.py piece/takes.json                    # Flash plays the climb and the ending: 45 s, 9.2 GB
-    uv run join.py piece/join.json piece/out/whole.flac clips/piece.flac   # fitted to the cut: with the Cue, and alone
+    uv run join.py piece/join.json piece/out/whole.flac ../../../trailer/assets/music/trailer-piece.flac   # fitted to the cut: with the Cue, and alone
 
 - **The notes are ours, the playing is Flash's.** The score is one figure rolling up through chords; `ending.abc` is the climb's last four bars and the long notes, at another octave. Flash's scores hold one melody line, chord names and section names, so the instruments and the swells come from the words (`takes.json`), and the loudness from `join.py`.
 - **It's two recordings**, as no one take had both the climb and the ending liked. They cross where both play the same bar. Where they played different bars for half a second, the owner heard "2 different melody interleaving".
 - **To fit it to a changed cut**, change `cut` in `piece/join.json`, and `notes` if the last four cuts move, as the last four notes are put on them. The clips here are a bar (3 s) shorter than the score, so a bar is left out of the climb, `leave_out`.
-- **The Cue isn't in the repo**, nor the whole with it: it's the tavern Session's first, in the trailer's gitignored assets, where the whole is `music/trailer-piece-4.flac`. The bars' times in `join.json` were heard by SheetSage2 (Flash's makers' pick for turning a recording into a score), run outside the repo.
+- **The trailer plays two files**, the Cue and the piece, both in git (`trailer/assets/music/`, the rest of `assets/` isn't; the owner's OK for the Cue, which is the tavern Session's first), and crossfades them itself (`trailer/src/TrailerMusic.tsx`), with the times and levels `join.py` has. So a machine where Flash can't make the same music again (one seed is another take on the PC) still has the trailer's.
+- The bars' times in `join.json` were heard by SheetSage2 (Flash's makers' pick for turning a recording into a score), run outside the repo.
 - `perform.py` is held to mlx-audio 0.6.11, which made it.
 
 ## How it was found (2026-12-15 to 17, Mac)

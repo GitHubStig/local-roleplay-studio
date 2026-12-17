@@ -46,7 +46,7 @@ The app's main trailer, short: it sells the app, building from a caret to the wh
 | The horizon pairs | The couples of different stories facing the horizon, flicked between | 12.7 s |
 | The end | Into the icon | 7.5 s |
 
-**The music**: the tavern's Cue from act 2's Music switch, then a piece of our own from a second before the stories to the end, `trailer/assets/music/trailer-piece-4.flac`. It's fitted to the cut section by section, down to the last four cuts, so a change to the length of any part from the stories on needs it fitted again: [bench/trailer-music/](bench/trailer-music/README.md#the-piece), which is quick for a few seconds either way. First Step (Hans Zimmer, Interstellar), the stand-in until then, is still under `Short-trailer`, not to publish.
+**The music**: the tavern's Cue from act 2's Music switch, then a piece of our own from a second before the stories to the end, `trailer/assets/music/trailer-piece.flac`, both in git. It's fitted to the cut section by section, down to the last four cuts, so a change to the length of any part from the stories on needs it fitted again: [bench/trailer-music/](bench/trailer-music/README.md#the-piece), which is quick for a few seconds either way. First Step (Hans Zimmer, Interstellar), the stand-in until then, is still under `Short-trailer`, not to publish.
 
 **Kept beside it, in case**: `Act1-cut`, act 1 with the hard cut into the story that the push replaced. **Scratch**: the flick into the end with the horizon line written (in several fonts), whispered, or both; the line itself undecided.
 
@@ -85,5 +85,5 @@ Built from [showcase/README.md](showcase/README.md)'s list, in `docs/showcase/` 
 - The horizon line: written, whispered, both or neither.
 - What follows the icon: the app's name, a line, or nothing.
 - The feature reel's list of beats.
-- Where the trailer's assets are backed up (a drive, a GitHub release).
+- Where the trailer's assets are backed up (a drive, a GitHub release). The finished trailer reads 129 files, 571 MB of the folder's 4.1 GB (traced by a render, 2026-12-17): 74 captures (445 MB, one of them 187), the orbits and loops (60), the clips (48), sounds, stills, voice and icon (15). Only its music is in git, so a clone can't render it yet.
 - Where the showcase page is hosted.

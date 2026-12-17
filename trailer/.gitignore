@@ -1,4 +1,9 @@
 node_modules/
 # Captures, music and sounds: large, made again from the app; backed up elsewhere (the plan's Open)
-assets/
+assets/*
+# But the trailer's own music, small and finished (the owner, 2026-12-17): the tavern's Cue, and the piece.
+!assets/music/
+assets/music/*
+!assets/music/music-cue-d8fd89e9-d7d78468.flac
+!assets/music/trailer-piece.flac
 out/

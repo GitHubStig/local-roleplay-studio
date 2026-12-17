@@ -18,6 +18,7 @@ import { beginsCut } from './beats/Start.tsx'
 import { storyToStart } from './beats/Story.tsx'
 import { FONTS, HorizonLine } from './beats/HorizonLine.tsx'
 import { HorizonVoice } from './beats/HorizonVoice.tsx'
+import { TrailerMusic } from './TrailerMusic.tsx'
 import { FPS, frames, HEIGHT, WIDTH } from './video.ts'
 import type { Beat } from './beats/beat.ts'
 
@@ -49,8 +50,8 @@ export function Root() {
             to replace it: the tavern's Cue, then a piano, violins and bass, and a faint choir at the end
             (docs/bench/trailer-music). */}
         {[
-          { id: 'Short-trailer', music: 'music/First_Step-from-20s.wav' },
-          { id: 'Short-trailer-new-music', music: 'music/trailer-piece-4.flac' },
+          { id: 'Short-trailer', music: <Audio src={staticFile('music/First_Step-from-20s.wav')} /> },
+          { id: 'Short-trailer-new-music', music: <TrailerMusic /> },
         ].map(({ id, music }) => (
           <Composition
             key={id}
@@ -58,9 +59,7 @@ export function Root() {
             component={() => (
               <AbsoluteFill>
                 <Act beats={SHORT_TRAILER} room />
-                <Sequence from={Math.round(SHORT_MUSIC_STARTS * FPS)} layout='none'>
-                  <Audio src={staticFile(music)} />
-                </Sequence>
+                <Sequence from={Math.round(SHORT_MUSIC_STARTS * FPS)} layout='none'>{music}</Sequence>
               </AbsoluteFill>
             )}
             durationInFrames={actSeconds(SHORT_TRAILER)}
