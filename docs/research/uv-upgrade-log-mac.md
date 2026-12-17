@@ -2,6 +2,14 @@
 
 Newest first. The procedure is in [uv-upgrades.md](../uv-upgrades.md). This is the Mac's log; the Windows PC's is [uv-upgrade-log-windows.md](./uv-upgrade-log-windows.md).
 
+## 2026-12-17 — uv 0.13.17
+
+On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.16 to 0.13.17 with `uv self update 0.13.17`. The [release notes](https://github.com/astral-sh/uv/releases/tag/0.13.17) bring no new managed Python builds and no change to the lock format, so Python stays at 3.15.3, 3.14.11 and 3.13.18. The fix to installs that modified cached files through hardlinks or symlinks matters less here than on the PC, as uv installs on this Mac as APFS clones; the rest is mostly hints, preview features and small fixes.
+
+All ten checked-in lockfiles (the app's seven and the trailer's three) passed `uv lock --script … --check`, and none changed. `--help` passed for the app's seven and `scroll-still` with `--offline`.
+
+With weights already cached and offline, SHARP made its 1,179,648-splat scene (66 MB) from `docs/bench/backends/seed7-mac.webp` (4.0 s load, 6.3 s make), TripoSplat made a 524,288-splat figure (36 MB) from `docs/bench/reference-portraits/2026-10-06/blink-6.jpg` (4.5 s load, 70.4 s make), and the style embedder returned CSD and CLIP vectors for the scene's image and one caption (4.1 s load, 0.3 s embed). Voice, LiTo, heads and music inference weren't run: their locks and Pythons are unchanged.
+
 ## 2026-12-16 — uv 0.13.16
 
 On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.15 to 0.13.16 with `uv self update 0.13.16`. The [release notes](https://github.com/astral-sh/uv/releases/tag/0.13.16) bring no new builds of the Pythons used here (only CPython 3.16.0a3) and no change to the lock format. Nearest to the app is a fix to a process lookup error when an `uv run` child exits during Ctrl-C; the rest is message layout, resolver and marker fixes, Windows fixes and preview features. Python stays at 3.15.3, 3.14.11 and 3.13.18.
