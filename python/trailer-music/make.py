@@ -21,6 +21,9 @@ writes into `trailer/assets/music/piece/` (gitignored):
                       swell as expression (CC 11)
   <name>-preview.wav  a rough preview through the GeneralUser GS bank (`trailer/assets/music/
                       sounds/`) and a large reverb, to check the notes and the build, not the sound
+
+Not used any more: ACE Music V1 Flash played the trailer's piece (docs/bench/trailer-music), and the bank
+and the drafts were deleted on 2026-12-17. Put the bank back there before running this.
 """
 import sys
 from pathlib import Path
