@@ -59,6 +59,9 @@ const PIECES: Piece[] = [
   { from: LINE_PLAYS - 0.05, to: LINE_PLAYS + LINE_HEARD },
 ]
 
+/** When his line starts, the second speaker, in the beat's seconds. */
+export const LINE_AT = shownAt(PIECES, LINE_PLAYS)!
+
 /** Close on the line as it's spoken, where the beat ends and the music beat begins. */
 export const SPOKEN_VIEW: View = { x: 3833, y: 2050, zoom: 1.02, blur: 7, focus: 3000, aspect: 0.3, fx: 3833, fy: 2180 }
 

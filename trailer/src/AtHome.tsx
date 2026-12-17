@@ -3,12 +3,12 @@
  * and sat in before the typing; the mouse slid as the camera moves over the Scenario page; a drink while
  * the first Reply comes, the mug put down before the first Message is typed; and another drink as the
  * picture comes, so Suggest is clicked rather than a Message typed, and Kael's voice listened to. The
- * room and all of it fade from the click on the Music switch. The recordings are CC0
+ * room goes slowly to nothing before Kael's line is spoken (the owner, 2026-12-17). The recordings are CC0
  * (`assets/sounds/SOURCES.md`).
  */
 import { Audio, interpolate, Sequence, staticFile, useVideoConfig } from 'remotion'
 import type { Beat } from './beats/beat.ts'
-import { MUSIC_ON } from './beats/Music.tsx'
+import { LINE_AT } from './beats/Voice.tsx'
 import { frames } from './video.ts'
 
 /** Each sound: the beat it's in, how many seconds into it, and its file. */
@@ -27,7 +27,8 @@ const HEARD: [beat: string, at: number, sound: string][] = [
   ['Act1-Begins', 4.1, 'mug'],
   ['Act2-Message', 10.9, 'sip-2'],
 ]
-const FADE = 1.2
+/** The room's fade, from this long before the voice beat (0:50 in the trailer) to Kael's line. */
+const FADE_BEFORE = 6.25
 
 /** Under `beats`, for those of acts 1 and 2 that are among them. */
 export function AtHome({ beats }: { beats: Beat[] }) {
@@ -36,12 +37,12 @@ export function AtHome({ beats }: { beats: Beat[] }) {
     const i = beats.findIndex((b) => b.id === id || b.id === `${id}-no-cue`)
     return i < 0 ? undefined : beats.slice(0, i).reduce((sum, b) => sum + frames(b.seconds), 0)
   }
-  const music = startOf('Act2-Music')
-  const off = music === undefined ? Infinity : music + Math.round(MUSIC_ON * fps)
-  const room = (f: number) => (f < off ? 1 : interpolate(f, [off, off + FADE * fps], [1, 0], { extrapolateRight: 'clamp' }))
+  const voice = startOf('Act2-Voice')
+  const [from, until] = voice === undefined ? [Infinity, Infinity] : [voice - FADE_BEFORE * fps, voice + Math.round(LINE_AT * fps)]
+  const room = (f: number) => (f < from ? 1 : interpolate(f, [from, until], [1, 0], { extrapolateRight: 'clamp' }))
   return (
     <>
-      <Sequence durationInFrames={off + Math.round(FADE * fps)} layout='none'>
+      <Sequence durationInFrames={until} layout='none'>
         <Audio src={staticFile('sounds/room.wav')} volume={room} />
       </Sequence>
       {HEARD.map(([beat, at, sound]) => {
