@@ -45,20 +45,28 @@ export function Root() {
   return (
     <>
       <Folder name='Trailer'>
-        {/* The whole cut (2 min 26.3 s), First Step from the Music switch. */}
-        <Composition
-          id='Short-trailer'
-          component={() => (
-            <AbsoluteFill>
-              <Act beats={SHORT_TRAILER} room />
-              <Sequence from={Math.round(SHORT_MUSIC_STARTS * FPS)} layout='none'>
-                <Audio src={staticFile('music/First_Step-from-20s.wav')} />
-              </Sequence>
-            </AbsoluteFill>
-          )}
-          durationInFrames={actSeconds(SHORT_TRAILER)}
-          {...size}
-        />
+        {/* The whole cut (2 min 24.3 s), First Step from the Music switch; and the same with the piece made
+            to replace it: the tavern's Cue, then a piano, violins and bass, and a faint choir at the end
+            (docs/bench/trailer-music). */}
+        {[
+          { id: 'Short-trailer', music: 'music/First_Step-from-20s.wav' },
+          { id: 'Short-trailer-new-music', music: 'music/trailer-piece-4.flac' },
+        ].map(({ id, music }) => (
+          <Composition
+            key={id}
+            id={id}
+            component={() => (
+              <AbsoluteFill>
+                <Act beats={SHORT_TRAILER} room />
+                <Sequence from={Math.round(SHORT_MUSIC_STARTS * FPS)} layout='none'>
+                  <Audio src={staticFile(music)} />
+                </Sequence>
+              </AbsoluteFill>
+            )}
+            durationInFrames={actSeconds(SHORT_TRAILER)}
+            {...size}
+          />
+        ))}
         {/* The same cut with no music, the app's own sounds kept, to lay a new piece over. */}
         <Composition
           id='Short-trailer-no-music'

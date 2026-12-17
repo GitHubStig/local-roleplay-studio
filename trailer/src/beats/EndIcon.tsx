@@ -28,15 +28,16 @@ const MORPH = 'hired-to-icon'
 const LOOP_PART = [3, 4.5]
 /**
  * When the morph starts (after that part), the camera pulls back, the icon's art fades in over the
- * clip's end, and the masks drop onto the frame (they'd hang into the shot before it), in seconds.
+ * clip's end, and the masks drop onto the frame (they'd hang into the shot before it), in seconds: as the
+ * pull back settles, and the end, each a second sooner than at first (the owner, 2026-12-17).
  */
 const MORPH_AT = LOOP_PART[1] - LOOP_PART[0]
 /** The morph (124 frames at 24 fps, 5.17 s) played a second quicker (the owner, 2026-12-11). */
 const MORPH_RATE = 5.17 / 4.17
 const PULL = [MORPH_AT + 1.2, MORPH_AT + 4.2]
 const DISSOLVE = [MORPH_AT + 3.85, MORPH_AT + 4.15]
-const MASKS = [MORPH_AT + 4.4, MORPH_AT + 5.2]
-const SECONDS = MORPH_AT + 7
+const MASKS = [MORPH_AT + 3.4, MORPH_AT + 4.2]
+const SECONDS = MORPH_AT + 6
 
 /** The icon's place on screen at the start, before the pull back. */
 const AT_START = (() => {

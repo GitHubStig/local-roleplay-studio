@@ -40,9 +40,11 @@ const WHOLE = 10
  * 13.7 s, ending on the Hollow God's loop at 0.97 s (the tavern's after it cut, the owner). Tried before: 0.5 s through the orbits, then 0.6, 0.7 and 0.8 s
  * into the Idle Loops (and on to 1 s, too long). A cut can run across the switch from orbit to
  * loop, as each orbit ends on its loop's first frame. Now 19 cuts in the same 13.7 s, from 0.47 s
- * to the same 0.97 s, the Last Train's first left out (2026-12-16, PAIRS).
+ * to the same 0.97 s, the Last Train's first left out (2026-12-16, PAIRS). Then the last, the Hollow
+ * God's loop, left out (the owner, 2026-12-17), the others as they were: 18 cuts, 12.7 s, from the
+ * Wolf's straight to Hired Hand's at the end, which the music's last note falls on.
  */
-const CUTS = Array.from({ length: 19 }, (_, i) => 0.472 + (0.498 * i) / 18)
+const CUTS = Array.from({ length: 18 }, (_, i) => 0.472 + (0.498 * i) / 18)
 /** Where each cut starts, and where the last ends. */
 const STARTS = CUTS.reduce((starts, cut) => [...starts, starts[starts.length - 1] + cut], [0])
 /**

@@ -2,11 +2,11 @@
 
 How the app gets shown to people who haven't run it: screenshots in the README, a trailer on YouTube (and on Reddit, later, if the owner is happy with it), a feature reel after it, and the showcase page that [showcase/README.md](showcase/README.md) collects material for. Settled with the owner on 2026-11-30, on the Mac. This page is what stands and what's open; everything decided, tried and dropped on the way, dated, with the Sessions and takes each shot came from, is in [research/trailer-making.md](research/trailer-making.md) (moved there 2026-12-14). Record new decisions here, briefly, and move them there once they're history.
 
-## Where it stands (2026-12-14)
+## Where it stands (2026-12-17)
 
 - **The icon: done** (2026-12-11): the two at a sunset with the masks on the monitor's frame, and the masks alone for the browser tab; every round in [retrospectives/app-icon/](retrospectives/app-icon/index.html).
 - **The example Scenarios: done** (2026-12-01 to 04): sixteen, in `example-scenarios/`; the record in [research/example-scenarios.md](research/example-scenarios.md).
-- **The trailer: cut whole, for touch-ups** (`Short-trailer` in the studio's Trailer folder, 2 min 26.3 s; `Short-trailer-no-music` is the same cut with no music, to lay a piece over), below. Waiting on a piece of music to replace First Step, used for now.
+- **The trailer: cut whole, for touch-ups** (`Short-trailer` in the studio's Trailer folder, 2 min 24.3 s; `Short-trailer-no-music` is the same cut with no music, to lay a piece over), below. **Its music is made** (2026-12-17): `Short-trailer-new-music` is the one to publish, as `Short-trailer` still has First Step.
 - **The feature reel: begun as an idea** (the owner, 2026-12-14), below. Next: an inventory of what's left over for it.
 - **The README's screenshots and the showcase page: not begun.**
 
@@ -24,7 +24,7 @@ The owner's, 2026-11-30. Don't overwhelm the viewer with every feature: build up
 - **Where it goes.** The README and YouTube, both 16:9. The README shows a still from the trailer with a play button, linked to YouTube, and screenshots below it; GitHub can't embed a YouTube player. Reddit later, if ever.
 - **Length by feel.** About 95–115 s at first; the owner watches each part as it's built and judges it. The cut came to 2 min 30.6 s, kept (2026-12-14), the stories cut to fit the music.
 - **The tavern is the main story**, from a short Brief typed on Home and Expanded; the other Scenarios are for the montage.
-- **Music that builds like a trailer's**: tried first from the app's own music model, which wrote no tune, then written note by note (2026-12-09, in the record); First Step is the stand-in meanwhile, and the replacement is still to be found. Within the story, the app's own: the page's Music switch is where it comes in.
+- **Music that builds like a trailer's**: tried first from the app's own music model, which wrote no tune, then written note by note (2026-12-09), and at last both: our notes, played by ACE Music V1 Flash (2026-12-17). It comes in at the page's Music switch, with the tavern's own Cue.
 - **Keep a record as it goes**, for the showcase and a retrospective later: the decisions, what was tried and dropped, and the pictures of it, as the icon's retrospective does.
 - **What makes a good example Scenario** (relatable, open-ended, every Person written in full, a Style that showcases one look, and the rest learned as each was played) is in [scenarios.md](scenarios.md#what-makes-a-good-example).
 - **Within the Limits**, as the app is by default: no Scenario or picture the Limits would refuse, romance included (feelings, nothing explicit).
@@ -43,10 +43,10 @@ The app's main trailer, short: it sells the app, building from a caret to the wh
 | Render all and Compare | The three Image Models across two machines, the Queue, then Compare's three columns | 20.9 s |
 | Into the stories | From Compare, in on Krea 2's Frame 4 to where the next page's picture sits (`Compare-into-stories`) | 0.9 s |
 | The stories | The tavern's Frame 5, on from Compare's Frame 4, then thirteen stories' Roleplay pages, two Frames each, 0.3 s a Frame; the tavern's clip made (Play out, sped through); then each story's clip in its page's picture, 2.4 s quickening to 1.4 s, the camera pushing in until the picture fills the screen | 34.8 s |
-| The horizon pairs | The couples of different stories facing the horizon, flicked between | 13.7 s |
-| The end | Into the icon | 8.5 s |
+| The horizon pairs | The couples of different stories facing the horizon, flicked between | 12.7 s |
+| The end | Into the icon | 7.5 s |
 
-**The music**: First Step (Hans Zimmer, Interstellar) from 20 s, from act 2's Music switch to the end, no app Cue: a stand-in, not to publish. A replacement is to be found; the stories are where its length is taken up (each Frame's hold, each clip's window, a Frame or a story more or less), as everything else has a fixed length. A piece written note by note to First Step's feel (v6, `python/trailer-music/make.py`) is in the record.
+**The music**: the tavern's Cue from act 2's Music switch, then a piece of our own from a second before the stories to the end, `trailer/assets/music/trailer-piece-4.flac`. It's fitted to the cut section by section, down to the last four cuts, so a change to the length of any part from the stories on needs it fitted again: [bench/trailer-music/](bench/trailer-music/README.md#the-piece), which is quick for a few seconds either way. First Step (Hans Zimmer, Interstellar), the stand-in until then, is still under `Short-trailer`, not to publish.
 
 **Kept beside it, in case**: `Act1-cut`, act 1 with the hard cut into the story that the push replaced. **Scratch**: the flick into the end with the horizon line written (in several fonts), whispered, or both; the line itself undecided.
 
@@ -81,7 +81,6 @@ Built from [showcase/README.md](showcase/README.md)'s list, in `docs/showcase/` 
 
 ## Open
 
-- The music to replace First Step, and the stories fitted to its length.
 - The trailer's touch-ups, from the owner's notes; a wordiness pass ([the record](research/trailer-making.md#5-the-remotion-project) lists what was noted).
 - The horizon line: written, whispered, both or neither.
 - What follows the icon: the app's name, a line, or nothing.
