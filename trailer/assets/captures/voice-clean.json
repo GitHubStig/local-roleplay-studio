@@ -1,0 +1,33 @@
+{
+ "seconds": 21.896,
+ "marks": [
+  {
+   "t": 2.539,
+   "kind": "click",
+   "what": "Listen to the Thought",
+   "at": [
+    2985,
+    1190
+   ]
+  },
+  {
+   "t": 2.696,
+   "kind": "plays",
+   "what": "thought-5-7c66376b.mp3"
+  },
+  {
+   "t": 7.168,
+   "kind": "click",
+   "what": "Listen",
+   "at": [
+    3950,
+    2339
+   ]
+  },
+  {
+   "t": 7.323,
+   "kind": "plays",
+   "what": "speech-5-bd93a796.mp3"
+  }
+ ]
+}

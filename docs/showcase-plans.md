@@ -52,6 +52,8 @@ The app's main trailer, short: it sells the app, building from a caret to the wh
 
 The couples' flick has no line over it, written or whispered: it explains itself (the owner, 2026-12-17).
 
+**What it's made of is in git** (the owner, 2026-12-17), so a clone can render it: the 141 files it reads, 351 MB, the only ones of `trailer/assets/`'s 2 GB that are (`trailer/assets-needed.txt`; `node capture/needed.ts` makes the list again and says if git is missing one, to add with `git add -f`). Two recordings among them were cut to what's played, without re-encoding (`render-all-clean` 187 MB to 11, `feature-clip-bridge-clean` 61 to 7): the packets between are dropped and the rest keep their times. The whole ones are in `assets/captures/full/` on the Mac, which `capture/speedup.ts` needs if their waits are sped up again.
+
 ## How the work is done
 
 The owner watches in the studio (`npm run studio` in `trailer/`, port 3000) and gives notes; each is made and checked before it's shown.
@@ -61,7 +63,7 @@ The owner watches in the studio (`npm run studio` in `trailer/`, port 3000) and 
 - **Renders**: only when the owner asks, each to a new name in `trailer/out/`; never one written over.
 - **Every option raised is made as a variant**, for the owner to judge in the edit; a doubt is a leaning, not a drop. Wordy screens are pointed out in every shot checked.
 - **Heavy runs** (anything over a few minutes on a GPU) are asked for first, the PC's ComfyUI checked idle, and Settings changed through the API for a take put back after.
-- **Sessions kept for the trailer**, not to delete until the owner says: `20261208-070939-100a` and `20261208-071642-6f76` (act 2's takes, full and clean), `20261208-073749-26be` (the Upscale), `20261208-082631-62bc` (the tavern's clips), `20261209-105414-2e86` (the light Make clip take's clip), `20261211-153236-8b1b` (an edit to redo), `20261212-011948-1f6b` (Make clip's dark take, since deleted), `20261214-023845-cea8` (the Hollow God's kick), `20261214-041231-53ca` (the bridge). Captures, clips, sounds and stills are in `trailer/assets/`, gitignored but for the trailer's two music files.
+- **Sessions kept for the trailer**, not to delete until the owner says: `20261208-070939-100a` and `20261208-071642-6f76` (act 2's takes, full and clean), `20261208-073749-26be` (the Upscale), `20261208-082631-62bc` (the tavern's clips), `20261209-105414-2e86` (the light Make clip take's clip), `20261211-153236-8b1b` (an edit to redo), `20261212-011948-1f6b` (Make clip's dark take, since deleted), `20261214-023845-cea8` (the Hollow God's kick), `20261214-041231-53ca` (the bridge). Captures, clips, sounds and stills are in `trailer/assets/`, gitignored but for what the trailer reads.
 
 ## The feature reel
 
@@ -86,5 +88,4 @@ Built from [showcase/README.md](showcase/README.md)'s list, in `docs/showcase/` 
 - The trailer's touch-ups, from the owner's notes; a wordiness pass ([the record](research/trailer-making.md#5-the-remotion-project) lists what was noted).
 - What follows the icon: the app's name, a line, or nothing.
 - The feature reel's list of beats.
-- Where the trailer's assets are backed up (a drive, a GitHub release). The finished trailer reads 139 files that aren't in git, 344 MB of the folder's 2 GB (`trailer/assets-needed.txt`, made by `trailer/capture/needed.ts`, 2026-12-17); the largest is 21 MB, so they could go in the repo, or in a release. Until then a clone can't render it. Two recordings were cut to what's played, without re-encoding (`render-all-clean` 187 MB to 11, `feature-clip-bridge-clean` 61 to 7): the packets between are dropped and the rest keep their times, so no timing in the code changed, and both shots draw the same, frame for frame. The whole ones are in `assets/captures/full/`, which `capture/speedup.ts` needs if their waits are sped up again.
 - Where the showcase page is hosted.

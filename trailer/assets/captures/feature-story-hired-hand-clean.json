@@ -1,0 +1,20 @@
+{
+ "seconds": 6.756,
+ "marks": [
+  {
+   "t": 1.239,
+   "kind": "moment",
+   "what": "Frame 1"
+  },
+  {
+   "t": 3.26,
+   "kind": "moment",
+   "what": "Frame 3"
+  },
+  {
+   "t": 5.543,
+   "kind": "moment",
+   "what": "Frame 6"
+  }
+ ]
+}

@@ -1,0 +1,534 @@
+{
+ "seconds": 53.518,
+ "marks": [
+  {
+   "t": 1.415,
+   "kind": "key",
+   "what": "I"
+  },
+  {
+   "t": 1.512,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 1.649,
+   "kind": "key",
+   "what": "p"
+  },
+  {
+   "t": 1.722,
+   "kind": "key",
+   "what": "u"
+  },
+  {
+   "t": 1.884,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 2.038,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 2.191,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 2.297,
+   "kind": "key",
+   "what": "h"
+  },
+  {
+   "t": 2.366,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 2.79,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 3.248,
+   "kind": "key",
+   "what": "p"
+  },
+  {
+   "t": 3.424,
+   "kind": "key",
+   "what": "u"
+  },
+  {
+   "t": 3.455,
+   "kind": "key",
+   "what": "r"
+  },
+  {
+   "t": 3.701,
+   "kind": "key",
+   "what": "s"
+  },
+  {
+   "t": 3.769,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 3.962,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 5.105,
+   "kind": "key",
+   "what": "o"
+  },
+  {
+   "t": 5.18,
+   "kind": "key",
+   "what": "n"
+  },
+  {
+   "t": 5.336,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 5.572,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 5.656,
+   "kind": "key",
+   "what": "h"
+  },
+  {
+   "t": 5.77,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 5.978,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 6.153,
+   "kind": "key",
+   "what": "b"
+  },
+  {
+   "t": 6.231,
+   "kind": "key",
+   "what": "a"
+  },
+  {
+   "t": 6.354,
+   "kind": "key",
+   "what": "r"
+  },
+  {
+   "t": 6.561,
+   "kind": "key",
+   "what": "."
+  },
+  {
+   "t": 7.722,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 8.289,
+   "kind": "key",
+   "what": "\""
+  },
+  {
+   "t": 8.452,
+   "kind": "key",
+   "what": "I"
+  },
+  {
+   "t": 8.739,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 8.947,
+   "kind": "key",
+   "what": "n"
+  },
+  {
+   "t": 9.01,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 9.186,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 9.247,
+   "kind": "key",
+   "what": "d"
+  },
+  {
+   "t": 9.473,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 9.691,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 9.732,
+   "kind": "key",
+   "what": "o"
+  },
+  {
+   "t": 9.824,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 9.921,
+   "kind": "key",
+   "what": "g"
+  },
+  {
+   "t": 10.098,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 10.364,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 10.516,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 10.672,
+   "kind": "key",
+   "what": "a"
+  },
+  {
+   "t": 10.899,
+   "kind": "key",
+   "what": "c"
+  },
+  {
+   "t": 11.026,
+   "kind": "key",
+   "what": "r"
+  },
+  {
+   "t": 11.065,
+   "kind": "key",
+   "what": "s"
+  },
+  {
+   "t": 12.03,
+   "kind": "backspace"
+  },
+  {
+   "t": 12.37,
+   "kind": "key",
+   "what": "o"
+  },
+  {
+   "t": 12.452,
+   "kind": "key",
+   "what": "s"
+  },
+  {
+   "t": 12.618,
+   "kind": "key",
+   "what": "s"
+  },
+  {
+   "t": 12.771,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 12.875,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 12.936,
+   "kind": "key",
+   "what": "h"
+  },
+  {
+   "t": 13.031,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 13.103,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 13.33,
+   "kind": "key",
+   "what": "w"
+  },
+  {
+   "t": 13.509,
+   "kind": "key",
+   "what": "a"
+  },
+  {
+   "t": 13.605,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 13.675,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 13.765,
+   "kind": "key",
+   "what": "r"
+  },
+  {
+   "t": 13.847,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 14.069,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 14.137,
+   "kind": "key",
+   "what": "o"
+  },
+  {
+   "t": 14.307,
+   "kind": "key",
+   "what": "n"
+  },
+  {
+   "t": 14.505,
+   "kind": "key",
+   "what": "i"
+  },
+  {
+   "t": 14.615,
+   "kind": "key",
+   "what": "g"
+  },
+  {
+   "t": 14.782,
+   "kind": "key",
+   "what": "h"
+  },
+  {
+   "t": 14.962,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 15.085,
+   "kind": "key",
+   "what": "."
+  },
+  {
+   "t": 15.961,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 16.114,
+   "kind": "key",
+   "what": "P"
+  },
+  {
+   "t": 16.19,
+   "kind": "key",
+   "what": "l"
+  },
+  {
+   "t": 16.355,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 16.41,
+   "kind": "key",
+   "what": "a"
+  },
+  {
+   "t": 16.523,
+   "kind": "key",
+   "what": "s"
+  },
+  {
+   "t": 16.614,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 16.712,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 16.797,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 16.866,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 17.019,
+   "kind": "key",
+   "what": "l"
+  },
+  {
+   "t": 17.092,
+   "kind": "key",
+   "what": "l"
+  },
+  {
+   "t": 17.249,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 17.411,
+   "kind": "key",
+   "what": "m"
+  },
+  {
+   "t": 17.534,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 17.635,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 17.975,
+   "kind": "key",
+   "what": "y"
+  },
+  {
+   "t": 18.149,
+   "kind": "key",
+   "what": "o"
+  },
+  {
+   "t": 18.221,
+   "kind": "key",
+   "what": "u"
+  },
+  {
+   "t": 18.294,
+   "kind": "key",
+   "what": "'"
+  },
+  {
+   "t": 18.384,
+   "kind": "key",
+   "what": "v"
+  },
+  {
+   "t": 18.467,
+   "kind": "key",
+   "what": "e"
+  },
+  {
+   "t": 18.573,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 19.594,
+   "kind": "key",
+   "what": "g"
+  },
+  {
+   "t": 19.752,
+   "kind": "key",
+   "what": "o"
+  },
+  {
+   "t": 19.95,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 20.038,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 20.201,
+   "kind": "key",
+   "what": "a"
+  },
+  {
+   "t": 20.315,
+   "kind": "key",
+   "what": " "
+  },
+  {
+   "t": 20.444,
+   "kind": "key",
+   "what": "b"
+  },
+  {
+   "t": 20.592,
+   "kind": "key",
+   "what": "o"
+  },
+  {
+   "t": 20.744,
+   "kind": "key",
+   "what": "a"
+  },
+  {
+   "t": 20.869,
+   "kind": "key",
+   "what": "t"
+  },
+  {
+   "t": 20.962,
+   "kind": "key",
+   "what": "."
+  },
+  {
+   "t": 21.677,
+   "kind": "key",
+   "what": "\""
+  },
+  {
+   "t": 22.551,
+   "kind": "key",
+   "what": "Enter"
+  }
+ ]
+}

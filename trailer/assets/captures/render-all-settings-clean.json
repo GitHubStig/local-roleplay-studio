@@ -1,0 +1,50 @@
+{
+ "seconds": 11.507,
+ "marks": [
+  {
+   "t": 1.549,
+   "kind": "click",
+   "what": "This Roleplay",
+   "at": [
+    4692,
+    88
+   ]
+  },
+  {
+   "t": 2.836,
+   "kind": "click",
+   "what": "Krea 2",
+   "at": [
+    4456,
+    432
+   ]
+  },
+  {
+   "t": 4.583,
+   "kind": "click",
+   "what": "Render all with Krea 2",
+   "at": [
+    4777,
+    540
+   ]
+  },
+  {
+   "t": 6.98,
+   "kind": "click",
+   "what": "MOSS-Image",
+   "at": [
+    4456,
+    432
+   ]
+  },
+  {
+   "t": 8.737,
+   "kind": "click",
+   "what": "Render all with MOSS-Image",
+   "at": [
+    4037,
+    604
+   ]
+  }
+ ]
+}

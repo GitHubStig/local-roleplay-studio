@@ -1,0 +1,106 @@
+{
+ "seconds": 209.207,
+ "marks": [
+  {
+   "t": 1.659,
+   "kind": "click",
+   "what": "Frame 11",
+   "at": [
+    2784,
+    255
+   ]
+  },
+  {
+   "t": 3.996,
+   "kind": "click",
+   "what": "Clip",
+   "at": [
+    1106,
+    1641
+   ]
+  },
+  {
+   "t": 5.75,
+   "kind": "click",
+   "what": "play-out",
+   "at": [
+    3359,
+    651
+   ]
+  },
+  {
+   "t": 7.106,
+   "kind": "click",
+   "what": "MiniMax H3: open",
+   "at": [
+    3012,
+    749
+   ]
+  },
+  {
+   "t": 8.267,
+   "kind": "click",
+   "what": "MiniMax H3",
+   "at": [
+    3008,
+    975
+   ]
+  },
+  {
+   "t": 9.938,
+   "kind": "click",
+   "what": "Write prompt",
+   "at": [
+    2781,
+    1211
+   ]
+  },
+  {
+   "t": 9.991,
+   "kind": "moment",
+   "what": "writing"
+  },
+  {
+   "t": 18.182,
+   "kind": "moment",
+   "what": "written"
+  },
+  {
+   "t": 20.918,
+   "kind": "click",
+   "what": "Make clip",
+   "at": [
+    3020,
+    1211
+   ]
+  },
+  {
+   "t": 21.981,
+   "kind": "moment",
+   "what": "making"
+  },
+  {
+   "t": 198.475,
+   "kind": "moment",
+   "what": "made"
+  },
+  {
+   "t": 200.215,
+   "kind": "click",
+   "what": "the picture",
+   "at": [
+    814,
+    835
+   ]
+  },
+  {
+   "t": 202.094,
+   "kind": "click",
+   "what": "Play",
+   "at": [
+    3468,
+    325
+   ]
+  }
+ ]
+}

@@ -1,9 +1,6 @@
 node_modules/
-# Captures, music and sounds: large, made again from the app; backed up elsewhere (the plan's Open)
-assets/*
-# But the trailer's own music, small and finished (the owner, 2026-12-17): the tavern's Cue, and the piece.
-!assets/music/
-assets/music/*
-!assets/music/music-cue-d8fd89e9-d7d78468.flac
-!assets/music/trailer-piece.flac
+# Captures, clips, music and sounds: 2 GB, most of it for the feature reel or no longer used. What the
+# finished trailer reads is in git (the owner, 2026-12-17), listed in assets-needed.txt: `git add -f` a
+# new one, and `node capture/needed.ts` says if any is missing.
+assets/
 out/

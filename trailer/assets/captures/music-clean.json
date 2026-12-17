@@ -1,0 +1,19 @@
+{
+ "seconds": 7.239,
+ "marks": [
+  {
+   "t": 2.064,
+   "kind": "click",
+   "what": "Music on",
+   "at": [
+    3211,
+    88
+   ]
+  },
+  {
+   "t": 2.146,
+   "kind": "plays",
+   "what": "music-cue-aa77b6bf-cfc8d8e4.flac"
+  }
+ ]
+}

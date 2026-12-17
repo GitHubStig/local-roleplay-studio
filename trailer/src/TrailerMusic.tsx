@@ -2,7 +2,7 @@
  * The trailer's own music, from the Music switch (the owner, 2026-12-17): the tavern's first Cue, held
  * back under the screens as it grows, then the piece made for the trailer, changed to as the app changes
  * a Cue, a 3 s crossfade with both gains in a straight line. The piece has its fade in it. Both files are
- * in git, unlike the rest of `assets/`; how the piece is made, and fitted to the cut, is in
+ * in git; how the piece is made, and fitted to the cut, is in
  * `docs/bench/trailer-music/`, whose `join.py` has the same times and levels.
  */
 import { Audio, Easing, interpolate, Sequence, staticFile, useVideoConfig } from 'remotion'

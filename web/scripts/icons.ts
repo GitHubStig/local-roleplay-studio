@@ -10,8 +10,8 @@
  * - `web/public/icon.svg`, the browser tab's icon: `icon-tab.svg` as it is.
  * - `apple-touch-icon.png`, the home screen's, in `web/public/` and beside the icon: the icon square
  *   (its tile's rounded corners taken off, as the phone rounds it), 180 × 180.
- * - The trailer's end (`trailer/src/beats/EndIcon.tsx`), in `trailer/assets/end/` (gitignored, so made
- *   on each machine): the icon split in layers, `art.svg` (the screen's picture alone), `monitor.svg`
+ * - The trailer's end (`trailer/src/beats/EndIcon.tsx`), in `trailer/assets/end/` (in git, but for
+ *   `art-wide.png`, which the trailer doesn't read): the icon split in layers, `art.svg` (the screen's picture alone), `monitor.svg`
  *   (the monitor, its screen cut out and no tile, so no edge shows on the page) and `masks.svg` (the
  *   masks alone, which drop onto it); and `art-wide.png`, the screen's picture widened to 16:9 by
  *   running its bands on to the sides, 3584 × 2048, the last frame its morph clip was made to end on
