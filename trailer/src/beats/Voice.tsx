@@ -28,8 +28,6 @@ import { Only } from '../Only.tsx'
  * keeping a breath of the pause.
  */
 const THOUGHT = { cut: 'voices/thought-5-cut.wav', looks: 1.7, thisOne: 2.8, cutSeconds: 1.7 + (3.95 - 2.8) }
-/** His line (`speech-5-bd93a796.mp3`): "…Now stay quiet." ends at 7.18 s (Whisper, 2026-12-09). */
-const LINE = { cut: 'voices/speech-5-cut.wav', quiet: 7.18, fade: 0.25 }
 
 /** When the Thought started in the take (its `plays` mark, 2026-12-09's), and the line. */
 const THOUGHT_PLAYS = 2.696
@@ -44,7 +42,10 @@ const THOUGHT_END = THOUGHT_PLAYS + 3.95
  * flipped, then faded so the Cue is heard (`Music.tsx`).
  */
 export const LINE_HEARD = 1.0
-/** The line cut in two there, the rest faded out after the switch, so the studio's preview can't play past either. */
+/**
+ * The line cut in two there, so the studio's preview can't play past either: its first second, then on to
+ * the switch with a 0.7 s fade from its click, both from `speech-5-bd93a796.mp3` in the tavern's Session.
+ */
 const LINE_FIRST = 'voices/speech-5-first.wav'
 export const LINE_REST = 'voices/speech-5-rest.wav'
 /**
@@ -111,9 +112,9 @@ function Ring({ at, start }: { at: [number, number]; start: number }) {
 }
 
 /**
- * The Thought to "This one." and the line to "Now stay quiet.", laid where the capture started each:
- * cut beforehand into files of their own (`assets/voices/thought-5-cut.wav`, the two parts joined
- * where the pause was; `speech-5-cut.wav`, faded after "quiet."), as the studio's preview played a
+ * The Thought to "This one." and the line's first second, laid where the capture started each: cut
+ * beforehand into files of their own (in `assets/voices/`, the Thought's two parts joined where the
+ * pause was), as the studio's preview played a
  * clip trimmed in the edit on past its end, under the line (the owner, 2026-12-09), though the render
  * stopped it.
  */
