@@ -1,5 +1,13 @@
 import { assertEquals, assertRejects, assertStringIncludes } from '@std/assert'
-import { headBackends, headFinder, parseHeads, sheetFlaw, type SheetLook } from './heads.ts'
+import {
+  type Facing,
+  headBackends,
+  headFinder,
+  parseHeads,
+  sheetFlaw,
+  type SheetLook,
+  withSides,
+} from './heads.ts'
 import { FIT_SHEET } from './testing.ts'
 
 // mflux's answer about the bench's quay, as it wrote it (2026-11-25).
@@ -34,18 +42,66 @@ Deno.test('parseHeads keeps the heads before a cut, and tidies boxes', () => {
   )
 })
 
-Deno.test('A head finder asks for a Subject by its identity', async () => {
+Deno.test("parseHeads takes a head's side from its nose and ear, over the side said", () => {
+  const facing = (said: string, points: string) =>
+    parseHeads(`[{"bbox_2d": [0, 0, 100, 100], "facing": "${said}"${points}}]`)[0].facing
+  const right = ', "nose": [80, 50], "ear": [30, 45]'
+  const left = ', "nose": [20, 50], "ear": [70, 45]'
+  assertEquals(facing('three-quarter left', right), 'three-quarter right')
+  assertEquals(facing('profile right', left), 'profile left')
+  assertEquals(facing('profile right', right), 'profile right')
+  // From the front there's no side; without both points, or one above the other, it's as said.
+  assertEquals(facing('front', right), 'front')
+  assertEquals(facing('profile left', ', "nose": [80, 50], "ear": null'), 'profile left')
+  assertEquals(facing('profile left', ', "nose": [50, 50], "ear": [50, 45]'), 'profile left')
+})
+
+Deno.test("withSides takes only a head's side from its counterpart", () => {
+  const head = (box: [number, number, number, number], facing?: Facing) => ({
+    label: 'Kael',
+    box,
+    ...(facing && { facing }),
+  })
+  // The counterpart is the one overlapping it most, though its box is looser, as a body's is.
+  assertEquals(
+    withSides([head([100, 100, 200, 200], 'profile left')], [
+      head([190, 100, 400, 200], 'three-quarter left'),
+      head([90, 100, 250, 900], 'three-quarter right'),
+    ]),
+    [head([100, 100, 200, 200], 'profile right')],
+  )
+  // As found where there's no counterpart, its side isn't known, or the head faces the front.
+  const found = [head([100, 100, 200, 200], 'profile left')]
+  assertEquals(withSides(found, []), found)
+  assertEquals(withSides(found, [head([500, 100, 600, 200], 'profile right')]), found)
+  assertEquals(withSides(found, [head([100, 100, 200, 200], 'front')]), found)
+  const front = [head([100, 100, 200, 200], 'front')]
+  assertEquals(withSides(front, [head([100, 100, 200, 200], 'profile right')]), front)
+})
+
+Deno.test('A head finder asks for a Subject by its identity, and its side in the same ask', async () => {
   const asked: string[][] = []
   const finder = headFinder((_req, questions) => {
     asked.push(questions)
-    return Promise.resolve([QUAY])
+    return Promise.resolve([
+      '[{"label": "Kael", "bbox_2d": [100, 50, 220, 330], "facing": "three-quarter left"}]',
+      '[{"label": "Kael", "bbox_2d": [90, 50, 260, 900], "facing": "three-quarter left",' +
+      ' "nose": [190, 200], "ear": [130, 180]}]',
+    ])
   })
   const who = { name: 'Kael', identity: 'a 42-year-old man with a scar.' }
   const req = { dir: '.', image: 'frame-0.png' }
-  assertEquals((await finder.find({ ...req, who }, new AbortController().signal)).length, 2)
-  assertEquals(asked[0].length, 1)
-  assertStringIncludes(asked[0][0], 'Locate Kael, a 42-year-old man with a scar. in the picture')
-  assertStringIncludes(asked[0][0], '"facing"')
+  assertEquals(await finder.find({ ...req, who }, new AbortController().signal), [
+    { label: 'Kael', box: [100, 50, 220, 330], facing: 'three-quarter right' },
+  ])
+  assertEquals(asked.length, 1)
+  assertEquals(asked[0].length, 2)
+  for (const question of asked[0]) {
+    assertStringIncludes(question, 'Locate Kael, a 42-year-old man with a scar. in the picture')
+    assertStringIncludes(question, '"facing"')
+  }
+  assertStringIncludes(asked[0][1], '"nose"')
+  assertStringIncludes(asked[0][1], '"ear"')
 })
 
 Deno.test('A sheet is looked over in one ask: its views, its heads, what is written', async () => {

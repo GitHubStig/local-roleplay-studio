@@ -132,7 +132,14 @@ Each picture by eye at full size; one run each, not a bench. Not tried: other si
 - **Painted areas**: started from the picture under a noise mask, as FLUX.3 Klein's edit is, it barely changed the area (the candle stayed a candle; the dress went green only at the top). Edited whole from the empty latent as the template does, with Snapback given the mask so it keeps all of the painted area and the picture pasted back outside it, both came out right, nothing outside the area changed, and no seam showed at a box's edge (the background just inside differs a little).
 - **Taken up** as `ideogram-4.6-edit` (the owner), ComfyUI only, without the magic prompt: through the app's `edit`, the two whole edits as above (92% and 93% left exactly, ~18.5 s) and the two painted ones right (~18.3 s).
 
-Not tried: other seeds and pictures, several painted areas, reference pictures (its template takes more after the picture, as the face pass would need), and faces.
+Not tried then: other seeds and pictures, several painted areas, reference pictures and faces; the last two since, below.
+
+**For the face pass: the better likeness, but it loses the expression** (2026-12-18, the PC, ComfyUI 0.49.2, sent from the Mac). The app's own face pass (`twoPasses`, its instruction as it is) with `ideogram-4.6-edit`, in a scratch copy where the edit takes the sheet's view as its second image (`ReferenceMultiLatent`'s `images.image1`): four renders of the showcase tavern Session (one by Krea 2 + LoRA, one by MOSS-Image, two by Qwen-Image 2.1 Turbo), Kael and Elara in each, two seeds, beside the Qwen-Image 2.1 Edit pass each already had. By eye:
+
+- **The face and the light are better than Qwen's**: Kael took his sheet's beard and scars on every seed and kept the scene's light, where Qwen turned him amber on Krea's render. ~19 s a face, against ~30 s for the saved Qwen passes.
+- **The expression goes to the sheet's**: his fear became a glare at both seeds, and his smile faded at one of two. Keeping the moment is why the face pass is a pass of its own (ADR 0045), so Qwen-Image 2.1 Edit stays.
+- **Starting part-way from the render didn't help**: with the first one or two of its 12 steps skipped (`SplitSigmas`, the render's latent), three pictures at two seeds each came out much as from noise. Skipping more, its magic prompt, and other wordings are untried.
+- **It turns a head to the view it's given**: Elara turned the wrong way at one seed, from a view of the wrong side ([the head finder's mistake](people-in-pictures.md#which-side-a-head-faces-2026-12-18)); with the right one she didn't.
 
 ## Krea 2 on ComfyUI with an RTX 4070 (2026-11-01)
 

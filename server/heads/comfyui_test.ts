@@ -39,7 +39,8 @@ Deno.test("Each question goes to ComfyUI's TextGenerateV2 with the picture, uplo
       )
       assertEquals(replies.length, 2)
       assertEquals(comfy.uploads.length, 4)
-      assertEquals((comfy.queued as Nodes[]).slice(1).map((w) => w.ask.inputs.prompt), ['a', 'b'])
+      // After the finder's two: where the head is, and its side.
+      assertEquals((comfy.queued as Nodes[]).slice(2).map((w) => w.ask.inputs.prompt), ['a', 'b'])
     } finally {
       await comfy.close()
     }

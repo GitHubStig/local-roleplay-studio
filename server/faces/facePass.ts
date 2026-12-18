@@ -23,7 +23,7 @@ import type { ProgressEvent } from '../../shared/events.ts'
 import type { Session, Sheet, SheetPicture, Subject } from '../../shared/session.ts'
 import type { Settings } from '../../shared/settings.ts'
 import { EDIT_MODELS, type EditModel } from '../../shared/images.ts'
-import { type Head, type HeadFinder, type HeadRequest, sheetFlaw } from '../heads/heads.ts'
+import { type Head, type HeadFinder, type HeadRequest, overlap, sheetFlaw } from '../heads/heads.ts'
 import type { ImageGenerator } from '../images/imageGenerator.ts'
 import { editJob, type HeavyJob } from '../machine.ts'
 import { pngSize } from '../png.ts'
@@ -277,15 +277,6 @@ export function pickHead(heads: Head[], subject: string, taken: Head[]): Head | 
   const free = heads.filter((h) => !taken.some((t) => overlap(t.box, h.box) > 0.5))
   const first = subject.split(/\s+/)[0].toLowerCase()
   return free.find((h) => h.label.toLowerCase().includes(first)) ?? free[0]
-}
-
-/** How much two boxes overlap: their intersection over their union. */
-function overlap(a: Head['box'], b: Head['box']): number {
-  const w = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0]))
-  const h = Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
-  const area = (x: Head['box']) => (x[2] - x[0]) * (x[3] - x[1])
-  const both = w * h
-  return both / (area(a) + area(b) - both)
 }
 
 /**

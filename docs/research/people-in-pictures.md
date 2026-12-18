@@ -385,6 +385,21 @@ What was taken up from the open items after the build, the same day; each one's 
 - **Run through the app since** (2026-11-26, [bench](../bench/reference-sheets/2026-11-26/app/README.md)), finding no bug: **a Storyboard with sheets** (`replays/tavern-storyboard-sheets.yaml`, the PC's ComfyUI sent from this Mac): both sheets fit in 35 s each, Write Frames waiting ~70 s for them; each render's face pass 76–80 s a Frame of one person and 135 s of two, render included; a painted cut kept through its pass, a low angle's pass repainting both faces; the seeds as ADR 0011 says. Kael's guarded gaze softened in the two-person Frame (an expression softened, above). **Sheets made on this Mac's mflux and checked there** (Krea 2 + LoRA, `--no-pictures`): both fit, 107–120 s each, the Message sent meanwhile 122 s, available memory down from 31.2 GB to 5.3 GB with the Text Model loaded.
 - **The PC's own run of the app: done** (2026-11-30, [bench](../bench/reference-sheets/2026-11-26/app/README.md#the-pcs-own-run-of-the-app-2026-11-30-the-pc), the PC). The tavern Roleplay and Storyboard with sheets, the app, Ollama's 12B and ComfyUI all on the PC: every sheet fit at its first seed, every Frame face-passed (57 s a Frame of one person, 95 s of two), no bug. RAM free fell to 0.4 GB with the Text Model loaded beside a sheet, and Ollama's model process crashed loading twice, each time recovered by the app's retry (the Cast 188 s).
 
+### Which side a head faces (2026-12-18)
+
+Found while trying Ideogram 4.6 for the face pass ([image-models.md](image-models.md#ideogram-46-on-comfyui-with-an-rtx-4070-2026-12-10)): the head finder (`prompts/heads/find.md`) often said left for right, so the pass took a mirrored view of the sheet. Now it asks where the nose and the ear are too, and works the side out from them. [Bench](../bench/reference-sheets/2026-12-18/README.md), with every wording tried.
+
+| The side, against labels by eye | As it was | Now |
+|---|---|---|
+| The PC, the showcase tavern's 25 renders | 23 of 42 | **41 of 42** |
+| The PC, another Session's renders | – | **12 of 12** |
+| The Mac's mflux, 12 of the tavern's | 3 of 12 | **10 of 12** |
+
+- **A second question, for the side only** (`prompts/heads/side.md`, `withSides`), asked in the same load. Added to the first, the two points made its boxes looser, once a whole body on the Mac, and the box is what's repainted; asked apart, the boxes are as they were.
+- **With Qwen-Image 2.1 Edit the right side isn't clearly better.** Six pictures passed again at their saved seeds with the side corrected (eight heads, one seed each): some better, some not (the owner, side by side). Elara took more of her sheet twice, with its golden light; Kael lost a tense look and turned amber once. Started from the render at 0.96, Qwen mostly keeps a head's turn whichever view it's given.
+- **Built for the edit models that need it**: Ideogram 4.6 Edit, which starts from noise, turned a head the wrong way from a view of the wrong side, and not from the right one.
+- **On the Mac the box is often the body** (found the same day, not new): 5 of 12 heads' boxes there ran down to the chest or the whole body, with the question as it has always been, where the PC's were the head. The pass then repaints more than the face. Not looked into yet ([open threads](../open-threads.md)).
+
 ### Still open
 
 What's left, each with a line in [open-threads.md](../open-threads.md):

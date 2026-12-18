@@ -27,7 +27,10 @@ export interface Head {
   label: string
   /** Left, top, right, bottom, each from 0 to 1000. */
   box: [number, number, number, number]
-  /** Said when asked (`find`); not always right (stage 0b: a profile left called right). */
+  /**
+   * Said when asked (`find`): how far it's turned as the model says it, to which side from its nose
+   * and ear where both are found (`withSides`).
+   */
   facing?: Facing
 }
 
@@ -69,9 +72,12 @@ export type AskPicture = (
 export function headFinder(ask: AskPicture): HeadFinder {
   return {
     async find(req, signal) {
-      const question = await loadPrompt('heads/find', { who: namedIdentity(req.who) })
-      const [reply] = await ask(req, [question], signal)
-      return parseHeads(reply)
+      const who = { who: namedIdentity(req.who) }
+      const [heads, sides] = await ask(req, [
+        await loadPrompt('heads/find', who),
+        await loadPrompt('heads/side', who),
+      ], signal)
+      return withSides(parseHeads(heads), parseHeads(sides))
     },
     async lookOver(req, signal) {
       const who = { who: namedIdentity(req.who), name: req.who.name }
@@ -149,6 +155,46 @@ function parseObject(reply: string): Record<string, unknown> {
 }
 
 /**
+ * `facing` with its side worked out from where the nose and the ear that shows most are: a head
+ * faces right where its nose is right of its ear. Asked which way a head faces, Qwen3-VL says left
+ * for right on nearly half of them, however left and right are explained
+ * (docs/bench/reference-sheets/2026-12-18/). As said where either point is missing (a thing, or a
+ * reply to `find.md`, which doesn't ask for them) or the head faces the front.
+ */
+function sideOf(facing: Facing | undefined, nose: unknown, ear: unknown): Facing | undefined {
+  const x = (point: unknown) =>
+    Array.isArray(point) && typeof point[0] === 'number' ? point[0] : undefined
+  const [noseX, earX] = [x(nose), x(ear)]
+  if (!facing || facing === 'front') return facing
+  if (noseX === undefined || earX === undefined || noseX === earX) return facing
+  const turned = facing.startsWith('profile') ? 'profile' : 'three-quarter'
+  return `${turned} ${noseX > earX ? 'right' : 'left'}`
+}
+
+/**
+ * `heads`, each facing the side its counterpart in `sides` does (the one whose box overlaps it
+ * most), where that side is known: their boxes and how far they're turned stay as found.
+ */
+export function withSides(heads: Head[], sides: Head[]): Head[] {
+  return heads.map((head) => {
+    const same = sides.filter((s) => overlap(s.box, head.box) > 0)
+      .sort((a, b) => overlap(b.box, head.box) - overlap(a.box, head.box))[0]
+    const side = same?.facing?.match(/left|right/)?.[0]
+    if (!side || !head.facing) return head
+    return { ...head, facing: head.facing.replace(/left|right/, side) as Facing }
+  })
+}
+
+/** How much two boxes overlap: their intersection over their union. */
+export function overlap(a: Head['box'], b: Head['box']): number {
+  const w = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0]))
+  const h = Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
+  const area = (x: Head['box']) => (x[2] - x[0]) * (x[3] - x[1])
+  const both = w * h
+  return both / (area(a) + area(b) - both)
+}
+
+/**
  * The heads in a reply: each complete object with a box, read one by one, so a reply cut off at
  * its token cap still gives those before the cut (the bench's collage of 16 heads stopped at 5).
  * Its JSON may come fenced (```json). Boxes are kept within 0–1000, left to right and top to
@@ -157,7 +203,13 @@ function parseObject(reply: string): Record<string, unknown> {
 export function parseHeads(reply: string): Head[] {
   const heads: Head[] = []
   for (const match of reply.matchAll(/\{[^{}]*\}/g)) {
-    let value: { label?: unknown; bbox_2d?: unknown; facing?: unknown }
+    let value: {
+      label?: unknown
+      bbox_2d?: unknown
+      facing?: unknown
+      nose?: unknown
+      ear?: unknown
+    }
     try {
       value = JSON.parse(match[0])
     } catch {
@@ -175,7 +227,7 @@ export function parseHeads(reply: string): Head[] {
       Math.max(y1, y2),
     ]
     if (box[2] === box[0] || box[3] === box[1]) continue
-    const facing = FACINGS.find((f) => f === value.facing)
+    const facing = sideOf(FACINGS.find((f) => f === value.facing), value.nose, value.ear)
     heads.push({
       label: typeof value.label === 'string' ? value.label : '',
       box,
