@@ -42,7 +42,7 @@ export function saveScenarioDraft(value: ScenarioDraft) {
   stored.value = JSON.stringify(value)
 }
 
-/** Forgets it: its Session has started. */
+/** Forgets it: its Session has started, or the player discarded it. */
 export function clearScenarioDraft() {
   stored.value = null
 }

@@ -16,6 +16,8 @@ import {
   suggestPart,
   type Suggestion,
 } from '../api'
+import { ask } from '../ask'
+import BarDivider from '../components/BarDivider.vue'
 import Icon from '../components/Icon.vue'
 import SaveStatus from '../components/SaveStatus.vue'
 import type { AutosaveStatus } from '../composables/useAutosave'
@@ -324,6 +326,23 @@ watch(draft, () => {
   if (saveStatus.value.kind === 'saved') saveStatus.value = { kind: 'idle' }
 }, { deep: true })
 
+/**
+ * Discards the Scenario being set up, once the player agrees, and goes Home. Its file, if it has
+ * one, stays as it was last saved. Not asked when nothing would be lost: just saved, or not loaded.
+ */
+async function discard() {
+  if (saveStatus.value.kind !== 'saved' && (draft.value || !props.id)) {
+    const title = draft.value?.title.trim()
+    const what = `Discard ${title ? `“${title}”` : 'this Scenario'}? ` + (props.id
+      ? 'Your edits since it was last saved are lost; the Scenario itself is kept.'
+      : "It isn't saved to your Scenarios, so it's lost.")
+    if (!(await ask(what, { action: 'Discard', danger: true }))) return
+  }
+  // Gone from the page first: an Expand finishing while it's still open would keep it again.
+  await router.push('/')
+  clearScenarioDraft()
+}
+
 /** Roleplay first: it's the one that runs without pictures. */
 const KINDS: { id: SessionKind; label: string; hint: string }[] = [
   {
@@ -428,6 +447,20 @@ async function start() {
       />
       <span v-else class="min-w-0 flex-1 truncate font-semibold text-muted">{{ brief || '…' }}</span>
       <SaveStatus :status="saveStatus" :can-revert="false" />
+      <!-- Just its icon on a phone, to leave the title room. -->
+      <button
+        type="button"
+        class="flex shrink-0 items-center rounded-md px-2 py-1 text-sm text-danger hover:bg-surface disabled:opacity-50"
+        title="Discard this Scenario and go Home"
+        aria-label="Discard"
+        :disabled="starting || saveStatus.kind === 'saving'"
+        data-discard
+        @click="discard"
+      >
+        <Icon name="trash" class="sm:hidden" />
+        <span class="max-sm:hidden">Discard</span>
+      </button>
+      <BarDivider v-if="draft" />
       <PopMenu v-if="draft" align="end" panel-class="w-64 p-1 text-sm" data-save-menu>
         <template #button="{ open, toggle }">
           <button

@@ -2,7 +2,8 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import * as api from '../api'
-import { clearScenarioDraft } from '../composables/useScenarioDraft'
+import { agree, asking, decline, question } from '../ask'
+import { clearScenarioDraft, useScenarioDraft } from '../composables/useScenarioDraft'
 import { useFeatures } from '../composables/useFeatures'
 import ScenarioView from './ScenarioView.vue'
 
@@ -249,6 +250,38 @@ describe('ScenarioView', () => {
     const there = (await mountAt('/scenario/the-tavern')).wrapper
     expect(fieldValue(there, 'place')).toBe('A cellar.')
     expect(api.expandScenario).toHaveBeenCalledTimes(1)
+  })
+
+  it('discards the Scenario once the player agrees, and goes Home', async () => {
+    const { scenarioDraft } = useScenarioDraft()
+    const { wrapper, router } = await mountAt('/scenario/tavern')
+    await openPart(wrapper, 'place')
+    await wrapper.find('[data-field=place]').setValue('A cellar.')
+    await wrapper.find('[data-discard]').trigger('click')
+    expect(question.value!.message).toContain('“The Tavern”')
+    decline()
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/scenario/tavern')
+    expect(scenarioDraft.value!.scenario!.place).toBe('A cellar.')
+
+    await wrapper.find('[data-discard]').trigger('click')
+    agree()
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/')
+    expect(scenarioDraft.value).toBeNull()
+  })
+
+  it('discards without asking what was just saved', async () => {
+    vi.mocked(api.saveScenario).mockResolvedValue(expandedTavern)
+    const { wrapper, router } = await mountAt('/scenario/tavern')
+    await wrapper.find('[data-save-menu-button]').trigger('click')
+    await wrapper.find('[data-save]').trigger('click')
+    await flushPromises()
+    await wrapper.find('[data-discard]').trigger('click')
+    await flushPromises()
+    expect(asking.value).toBe(false)
+    expect(router.currentRoute.value.path).toBe('/')
+    expect(useScenarioDraft().scenarioDraft.value).toBeNull()
   })
 
   it('blocks Start while it expands', async () => {
