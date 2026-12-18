@@ -84,4 +84,18 @@ describe('FloatingBox', () => {
     expect(isOpen(wrapper)).toBe(true)
     expect(wrapper.find('[data-fold-box]').exists()).toBe(false)
   })
+
+  it('keeps the focus in the text when a button is pressed, so the keyboard stays up', async () => {
+    const wrapper = mountBox(true)
+    await nextTick()
+    const press = (at: string) => {
+      const e = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+      wrapper.find(at).element.dispatchEvent(e)
+      return e.defaultPrevented
+    }
+    expect(press('[data-send]')).toBe(true)
+    expect(press('[data-fold-box]')).toBe(true)
+    // The text itself still takes the caret where it's pressed.
+    expect(press('textarea')).toBe(false)
+  })
 })

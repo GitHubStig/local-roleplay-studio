@@ -9,6 +9,10 @@
 /* `typing:` is while the on-screen keyboard is up (`data-typing` on the app, `useOnScreenKeyboard`). */
 @custom-variant typing (&:where([data-typing], [data-typing] *));
 
+/* `composing:` is while it's up for the floating text box (`FloatingBox`), not for another field: a
+   Session's title is renamed in the bar this hides. */
+@custom-variant composing (&:where([data-typing]:has([data-floating-box] textarea:focus) *));
+
 /* `fold:` is where height runs short, a short window or the keyboard up: the strip folds to numbers. */
 @custom-variant fold {
   @media (max-height: 640px) {

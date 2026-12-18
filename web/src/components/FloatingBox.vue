@@ -52,6 +52,13 @@ async function open() {
 /** Back to how it rests. Not by a tap in its own menu's sheet, or a question it asked (Undo's). */
 const rest = () => byHand.value === 'open' && (byHand.value = null)
 onClickOutside(root, rest, { ignore: ['[data-pop-panel]', 'dialog'] })
+/**
+ * A press on one of the box's buttons leaves the focus in the text. Otherwise a phone closes its
+ * keyboard on the press, the screen moves back down, and the tap lands where the button was.
+ */
+function keepFocus(e: MouseEvent) {
+  if (!(e.target instanceof HTMLTextAreaElement)) e.preventDefault()
+}
 function send() {
   if (draft.value.trim()) rest()
   emit('send')
@@ -104,6 +111,7 @@ function send() {
       class="flex items-end gap-1 rounded-2xl border border-line bg-surface/90 p-1.5 float-box backdrop-blur-md max-sm:flex-wrap"
       :class="{ 'render-sweep': working && !cancelling }"
       :data-working="working ? '' : undefined"
+      @mousedown="keepFocus"
     >
       <ComposeBox
         v-model="draft"

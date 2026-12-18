@@ -20,7 +20,7 @@ const { editing, draft, failed, edit, save, cancel } = useRename(
 </script>
 
 <template>
-  <header class="flex min-h-11 shrink-0 items-center gap-3 border-b border-line px-4 py-1.5" data-session-bar>
+  <header class="flex min-h-11 shrink-0 items-center gap-3 border-b border-line px-4 py-1.5 max-sm:composing:hidden! short:composing:hidden!" data-session-bar>
     <div class="flex min-w-0 flex-1 items-baseline gap-2">
       <span class="shrink-0 text-[0.7rem] uppercase tracking-wide text-muted max-sm:hidden">{{ kind }}</span>
       <input

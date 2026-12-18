@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useElementSize } from '@vueuse/core'
 import { nextTick, useTemplateRef, watch } from 'vue'
 import { usePictureMenu } from '../composables/usePictureMenu'
 import Icon from './Icon.vue'
@@ -22,7 +23,7 @@ export interface StripTile {
  * A Session's Frames as a strip of tiles under its bar, in every kind of Session: the strip is the
  * Frames list. The picked tile is ringed and kept in view; clicking a tile picks it. A short window,
  * or the on-screen keyboard up, folds the tiles to a thin line of numbers (`fold:`), and a phone on
- * its side hides the strip. ← and → pick
+ * its side hides the strip, as one does while the text box is typed in (collapsed). ← and → pick
  * the tile before or after, the focus going with it, so holding a key runs through them. What follows
  * the tiles (a Frame being written) is the `end` slot's.
  */
@@ -47,19 +48,25 @@ async function onKey(e: KeyboardEvent) {
 // The first time straight there, so the strip doesn't glide past (and load) every tile on the way;
 // then gliding, as the pick moves.
 let placed = false
-watch(() => [props.picked, props.tiles.length], async () => {
-  await nextTick()
+function place(behavior: ScrollBehavior) {
   const tile = strip.value?.querySelector('[aria-current="true"]')
   if (!tile) return
-  tile.scrollIntoView({ behavior: placed ? 'smooth' : 'instant', block: 'nearest', inline: 'nearest' })
+  tile.scrollIntoView({ behavior, block: 'nearest', inline: 'nearest' })
   placed = true
+}
+watch(() => [props.picked, props.tiles.length], async () => {
+  await nextTick()
+  place(placed ? 'smooth' : 'instant')
 }, { immediate: true })
+// Folded or unfolded, its tiles change width, which would leave the picked one out of view.
+const { height } = useElementSize(strip)
+watch(height, (now, before) => now && before !== now && place('instant'))
 </script>
 
 <template>
   <nav
     ref="strip"
-    class="flex shrink-0 items-center border-b border-line pr-4 short:hidden"
+    class="flex shrink-0 items-center border-b border-line pr-4 max-sm:composing:invisible max-sm:composing:h-0 max-sm:composing:overflow-hidden max-sm:composing:border-b-0 short:hidden"
     aria-label="Frames"
     data-strip
     @keydown="onKey"
