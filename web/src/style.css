@@ -34,6 +34,14 @@
   body {
     background: var(--canvas);
   }
+  /* On an iPhone or iPad (only their Safari has the property asked for), a pinch doesn't zoom the
+     page, which is laid out to fit; the full-screen viewers zoom their own picture (`usePinchZoom`).
+     Safari ignores the viewport's `user-scalable`. index.html stops its own zoom into a small field. */
+  @supports (-webkit-touch-callout: none) {
+    html {
+      touch-action: pan-x pan-y;
+    }
+  }
   button:not(:disabled),
   summary {
     cursor: pointer;

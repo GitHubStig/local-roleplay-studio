@@ -17,6 +17,11 @@
         // Storage refused: follow the system.
       }
       document.documentElement.classList.toggle('dark', dark)
+      // An iPhone's Safari zooms into a field with small text as it's tapped, and stays there. With
+      // the page's pinch off (style.css), there'd be no way back out.
+      if (CSS.supports('-webkit-touch-callout', 'none')) {
+        document.querySelector('meta[name=viewport]').content += ', maximum-scale=1'
+      }
     </script>
   </head>
   <body>
