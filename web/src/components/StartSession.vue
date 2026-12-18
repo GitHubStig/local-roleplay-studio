@@ -20,10 +20,10 @@ import { ago } from '../ago'
 import { ask } from '../ask'
 
 /**
- * Starting a Session: your own Brief, or a Scenario. A column on a wide Home; laid `flat` along the
- * top of a narrower one, always there, the Brief beside the Scenarios.
+ * Starting a Session: your own Brief, or a Scenario. A column on a wide Home, a screen of
+ * its own on a narrower one.
  */
-defineProps<{ error?: string; flat?: boolean }>()
+defineProps<{ error?: string }>()
 
 /** The Brief's length limit, as the server enforces it. */
 const BRIEF_MAX = 4000
@@ -119,7 +119,7 @@ async function open(from: ScenarioSource) {
 </script>
 
 <template>
-  <section class="@container flex flex-col" :class="flat ? 'gap-3' : 'gap-6'" aria-label="Start a new Session">
+  <section class="flex flex-col gap-6" aria-label="Start a new Session">
     <p v-if="loadError" class="text-danger">Could not load Scenarios: {{ loadError }}</p>
     <p v-else-if="!list || !loaded" class="text-muted">Loading…</p>
 
@@ -135,18 +135,13 @@ async function open(from: ScenarioSource) {
         <RouterLink to="/settings/images" class="font-medium underline underline-offset-2 hover:text-fg">Open Settings</RouterLink>
       </p>
 
-      <!-- Laid flat, the Brief beside the Scenarios once it has room (by its own width, as the rest
-           of Home goes by Home's, not the window's), under each other before; else one above the
-           other. -->
-      <div class="grid items-start gap-6" :class="{ '@min-[44rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @min-[44rem]:gap-10': flat }">
       <!-- Your own Brief first, as typing one is the quickest way in; then the Scenarios, a line
            each, the one edited last first. -->
       <div class="flex flex-col gap-2" data-own-brief>
         <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Your own Brief</h3>
         <textarea
           v-model="brief"
-          class="field resize-y text-sm"
-          :class="flat ? 'h-20' : 'h-24'"
+          class="field h-24 resize-y text-sm"
           placeholder="Who's in it, where, and what's happening, e.g. a lighthouse keeper in a winter storm; I wash up at her door."
           :maxlength="BRIEF_MAX"
           data-brief
@@ -207,8 +202,6 @@ async function open(from: ScenarioSource) {
             </button>
           </li>
         </ul>
-      </div>
-
       </div>
 
       <div

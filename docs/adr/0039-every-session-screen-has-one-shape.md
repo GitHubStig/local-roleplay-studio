@@ -38,7 +38,7 @@ A page of mockups was drawn and the owner picked from it; the work was built in 
 - **Starting in Light**: the owner chose to keep following the system.
 - **The Scenario page as sections to click through, or as a document**: one page shows the whole story at once.
 - **The Session's models as a bare icon, by name, or as a tab in the drawer** (drawn for the owner): the Image Model's name, as it's the one to see.
-- **Home's two columns from 1800 px**, as planned: below it Start something new was first a button opening it over the Sessions, then a strip along the top that pushed them down. Two panes from 1000 px keep one layout at every desktop width. Two layouts only (two panes or the phone's) was offered and not taken.
+- **Home's two columns from 1800 px**, as planned: below it Start something new was first a button opening it over the Sessions, then a strip along the top that pushed them down. Two panes from 1000 px keep one layout at every desktop width. Two layouts only (two panes or the phone's) was offered and not taken, until 2026-12-18: an iPad held upright falls just under 1000 px, and the owner wanted it as on a phone, its Sessions behind a New Session button, so the strip along the top went.
 - **A Storyboard's plan as every Beat down the page, or a grid of large cards**: the strip of Beat cards stays, with the Look under the picked Beat.
 - **A setting for the strip's size**: the size follows the screen instead.
 - **Thumbnail stars shown faint on every picture**: cluttered; a right-click menu on a picture is an open thread.

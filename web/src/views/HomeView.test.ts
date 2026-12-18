@@ -108,16 +108,15 @@ describe('HomeView', () => {
     expect(wrapper.find('[data-brief]').exists()).toBe(true)
   })
 
-  it('keeps one column just short of 1000 px, Start something new always laid flat above the Sessions', async () => {
+  it('keeps New Session behind its button just short of 1000 px, as on a phone', async () => {
     homeIs(990)
     const { wrapper } = await mountIt()
     expect(wrapper.find('[data-split-handle]').exists()).toBe(false)
-    // No button to open it: it's there, and no caret to fold it.
-    expect(wrapper.find('[data-new-session]').exists()).toBe(false)
-    expect(wrapper.find('[data-own-brief]').exists()).toBe(true)
-    expect(wrapper.find('[data-start-fold]').exists()).toBe(false)
-    const html = wrapper.html()
-    expect(html.indexOf('data-brief')).toBeLessThan(html.indexOf('Your Sessions'))
+    expect(wrapper.find('[data-brief]').exists()).toBe(false)
+    await wrapper.find('[data-new-session]').trigger('click')
+    expect(wrapper.find('[data-brief]').exists()).toBe(true)
+    expect(wrapper.find('[data-session]').element.closest('[style*="display: none"]')).not
+      .toBeNull()
   })
 
   it('finds a Session by a part of its title, its kind, or its folder', async () => {
@@ -161,6 +160,24 @@ describe('HomeView', () => {
     expect((wrapper.find('[data-session-search]').element as HTMLInputElement).value).toBe('ship')
     expect(wrapper.findAll('[data-session]')).toHaveLength(1)
     expect(wrapper.find('div').element.scrollTop).toBe(300)
+    rect.mockRestore()
+  })
+
+  it('opens at the top, the New Session button in view, and keeps no scroll of the New Session screen', async () => {
+    homeIs(800)
+    // The Sessions start 80 px down Home, under the button.
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: Element) {
+        return { top: this.parentElement?.hasAttribute('data-v-app') ? 0 : 80 } as DOMRect
+      },
+    )
+    const { wrapper } = await mountIt()
+    const scroller = wrapper.find('div').element
+    expect(scroller.scrollTop).toBe(0)
+    await wrapper.find('[data-new-session]').trigger('click')
+    scroller.scrollTop = 300
+    scroller.dispatchEvent(new Event('scroll'))
+    expect(sessionStorage.getItem('home.scroll')).toBeNull()
     rect.mockRestore()
   })
 

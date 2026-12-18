@@ -25,7 +25,7 @@ const sessionsArea = useTemplateRef('sessionsArea')
 const { width: pageWidth } = useElementSize(sessionsArea)
 /** The Sessions section is as wide as the columns that fit (or are needed), so it centres as a block. */
 const sessionsWidth = computed(() => {
-  if (phone.value) return undefined
+  if (narrow.value) return undefined
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
   const fit = Math.floor((pageWidth.value / rem + GAP_REM) / (CARD_REM + GAP_REM))
   const columns = Math.min(fit, sessions.value?.length ?? 0)
@@ -58,11 +58,14 @@ const home = useTemplateRef('home')
 const { width: homeWidth } = useElementSize(home, undefined, { box: 'border-box' })
 const WIDE_PX = 1000
 const wide = computed(() => homeWidth.value >= WIDE_PX)
-/** A phone's width: Sessions as many across as fit at 10rem or more (two on a phone), and starting one a screen of its own. */
-const phone = computed(() => homeWidth.value > 0 && homeWidth.value < 640)
+/**
+ * Narrower, a phone or a tablet held upright: Sessions as many across as fit at 10rem or more (two
+ * on a phone), and starting one a screen of its own, behind its button.
+ */
+const narrow = computed(() => homeWidth.value > 0 && !wide.value)
 /**
  * No Sessions yet (as loaded, not while loading or failing): starting one is all there is, one
- * column in the middle, without the split, the fold or a phone's way back to the Sessions.
+ * column in the middle, without the split, the fold or the way back to the Sessions.
  */
 const empty = computed(() => sessions.value?.length === 0 && !listError.value)
 /** Two panes side by side: wide enough, and Sessions to show beside starting one. */
@@ -85,9 +88,9 @@ const startWidth = computed({
   set: (px: number) => (storedWidth.value = String(px)),
 })
 /**
- * On a phone, whether Start a new Session is open, a screen of its own, remembered for this tab as
+ * Narrow, whether Start a new Session is open, a screen of its own, remembered for this tab as
  * it's opened or closed; until then closed while there are Sessions, open when there are none yet
- * (null until the list first loads). Wider, it's always there.
+ * (null until the list first loads). Wide, it's always there.
  */
 const openStored = useStoredString('home.new-session-open', tabStorage())
 const startOpen = computed<boolean | null>({
@@ -101,11 +104,12 @@ const startOpen = computed<boolean | null>({
 /**
  * How far the Sessions are scrolled, kept for this tab, so coming back from a Session (back, or
  * Home) finds the same place. What scrolls is the Sessions' pane when split, Home itself otherwise,
- * where it's kept from the Sessions' top: Start something new, above them, is still loading as Home
- * opens, and grows (the browser keeps what's in view where it is as it does).
+ * where it's kept from the Sessions' top, under the New Session button. Nothing kept yet, Home opens
+ * at its top, the button in view; nor is it kept or put back while New Session covers the Sessions.
  */
 const storedScroll = useStoredString('home.scroll', tabStorage())
 const scroller = computed(() => (split.value ? sessionsArea.value : home.value))
+const sessionsHidden = computed(() => narrow.value && !!startOpen.value)
 /** Where the Sessions start in what scrolls. */
 function sessionsTop(el: HTMLElement) {
   const list = sessionsArea.value
@@ -119,11 +123,13 @@ watch([scroller, sessions, homeWidth], async ([el, list, width]) => {
   scrollRestored = true
   await nextTick()
   const now = scroller.value
-  if (now) now.scrollTop = (Number(storedScroll.value) || 0) + sessionsTop(now)
+  if (now && storedScroll.value !== null && !sessionsHidden.value) {
+    now.scrollTop = (Number(storedScroll.value) || 0) + sessionsTop(now)
+  }
 }, { immediate: true })
 useEventListener(scroller, 'scroll', () => {
   const el = scroller.value
-  if (scrollRestored && el) storedScroll.value = String(el.scrollTop - sessionsTop(el))
+  if (scrollRestored && el && !sessionsHidden.value) storedScroll.value = String(el.scrollTop - sessionsTop(el))
 }, { passive: true })
 
 let poll: ReturnType<typeof setTimeout> | undefined
@@ -170,9 +176,9 @@ const ACTIVITY_LABELS = {
 
 <template>
   <!-- Wide enough (Home's own width), two panes that scroll on their own, a splitter between them:
-       the Sessions on the left, starting one on the right. Narrower, one column, New Session
-       opening under its button; on a phone, opening as a screen of its own. With no Sessions yet,
-       starting one alone, in the middle. -->
+       the Sessions on the left, starting one on the right. Narrower (a phone, a tablet held
+       upright), one column, New Session opening from its button as a screen of its own. With no
+       Sessions yet, starting one alone, in the middle. -->
   <div
     ref="home"
     class="overflow-y-auto"
@@ -193,19 +199,18 @@ const ACTIVITY_LABELS = {
     </button>
     <div
       v-else
-      :class="split ? 'shrink-0 overflow-y-auto p-6' : phone || empty ? '' : 'border-b border-line pb-6'"
+      :class="split ? 'shrink-0 overflow-y-auto p-6' : ''"
       :style="split ? { width: `${startWidth}px` } : undefined"
       data-start-pane
     >
-      <!-- Wide: a column of its own. Narrower: laid flat along the top, always there. On a phone:
-           a New button, opening it as a screen of its own. With no Sessions, a column in the middle. -->
+      <!-- Wide: a column of its own. Narrower: a New Session button, opening it as a screen of
+           its own. With no Sessions, a column in the middle. -->
       <div
         class="flex w-full max-w-full flex-col gap-4"
         :class="{ 'mx-auto': !split, 'max-w-2xl!': empty }"
-        :style="!wide && !phone && !empty ? { width: sessionsWidth } : undefined"
         data-start-column
       >
-        <div v-if="!phone || empty" class="flex items-center gap-2">
+        <div v-if="!narrow || empty" class="flex items-center gap-2">
           <h2 class="font-semibold" :class="empty ? 'text-2xl' : 'text-lg'">Start something new</h2>
           <button
             v-if="split"
@@ -242,7 +247,7 @@ const ACTIVITY_LABELS = {
           <Icon name="plus" />
           New Session
         </button>
-        <StartSession v-if="!phone || empty || startOpen" :error="startError" :flat="!wide && !phone && !empty" class="w-full" />
+        <StartSession v-if="!narrow || empty || startOpen" :error="startError" class="w-full" />
       </div>
     </div>
     <SplitHandle
@@ -255,7 +260,7 @@ const ACTIVITY_LABELS = {
       @dblclick="storedWidth = null"
     />
     <div
-      v-show="!(phone && startOpen) && !empty"
+      v-show="!sessionsHidden && !empty"
       ref="sessionsArea"
       :class="split ?'min-w-0 flex-1 overflow-y-auto p-6' : 'mx-auto mt-6 max-w-[104rem]'"
     >
@@ -283,7 +288,7 @@ const ACTIVITY_LABELS = {
           No Session matches “{{ search.trim() }}”.
         </p>
 
-        <ul class="grid gap-4" :class="phone ? 'grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3' : 'grid-cols-[repeat(auto-fill,12rem)]'">
+        <ul class="grid gap-4" :class="narrow ? 'grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3' : 'grid-cols-[repeat(auto-fill,12rem)]'">
           <li v-for="s in shownSessions" :key="s.id" class="group relative" data-session>
             <!-- A card is its picture and a few lines under it, no border: a ring while pointed at,
                  and around the Session in progress. -->
