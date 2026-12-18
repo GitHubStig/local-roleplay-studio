@@ -24,6 +24,12 @@
 
 /* Tailwind 4 leaves buttons with the default cursor; every enabled button here is clickable. */
 @layer base {
+  /* The page itself in the tools' colour: a phone's Safari shows it behind its status bar and its
+     address bar, which were white without it. */
+  html,
+  body {
+    background: var(--canvas);
+  }
   button:not(:disabled),
   summary {
     cursor: pointer;

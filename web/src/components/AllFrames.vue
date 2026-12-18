@@ -139,7 +139,7 @@ function pick(index: number) {
 <template>
   <dialog
     ref="dialog"
-    class="fixed inset-0 z-30 m-0 h-auto max-h-none w-auto max-w-none overflow-hidden bg-canvas p-0 text-fg max-sm:bottom-14 sm:left-12 short:left-12 short:bottom-0"
+    class="absolute inset-0 z-30 m-0 h-auto max-h-none w-auto max-w-none overflow-hidden bg-canvas p-0 text-fg"
     aria-label="All Frames"
     data-all-frames
     @close="open = false"

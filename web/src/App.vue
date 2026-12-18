@@ -191,7 +191,9 @@ useEventListener(window, 'focus', checkServer)
         <span class="sr-only">Settings</span>
       </RouterLink>
     </nav>
-    <div class="relative flex min-h-0 min-w-0 flex-1 flex-col">
+    <!-- The screen, which what's laid over it (Settings, All Frames) fills. Clipped on a phone, so
+         the text box's shadow stops at the tab bar under it. -->
+    <div class="relative flex min-h-0 min-w-0 flex-1 flex-col max-sm:overflow-clip">
       <!-- The rail has no room to say it: a line across the top while the server is down. -->
       <p
         v-if="serverOnline === false"
