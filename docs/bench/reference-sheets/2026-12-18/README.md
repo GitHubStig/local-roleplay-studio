@@ -29,7 +29,7 @@ The same day, the Mac (M5 Pro, 48 GB, mflux 0.24.0, 8-bit): the box is what the 
 | Every head (`count.md`), 1024² | 0 of 12 |
 | **"Locate the head of …", 512²**, all 54 labelled heads | **0 of 54** |
 
-- **The side a head faces is better from a larger picture** (the new wording with `side.md`, the 54 heads): 47 right at 512², 52 at 1024², at 12.1 s a picture against 19.5 s for the two questions. MLX's peak was 10.1–10.2 GiB at each size. Not taken up yet.
+- **The side a head faces is better from a larger picture** (the new wording with `side.md`, the 54 heads): 47 right at 512², 52 at 1024², at 12.1 s a picture against 19.5 s for the two questions. MLX's peak was 10.1–10.2 GiB at each size. Taken up for a person's head (`HeadRequest.larger`); a thing's question and a sheet's check stay at 512², where they were measured.
 - Through the app on the Mac, at 512²: Kael's box in the close-up that had been his whole body was his head, and the pass repainted no more than that.
 - On the PC the new wording's boxes are tighter than the old one's, which took in shoulders and background. Widened by a fifth as the pass does, 5 of 54 ended above the Mac's, one by enough to matter: Kael's in a close-up, at his mouth. Its pass had no seam, but kept the render's stubble on his jaw where the old box's had the sheet's beard. Two other close-ups' passes were as good as the old ones.
 

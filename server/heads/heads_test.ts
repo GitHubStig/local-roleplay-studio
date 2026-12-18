@@ -81,7 +81,8 @@ Deno.test("withSides takes only a head's side from its counterpart", () => {
 
 Deno.test('A head finder asks for a Subject by its identity, and its side in the same ask', async () => {
   const asked: string[][] = []
-  const finder = headFinder((_req, questions) => {
+  const finder = headFinder((req, questions) => {
+    assertEquals(req.larger, true)
     asked.push(questions)
     return Promise.resolve([
       '[{"label": "Kael", "bbox_2d": [100, 50, 220, 330], "facing": "three-quarter left"}]',

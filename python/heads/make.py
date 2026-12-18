@@ -19,7 +19,8 @@ and prints a line of JSON on stdout: {"replies": <the model's answers, as writte
 "seconds": <the answers'>}. The server reads them, as it does ComfyUI's.
 
 `--quantize` (8 by default, as an edit loads) quantizes the weights as they load. Only the text
-encoder is read: MLX loads lazily, so the transformer and VAE never are. mflux keeps the model's
+encoder is read: MLX loads lazily, so the transformer and VAE never are. `--size` is how large a copy
+of the picture it's shown, in pixels squared: mflux's own 512 unless told. mflux keeps the model's
 own version, the same as the `mflux` tool the app renders with (0.24.0).
 
 Measured 2026-11-25 on the Mac (M5 Pro, 48 GB): 7–9 s an answer, about 21 s with Python starting
@@ -41,6 +42,7 @@ parser.add_argument("--image", required=True)
 parser.add_argument("--ask", required=True, action="append")
 parser.add_argument("--quantize", type=int, default=8)
 parser.add_argument("--max-tokens", type=int, default=400)
+parser.add_argument("--size", type=int, default=512)
 args = parser.parse_args()
 
 config = ConfigResolution.resolve_restricted(
@@ -50,8 +52,11 @@ model = QwenImage21Edit(
     quantize=args.quantize or None, model_path=args.model, model_config=config
 )
 picture = Image.open(args.image).convert("RGBA")
+# mflux has no option for the size of the copy it shows the model, only this function's default.
+feed = QwenImage21Edit._vision_feed
+QwenImage21Edit._vision_feed = staticmethod(lambda image: feed(image, args.size))
 start = time.time()
-# mflux's own grounding chat, greedy, over a ~512 px copy of the picture.
+# mflux's own grounding chat, greedy, over a copy of the picture `--size` pixels squared.
 replies = [model._vision_reply(ask, [picture], args.max_tokens) for ask in args.ask]
 print(json.dumps({"replies": replies, "seconds": round(time.time() - start, 1)}))
 sys.stdout.flush()

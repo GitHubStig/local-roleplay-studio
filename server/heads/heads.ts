@@ -40,6 +40,12 @@ export interface HeadRequest {
   image: string
   dir: string
   backend?: Backend
+  /**
+   * Shown to the model larger, where a backend shrinks it (mflux): asked for a person's head, as the
+   * side it faces is then right more often (docs/bench/reference-sheets/2026-12-18/). The other
+   * questions were measured at mflux's own size.
+   */
+  larger?: boolean
 }
 
 /** A reference sheet as Qwen3-VL saw it (`lookOver`), for `sheetFlaw` to judge. */
@@ -77,7 +83,7 @@ export function headFinder(ask: AskPicture): HeadFinder {
         const [things] = await ask(req, [await loadPrompt('heads/find-thing', who)], signal)
         return parseHeads(things)
       }
-      const [heads, sides] = await ask(req, [
+      const [heads, sides] = await ask({ ...req, larger: true }, [
         await loadPrompt('heads/find', who),
         await loadPrompt('heads/side', who),
       ], signal)

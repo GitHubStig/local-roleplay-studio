@@ -15,6 +15,9 @@ import type { AskPicture } from './heads.ts'
 /** The weights it reads: mflux's Qwen-Image 2.1, as a render or an edit loads them. */
 const QWEN = MFLUX_MODELS.find((m) => m.id === 'qwen-image-2.1')!
 
+/** The size of the copy shown for `HeadRequest.larger`, in pixels squared: mflux's own is 512. */
+const LARGER = 1024
+
 /** `quantize`, Settings' `editQuantize` as each question is asked (8-bit by default). */
 export function mfluxAskPicture(
   opts: ToolOptions & { quantize?: () => Promise<Quantize> } = {},
@@ -35,6 +38,7 @@ export function mfluxAskPicture(
         ...questions.flatMap((q) => ['--ask', q]),
         '--quantize',
         String(quantize ?? 0),
+        ...(req.larger ? ['--size', String(LARGER)] : []),
       ],
       'Qwen-Image 2.1',
       signal,
