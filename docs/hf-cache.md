@@ -57,6 +57,7 @@ To upgrade it:
    - 2026-10-27, Mac: 2.2.0 to 2.3.0
    - 2026-12-05, Mac: 2.5.0 to 2.6.0
    - 2026-12-15, Mac and Windows PC: 2.6.0 to 2.7.0
+   - 2026-12-18, Windows PC: 2.7.0 to 2.8.0 (`uv tool upgrade huggingface-hub`)
 3. If that fails, upgrade the venv directly: `~/.hf-cli/venv/bin/python -m pip install --upgrade huggingface_hub`. Or run the install script again, which replaces the venv.
 4. `hf version` again, then `hf cache ls` to make sure it still reads the cache, and the orphan check above.
 
