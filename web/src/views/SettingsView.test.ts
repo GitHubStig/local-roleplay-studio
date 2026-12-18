@@ -353,6 +353,28 @@ describe('SettingsView', () => {
     }))
   })
 
+  it("shows each Backend's version beside it, once it answers", async () => {
+    vi.mocked(api.listTextModels).mockResolvedValue({
+      textModels: [],
+      thinkingModels: [],
+      version: '0.40.23',
+    })
+    vi.mocked(api.checkComfyUI).mockResolvedValue({
+      up: true,
+      version: '0.48.1',
+      device: 'cuda:0',
+      missing: {},
+    })
+    const wrapper = await mountSettings()
+    await flushPromises()
+    await addBackend(wrapper, 'comfyui', 'http://192.0.2.20:8188')
+    await vi.advanceTimersByTimeAsync(600)
+    await flushPromises()
+    expect(wrapper.find('[data-backend="ollama"] [data-backend-version]').text()).toBe('0.40.23')
+    expect(wrapper.find('[data-backend="comfyui"] [data-backend-version]').text()).toBe('0.48.1')
+    expect(wrapper.find('[data-backend="here"] [data-backend-version]').exists()).toBe(false)
+  })
+
   it('without the voice service, speaks on a ComfyUI, checking it has the voice nodes', async () => {
     const noVoices = {
       available: false,

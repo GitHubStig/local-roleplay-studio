@@ -78,6 +78,8 @@ export interface AppDeps {
   settings: SettingsStore
   /** A text Backend's models; `apiKey` stands in for its saved one (trying a new key). */
   listTextModels: (backend: Backend, apiKey?: string) => Promise<TextModelInfo[]>
+  /** A text Backend's version, where it says (Ollama). Left out, none is shown. */
+  textBackendVersion?: (backend: Backend) => Promise<string | undefined>
   /**
    * The Backend Settings send a Text Model to now (`textBackendFor`). Left out, Settings' preferred
    * text Backend.

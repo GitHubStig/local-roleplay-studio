@@ -201,6 +201,7 @@ const ownScenarios = dirScenarioFolder(data.scenarios)
 const handler = createHandler({
   settings,
   listTextModels: (backend, apiKey) => text(backend, apiKey).listModels(),
+  textBackendVersion: (backend) => text(backend).version?.() ?? Promise.resolve(undefined),
   textBackendOf,
   comfyuiStatus,
   scenarios: ownScenarios,

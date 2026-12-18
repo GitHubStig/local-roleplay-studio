@@ -20,6 +20,7 @@ export function ollamaBackend(baseUrl = OLLAMA_URL): TextBackend {
   return {
     chat: (model, think) => ollamaChat(model, { think, baseUrl }),
     listModels: () => listOllamaModels(baseUrl),
+    version: () => ollamaVersion(baseUrl),
     freeMemory: () => unloadOllamaModels(baseUrl),
   }
 }
@@ -153,6 +154,13 @@ async function showModel(baseUrl: string, name: string): Promise<OllamaModelInfo
   } catch {
     return { name }
   }
+}
+
+/** The version of Ollama at `baseUrl` ("0.40.23"). */
+export async function ollamaVersion(baseUrl = OLLAMA_URL): Promise<string> {
+  const res = await fetch(new URL('/api/version', baseUrl))
+  if (!res.ok) throw new Error(`Ollama responded ${res.status}`)
+  return (await res.json() as { version: string }).version
 }
 
 /** The installed Ollama models usable as a Text Model, by name. */

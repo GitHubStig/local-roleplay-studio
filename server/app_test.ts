@@ -132,6 +132,28 @@ Deno.test('POST /api/settings/text-models lists a Backend not saved yet', async 
   assertEquals(bad.status, 400)
 })
 
+Deno.test("POST /api/settings/text-models says a Backend's version, and lists one that won't", async () => {
+  const { call } = setup({
+    textBackendVersion: (backend) =>
+      backend.address ? Promise.reject(new Error('404')) : Promise.resolve('0.40.23'),
+  })
+  const said = await textModelsIn(
+    await call('POST', '/api/settings/text-models', { kind: 'ollama', address: '' }),
+  )
+  assertEquals([said.version, said.textModels.length], ['0.40.23', 2])
+  const silent = await textModelsIn(
+    await call('POST', '/api/settings/text-models', {
+      kind: 'openai',
+      address: 'http://localhost:1234/v1',
+    }),
+  )
+  assertEquals([silent.version, silent.textModels.length, silent.textModelsError], [
+    undefined,
+    2,
+    undefined,
+  ])
+})
+
 Deno.test("A POST that isn't JSON is refused, as another site could send it", async () => {
   let listed = false
   const { handler } = setup({

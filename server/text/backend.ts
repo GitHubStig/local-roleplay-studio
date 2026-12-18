@@ -39,6 +39,8 @@ export interface TextBackend {
   chat(model: string, think: boolean): Chat
   /** The models it offers that can serve as the Text Model, by name. */
   listModels(): Promise<TextModelInfo[]>
+  /** Its program's version, for Settings to show; left out where it can't say (the OpenAI chat API). */
+  version?(): Promise<string>
   /** Unloads its models so a render has the memory; left out where that's not possible. */
   freeMemory?(): Promise<void>
 }

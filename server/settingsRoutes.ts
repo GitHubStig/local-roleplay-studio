@@ -36,10 +36,15 @@ export function settingsRoutes(ctx: AppContext): Route[] {
     apiKey?: string,
   ): Promise<TextModelList> {
     let models: TextModelInfo[] = []
+    let version: string | undefined
     let textModelsError: string | undefined
     try {
       if (!backend) throw new Error('none is listed, on the Machines tab')
-      models = await deps.listTextModels(backend, apiKey)
+      ;[models, version] = await Promise.all([
+        deps.listTextModels(backend, apiKey),
+        // Only to show: a Backend that won't say is listed all the same.
+        deps.textBackendVersion?.(backend).catch(() => undefined),
+      ])
     } catch (err) {
       const name = backend ? BACKEND_NAMES[backend.kind] : 'a text Backend'
       textModelsError = `Could not reach ${name}: ${(err as Error).message}`
@@ -47,6 +52,7 @@ export function settingsRoutes(ctx: AppContext): Route[] {
     return {
       textModels: models.map((m) => m.name),
       thinkingModels: models.filter((m) => m.thinking).map((m) => m.name),
+      ...(version && { version }),
       textModelsError,
     }
   }

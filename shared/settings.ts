@@ -187,6 +187,8 @@ export interface TextModelList {
   textModels: string[]
   /** The Text Models that can reason before answering. */
   thinkingModels: string[]
+  /** Its program's version, where it says (Ollama's; an OpenAI chat API has none to give). */
+  version?: string
   textModelsError?: string
 }
 

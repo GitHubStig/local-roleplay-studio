@@ -80,6 +80,12 @@ const hereRuns = computed(() => {
   return runs.length ? `Runs ${runs.join(', ')}.` : 'Runs none of the extras itself.'
 })
 
+/** The version of the program a Backend is, once it's answered: ComfyUI's check, Ollama's list. */
+function versionOf(b: Backend): string | undefined {
+  const comfy = props.comfy[b.id]
+  return typeof comfy === 'object' && comfy.up ? comfy.version : props.text[b.id]?.version
+}
+
 /** A Backend of `kind`, its id the kind's name, numbered if that's taken. */
 function add(kind: Exclude<BackendKind, 'here'>) {
   const taken = new Set(backends.value.map((b) => b.id))
@@ -119,6 +125,7 @@ function keyTyped(id: string) {
           <span v-if="b.kind === 'here'" class="font-medium">{{ machineName('here', names) }}</span>
           <template v-else>
             <span class="font-medium">{{ BACKEND_NAMES[b.kind] }}</span>
+            <span v-if="versionOf(b)" class="text-sm text-muted" data-backend-version>{{ versionOf(b) }}</span>
             <span class="text-sm text-muted" data-backend-machine>{{ onMachine(machineOf(b), names) }}</span>
           </template>
           <span class="ml-auto flex items-center gap-1 text-muted">

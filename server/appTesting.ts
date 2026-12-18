@@ -67,6 +67,7 @@ export interface SetupOptions {
   scenarios?: AppDeps['scenarios']
   ownScenarios?: AppDeps['ownScenarios']
   comfyuiStatus?: AppDeps['comfyuiStatus']
+  textBackendVersion?: AppDeps['textBackendVersion']
   textModel?: TextModel
   imageGenerator?: ImageGenerator
   roleplayModel?: RoleplayModel
@@ -110,6 +111,7 @@ export function setup(opts: SetupOptions = {}) {
   const handler = createHandler({
     settings,
     comfyuiStatus: opts.comfyuiStatus,
+    textBackendVersion: opts.textBackendVersion,
     listTextModels: opts.listTextModels ??
       (() =>
         Promise.resolve([
