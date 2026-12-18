@@ -40,8 +40,11 @@ provide(PICTURE_RATIO, ratio)
       <section
         v-if="pictured && $slots.picture"
         class="flex shrink-0 justify-center short:min-w-0 short:flex-1 short:items-start short:justify-end short:[container-type:size] lg:min-w-0 lg:flex-1 lg:items-start lg:justify-end lg:[container-type:size]"
-        :class="{ 'max-sm:composing:min-h-0 max-sm:composing:flex-1 max-sm:composing:[container-type:size]': side === 'notes' }"
-        :data-notes="side === 'notes' ? '' : undefined"
+        :class="[
+          'max-sm:composing:[container-type:size]',
+          side === 'notes' ? 'max-sm:composing:min-h-0 max-sm:composing:flex-1' : 'max-sm:composing:h-2/5',
+        ]"
+        :data-story="side === 'story' ? '' : undefined"
         data-picture-side
       >
         <slot name="picture" />
@@ -60,8 +63,9 @@ provide(PICTURE_RATIO, ratio)
     </div>
     <!-- Floating over the foot of the story: the picture and the side end just above it at one
          line, and as it grows it rises over them. On a phone it's over the side's text, which
-         leaves room for it at its own end: so folding it shows more text, and moves none. While it's typed in there, above the
-         keyboard, what's behind ends above it again: a story, or in place of notes the picture. -->
+         leaves room for it at its own end: so folding it shows more text, and moves none. While
+         it's typed in there, above the keyboard, what's behind ends above it again: the picture, in
+         place of notes, or small over a story, which scrolls under it. -->
     <div
       v-if="$slots.box"
       class="pointer-events-none absolute inset-x-0 bottom-0 z-30 mx-auto w-full max-w-3xl px-3 pb-4 max-sm:composing:pb-2 *:pointer-events-auto lg:pb-6"

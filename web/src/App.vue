@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onKeyStroke, useEventListener, useIntervalFn } from '@vueuse/core'
+import { onKeyStroke, useEventListener, useIntervalFn, useScrollLock } from '@vueuse/core'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { type RouteLocationNormalizedLoaded, useRoute, useRouter } from 'vue-router'
 import { getHealth, KIND_LABELS } from './api'
@@ -96,6 +96,10 @@ const keyboardStyle = computed(() =>
     ? { position: 'fixed' as const, insetInline: 0, top: `${aboveKeyboard.value.top}px`, height: `${aboveKeyboard.value.height}px` }
     : undefined
 )
+// Safari keeps the page its full height behind the keyboard, and a drag on anything that doesn't
+// scroll by itself (the text box) pulled the whole screen up into it, off the keyboard.
+const pageLocked = useScrollLock(document.documentElement)
+watch(() => !!aboveKeyboard.value, (up) => (pageLocked.value = up))
 
 // Re-checked every 15 s and whenever the window regains focus.
 useIntervalFn(checkServer, 15000, { immediateCallback: true })

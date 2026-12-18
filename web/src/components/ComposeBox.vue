@@ -29,7 +29,7 @@ function onKeydown(e: KeyboardEvent) {
     :rows="floating ? 1 : 3"
     class="flex-1 resize-none disabled:opacity-60"
     :class="floating
-      ? 'max-h-40 min-h-9 bg-transparent px-2 py-1.5 outline-none placeholder:text-muted'
+      ? 'max-h-40 min-h-9 overscroll-contain bg-transparent px-2 py-1.5 outline-none placeholder:text-muted'
       : 'rounded-lg border border-line bg-surface p-3'"
     :placeholder="placeholder"
     :disabled="disabled"

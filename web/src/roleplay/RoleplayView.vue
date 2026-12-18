@@ -2,7 +2,7 @@
 import { ask } from '../ask'
 import { frameName, framesName } from '../frameName'
 import { useDrawer } from '../composables/useDrawer'
-import { useResizeObserver, useTextareaAutosize } from '@vueuse/core'
+import { useActiveElement, useMediaQuery, useResizeObserver, useTextareaAutosize } from '@vueuse/core'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { type Activity, chainFromFrame, type Clip, getSession, imageUrl, type Look, type Made3d, pickedEdit, restartSession } from '../api'
@@ -25,6 +25,7 @@ import PopMenu from '../components/PopMenu.vue'
 import SessionBar from '../components/SessionBar.vue'
 import SessionPicture from '../components/SessionPicture.vue'
 import SessionSettings from '../components/SessionSettings.vue'
+import { useOnScreenKeyboard } from '../composables/useOnScreenKeyboard'
 import SessionStage from '../components/SessionStage.vue'
 import { imageRatioOf } from '../components/sessionPictureRatio'
 import SessionDrawer from '../components/SessionDrawer.vue'
@@ -540,7 +541,9 @@ async function begin() {
 
 async function send() {
   const text = draft.value.trim()
-  if (!text || busy.value || !begun.value || !(await flushEdits('sent'))) return
+  if (!text || busy.value || !begun.value) return
+  wasReading = null
+  if (!(await flushEdits('sent'))) return
   // The reply to it is the one to see.
   picked.value = null
   run({ kind: 'message', message: text, reply: {} }, () => sendMessage(props.id, text, afterOf(), onEvent))
@@ -555,7 +558,9 @@ let lastSuggestion: string | null = null
  * fails or is cancelled, the box gets back what was there.
  */
 async function suggest() {
-  if (busy.value || !begun.value || !(await flushEdits('suggested'))) return
+  if (busy.value || !begun.value) return
+  wasReading = null
+  if (!(await flushEdits('suggested'))) return
   const typed = draft.value
   const notes = typed.trim() === lastSuggestion ? '' : typed
   let suggested = false
@@ -671,7 +676,7 @@ const playerScrolls = () => (playerScrollsUntil = Date.now() + 800)
 function onTranscriptScroll() {
   const list = transcript.value!
   atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 40
-  if (Date.now() > playerScrollsUntil) return
+  if (answering.value || Date.now() > playerScrollsUntil) return
   playerScrollsUntil = Math.max(playerScrollsUntil, Date.now() + 200)
   if (atEnd) return (picked.value = null)
   const middle = list.getBoundingClientRect().top + list.clientHeight / 4
@@ -683,6 +688,34 @@ function onTranscriptScroll() {
   }
   if (nearest) pick(nearest.index)
 }
+
+/**
+ * Typing in the text box on a phone, its keyboard up: the story is only the newest exchange, which
+ * is what's being answered, under its picture, so scrolling stops there.
+ */
+const { visible: aboveKeyboard } = useOnScreenKeyboard()
+const phone = useMediaQuery('(max-width: 39.99rem)')
+// Sending takes the text box away, which not every browser tells as it losing the focus.
+const focused = useActiveElement({ triggerOnRemoval: true })
+const answering = computed(() =>
+  phone.value && begun.value && !!aboveKeyboard.value &&
+  !!focused.value?.closest('[data-floating-box]')
+)
+/** Where the story was read to before that, to go back to; forgotten once something is sent. */
+let wasReading: { picked: number | null; top: number; atEnd: boolean } | null = null
+watch(answering, async (now) => {
+  const list = transcript.value
+  if (!list) return
+  if (now) wasReading = { picked: picked.value, top: list.scrollTop, atEnd }
+  const back = now ? null : wasReading
+  if (!now) wasReading = null
+  picked.value = back?.picked ?? null
+  atEnd = back?.atEnd ?? true
+  playerScrollsUntil = 0
+  await nextTick()
+  list.scrollTop = atEnd ? list.scrollHeight : back!.top
+  // At once, before the story is drawn shorter and its place is lost.
+}, { flush: 'sync' })
 
 const statusLabel = computed(() => {
   const p = pending.value
@@ -1029,13 +1062,14 @@ const pickFromAll = (index: number) => pickFromStrip(index)
               @touchmove.passive="playerScrolls"
               @pointerdown="playerScrolls"
               @keydown="playerScrolls"
-              class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2 max-sm:pb-28 max-sm:composing:pb-2"
+              class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pb-2 max-sm:pb-28 max-sm:composing:pb-2"
               data-transcript
             >
               <template v-for="frame in shownFrames" :key="frame.index">
                 <li
                   class="flex cursor-pointer flex-col gap-2 rounded-xl px-3 py-2 transition-shadow duration-500"
                   :class="{
+                    'hidden!': answering && frame !== shownFrames.at(-1),
                     'ring-2 ring-info': highlighted === frame.index,
                     // While a Reply comes in, its card is the one: the exchange in progress has it.
                     'bg-surface': selectedIndex === frame.index && highlighted !== frame.index && begun &&

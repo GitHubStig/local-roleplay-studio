@@ -1465,4 +1465,66 @@ describe('RoleplayView', () => {
     expect(picked()).toBe('2')
     now.mockRestore()
   })
+
+  describe('typing on a phone, its keyboard up', () => {
+    /** Three Frames, the second being read, then the text box opened and the keyboard up. */
+    async function answering() {
+      const viewport = Object.assign(new EventTarget(), { height: 874, offsetTop: 0 })
+      vi.stubGlobal('visualViewport', viewport)
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query.includes('max-width'),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }))
+      vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(874)
+      vi.mocked(api.getSession).mockResolvedValue(
+        roleplaySession([0, 1, 2].map((i) => frame(i, i ? 'Hi.' : null, `Line ${i}.`))),
+      )
+      const { wrapper } = await mountIt()
+      document.body.appendChild(wrapper.element)
+      const story = wrapper.find('[data-transcript]').element as HTMLElement
+      story.scrollTo = vi.fn() // its glide to the Frame, which would go on past this
+      await wrapper.find('[data-tile="1"]').trigger('click')
+      story.scrollTop = 120
+      await wrapper.find('[data-open-box]').trigger('click')
+      await flushPromises()
+      viewport.height = 420
+      viewport.dispatchEvent(new Event('resize'))
+      await flushPromises()
+      const shown = () =>
+        wrapper.findAll('[data-exchange]').filter((e) => !e.classes('hidden!'))
+          .map((e) => e.attributes('data-exchange'))
+      const picked = () =>
+        wrapper.find('[data-transcript] [aria-current="true"]').attributes('data-exchange')
+      return { wrapper, story, shown, picked }
+    }
+    afterEach(() => vi.restoreAllMocks())
+
+    it('shows only the newest exchange, then goes back to where the story was read to', async () => {
+      const { wrapper, story, shown, picked } = await answering()
+      expect(shown()).toEqual(['2'])
+      expect(picked()).toBe('2')
+      ;(wrapper.find('[data-floating-box] textarea').element as HTMLElement).blur()
+      await flushPromises()
+      expect(shown()).toEqual(['0', '1', '2'])
+      expect(picked()).toBe('1')
+      expect(story.scrollTop).toBe(120)
+    })
+
+    it('stays at the newest once a Message is sent', async () => {
+      const stream = held()
+      vi.mocked(roleplay.sendMessage).mockImplementation((_id, _text, _after, onEvent) =>
+        stream.call(onEvent)
+      )
+      const { wrapper, shown } = await answering()
+      await wrapper.find('[data-floating-box] textarea').setValue('Run!')
+      await wrapper.find('[data-send]').trigger('click')
+      await flushPromises()
+      expect(roleplay.sendMessage).toHaveBeenCalled()
+      expect(shown()).toEqual(['0', '1', '2'])
+      expect(wrapper.find('[data-tile="1"]').attributes('aria-current')).toBe('false')
+      stream.finish()
+      await flushPromises()
+    })
+  })
 })
