@@ -1196,10 +1196,8 @@ const pickFromAll = (index: number) => pickFromStrip(index)
           </template>
 
           <template #box>
-            <!-- Folded on a phone while reading back; open at the newest, where the next Message goes. -->
             <FloatingBox
               v-model="draft"
-              :folds="selectedOlder"
               :placeholder="`What ${personaName} says or does…`"
               :disabled="!begun"
               :busy="busy"

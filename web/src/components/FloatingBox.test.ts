@@ -28,7 +28,7 @@ const isOpen = (w: ReturnType<typeof mountBox>) => w.find('textarea').exists()
 
 describe('FloatingBox', () => {
   it('folds to a button on a phone, which opens it ready to type in', async () => {
-    const wrapper = mountBox(true, { folds: true })
+    const wrapper = mountBox(true)
     await nextTick()
     expect(isOpen(wrapper)).toBe(false)
     // What the last send said still shows.
@@ -39,7 +39,7 @@ describe('FloatingBox', () => {
   })
 
   it('folds again once sent', async () => {
-    const wrapper = mountBox(true, { folds: true })
+    const wrapper = mountBox(true)
     await nextTick()
     await wrapper.find('[data-open-box]').trigger('click')
     await wrapper.find('textarea').setValue('He jumps')
@@ -48,10 +48,10 @@ describe('FloatingBox', () => {
     expect(isOpen(wrapper)).toBe(false)
   })
 
-  it("says a draft is kept when it's folded by hand, even where it rests open", async () => {
+  it("says a draft is kept when it's folded by hand", async () => {
     const wrapper = mountBox(true)
     await nextTick()
-    expect(isOpen(wrapper)).toBe(true)
+    await wrapper.find('[data-open-box]').trigger('click')
     await wrapper.find('textarea').setValue('He jumps')
     await wrapper.find('[data-fold-box]').trigger('click')
     expect(isOpen(wrapper)).toBe(false)
@@ -60,26 +60,15 @@ describe('FloatingBox', () => {
     expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('He jumps')
   })
 
-  it('follows `folds` as it changes, whatever was done by hand before', async () => {
-    const wrapper = mountBox(true, { folds: true })
-    await nextTick()
-    await wrapper.setProps({ folds: false })
-    expect(isOpen(wrapper)).toBe(true)
-    await wrapper.find('[data-fold-box]').trigger('click')
-    await wrapper.setProps({ folds: true })
-    await wrapper.setProps({ folds: false })
-    expect(isOpen(wrapper)).toBe(true)
-  })
-
   it('is Cancel while the Text Model works, folded', async () => {
-    const wrapper = mountBox(true, { folds: true, busy: true })
+    const wrapper = mountBox(true, { busy: true })
     await nextTick()
     await wrapper.find('[data-cancel]').trigger('click')
     expect(wrapper.emitted('cancel')).toHaveLength(1)
   })
 
   it('never folds on a wide screen', async () => {
-    const wrapper = mountBox(false, { folds: true })
+    const wrapper = mountBox(false)
     await nextTick()
     expect(isOpen(wrapper)).toBe(true)
     expect(wrapper.find('[data-fold-box]').exists()).toBe(false)
@@ -88,6 +77,7 @@ describe('FloatingBox', () => {
   it('keeps the focus in the text when a button is pressed, so the keyboard stays up', async () => {
     const wrapper = mountBox(true)
     await nextTick()
+    await wrapper.find('[data-open-box]').trigger('click')
     const press = (at: string) => {
       const e = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
       wrapper.find(at).element.dispatchEvent(e)

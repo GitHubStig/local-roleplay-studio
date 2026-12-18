@@ -619,7 +619,6 @@ const pickFromAll = (index: number) => pick(index)
           <template #box>
             <FloatingBox
               v-model="draft"
-              folds
               :placeholder="viewingOlder
                 ? `Viewing ${frameProse(shown!.index)}: go back to the latest to change it`
                 : 'What to change…'"

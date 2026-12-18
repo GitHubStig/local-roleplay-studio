@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onClickOutside, useMediaQuery } from '@vueuse/core'
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import ComposeBox from './ComposeBox.vue'
 import Icon from './Icon.vue'
 
@@ -13,11 +13,12 @@ import Icon from './Icon.vue'
  * through, blurred. Above it, what the last send said (the `notice` slot: a Limit crossed, an
  * error, a message put back).
  *
- * On a phone, where it covers much of the text, it folds to a round button (`folds`): tapped, it
- * opens ready to type in; sending, a tap outside or its ⌄ folds it again, what's typed kept (a dot
- * on the button says so). While the Text Model works the button is Cancel.
+ * On a phone, where it covers much of the text, it's folded to a round button: tapped, it opens
+ * ready to type in, and only then (opening by itself at a Roleplay's end, it came too early).
+ * Sending, a tap outside or its ⌄ folds it again, what's typed kept (a dot on the button says so).
+ * While the Text Model works the button is Cancel.
  */
-const props = defineProps<{
+defineProps<{
   placeholder: string
   /** Nothing can be typed or sent yet (the scene hasn't begun). */
   disabled?: boolean
@@ -28,8 +29,6 @@ const props = defineProps<{
   cancelling?: boolean
   /** The Text Model writes into the story or the box now: the border sweeps. */
   working?: boolean
-  /** On a phone, it's folded until it's opened; otherwise open until it's folded. */
-  folds?: boolean
 }>()
 const emit = defineEmits<{ send: []; cancel: [] }>()
 const draft = defineModel<string>({ required: true })
@@ -37,21 +36,17 @@ const draft = defineModel<string>({ required: true })
 const root = useTemplateRef<HTMLElement>('root')
 /** A phone's width (Tailwind's `max-sm:`). */
 const phone = useMediaQuery('(max-width: 39.99rem)')
-/** Opened or folded by hand, or null to be as `folds` has it. */
-const byHand = ref<'open' | 'folded' | null>(null)
-watch(() => props.folds, () => (byHand.value = null))
-const folded = computed(() =>
-  phone.value && (byHand.value ? byHand.value === 'folded' : props.folds)
-)
+const opened = ref(false)
+const folded = computed(() => phone.value && !opened.value)
 async function open() {
-  byHand.value = 'open'
+  opened.value = true
   await nextTick()
   // Within the tap, or a phone doesn't bring its keyboard up.
   root.value?.querySelector('textarea')?.focus()
 }
-/** Back to how it rests. Not by a tap in its own menu's sheet, or a question it asked (Undo's). */
-const rest = () => byHand.value === 'open' && (byHand.value = null)
-onClickOutside(root, rest, { ignore: ['[data-pop-panel]', 'dialog'] })
+const fold = () => (opened.value = false)
+// Not a tap in its own menu's sheet, or a question it asked (Undo's).
+onClickOutside(root, fold, { ignore: ['[data-pop-panel]', 'dialog'] })
 /**
  * A press on one of the box's buttons leaves the focus in the text. Otherwise a phone closes its
  * keyboard on the press, the screen moves back down, and the tap lands where the button was.
@@ -60,7 +55,7 @@ function keepFocus(e: MouseEvent) {
   if (!(e.target instanceof HTMLTextAreaElement)) e.preventDefault()
 }
 function send() {
-  if (draft.value.trim()) rest()
+  if (draft.value.trim()) fold()
   emit('send')
 }
 </script>
@@ -128,7 +123,7 @@ function send() {
         title="Fold the text box away"
         aria-label="Fold the text box away"
         data-fold-box
-        @click="byHand = 'folded'"
+        @click="fold"
       >
         <Icon name="chevron-down" />
       </button>

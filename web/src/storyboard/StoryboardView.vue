@@ -1034,7 +1034,6 @@ const pickFromAll = (index: number) => pick(index)
             <template v-if="!writeBar" #box>
               <FloatingBox
                 v-model="draft"
-                folds
                 :placeholder="currentWritten ? `What to change in ${frameName(current!.index)}…` : 'Frames can be changed by Action once they\'re written'"
                 :disabled="!currentWritten"
                 :busy="busy"
