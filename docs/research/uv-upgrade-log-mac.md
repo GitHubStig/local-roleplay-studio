@@ -2,6 +2,23 @@
 
 Newest first. The procedure is in [uv-upgrades.md](../uv-upgrades.md). This is the Mac's log; the Windows PC's is [uv-upgrade-log-windows.md](./uv-upgrade-log-windows.md).
 
+## 2026-12-18 — uv 0.14.0
+
+On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.17 to 0.14.0 with `uv self update 0.14.0`, the same day as the PC. The [release](https://github.com/astral-sh/uv/releases/tag/0.14.0) is marked breaking; the PC's entry ([Windows log](./uv-upgrade-log-windows.md)) goes through its changes one by one, and they read the same here, with two Mac notes:
+
+- **System certificates by default on macOS** too. `uv lock --script … --check --refresh` fetched PyPI again for all ten locks through the Keychain's roots, and resolved the same packages.
+- **Content-addressed cache.** Nothing was newly cached, so there's no `files-v0` folder yet; the existing folders were reused as they are, and Comfy Desktop's uv 0.12.9 can still share `~/.cache/uv`. Among the fixes is one for wheel metadata corrupting the shared file cache on case-insensitive filesystems, which APFS is by default.
+
+`uv python upgrade 3.15 3.14 3.13` found nothing newer: Python stays at 3.15.3, 3.14.11 and 3.13.18, with no older patches left to remove. All ten checked-in lockfiles (the app's seven and the trailer's three) passed `uv lock --script … --check`, and none changed. `--help` passed for the app's seven and `scroll-still` with `--offline`.
+
+With weights already cached and offline, SHARP made its 1,179,648-splat scene (66 MB) from `docs/bench/backends/seed7-mac.webp` (3.8 s load, 7.5 s make), TripoSplat made a 524,288-splat figure (36 MB) from `docs/bench/reference-portraits/2026-10-06/blink-6.jpg` (4.4 s load, 76.9 s make), and the style embedder returned CSD and CLIP vectors for the scene's image and one caption (4.0 s load, 0.5 s embed). Then the other three, one at a time:
+
+- heads, on 3.14, run as `server/heads/mflux.ts` runs it (8-bit, `count.md`'s question), found both heads in that two-panel portrait in 6.3 s, 8.4 s with Python starting and the model loading.
+- music made a 30 s instrumental with ACE Music V1 Flash from a one-line tavern brief, seed 1 (2.6 s load, 33.0 s in all, 9.2 GB peak): full length, no silences, -17 LUFS, peaking at -2.3 dBFS. Not listened to yet.
+- LiTo, on 3.13, made the same 230,144-splat figure (57 MB) from the same portrait as on 2026-12-02 (241.4 s; 246.3 s then).
+
+Voice inference wasn't run: its lock and Python are unchanged.
+
 ## 2026-12-17 — uv 0.13.17
 
 On the Mac (Apple silicon, 48 GB), updated the standalone uv at `~/.local/bin/uv` from 0.13.16 to 0.13.17 with `uv self update 0.13.17`. The [release notes](https://github.com/astral-sh/uv/releases/tag/0.13.17) bring no new managed Python builds and no change to the lock format, so Python stays at 3.15.3, 3.14.11 and 3.13.18. The fix to installs that modified cached files through hardlinks or symlinks matters less here than on the PC, as uv installs on this Mac as APFS clones; the rest is mostly hints, preview features and small fixes.
