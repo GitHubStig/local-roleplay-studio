@@ -68,6 +68,8 @@ export interface FaceStrengths {
   strength: number
   /** A head already its sheet's: an edit's, made from a version whose face pass is in use. */
   again: number
+  /** What to know before picking it, said under it in Settings. */
+  note?: string
 }
 
 /**
@@ -128,7 +130,15 @@ export const EDIT_MODELS = [
     id: 'ideogram-4.6-edit',
     label: 'Ideogram 4.6 Edit',
     backends: ['comfyui'],
-    faces: 'changes expressions in the bench',
+    // Always from noise, as its template edits: started part-way it kept no more of the expression
+    // (2026-12-18, docs/research/image-models.md). mflux has it on its main branch since 2026-12-17
+    // (mflux-community/mflux#1037): add 'mflux' above once a release does.
+    faces: {
+      strength: 1,
+      again: 1,
+      note:
+        'The closest likeness, in the scene’s own light, but it can change an expression (a look of fear became a glare) and paint out what an earlier edit added. On a ComfyUI only, until mflux has Ideogram 4.6.',
+    },
     // Its Snapback puts back what the edit didn't change: a change in a dark area (a dark dress
     // to dark green) can be put back too, unless painted (2026-12-10, the PC).
     prompting:
@@ -139,8 +149,8 @@ export const EDIT_MODELS = [
   label: string
   backends: readonly ImageBackendKind[]
   /**
-   * How it repaints faces from a reference sheet (the face pass), or why it doesn't: only
-   * Qwen-Image 2.1's and its Turbo's, the best of the face edits tried, whose Qwen3-VL finds the heads.
+   * How it repaints faces from a reference sheet (the face pass), or why it doesn't: Qwen-Image
+   * 2.1's and its Turbo's, which keep the expression best, and Ideogram 4.6's.
    * `strength`: how much of each head it repaints, from 0 to 1 (`EditRequest.strength`), measured
    * for this model; a model added here needs its own. `again`: how much of a head whose face is
    * already its sheet's (an edit made from a version whose face pass is in use).

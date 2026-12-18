@@ -264,6 +264,11 @@ const faceEditModels = computed(() =>
     return { ...c, why: typeof faces === 'string' ? faces : '' }
   })
 )
+/** What to know about the face pass's edit model as picked, '' for nothing. */
+const faceModelNote = computed(() => {
+  const faces = options.value?.editModels.find((m) => m.id === form.value?.faceEditModel)?.faces
+  return typeof faces === 'object' ? faces.note ?? '' : ''
+})
 /** Where the face pass goes: where edits go, by its own edit model. */
 const facesTo = computed(() => form.value && whereTo('edits', form.value.faceEditModel))
 
@@ -631,8 +636,11 @@ function saveNow() {
                   </SelectField>
                   <template #note>
                     An edit model that takes a reference picture: Qwen-Image 2.1 or its Turbo, as good
-                    and quicker, in half the time on a Mac. Its Qwen3-VL finds the heads. It runs where
-                    edits go (Images).
+                    and quicker, in half the time on a Mac; or Ideogram 4.6. Qwen3-VL finds the heads.
+                    It runs where edits go (Images), or where it can.
+                    <span v-if="faceModelNote" class="block text-warn" data-face-model-note>
+                      {{ faceModelNote }}
+                    </span>
                   </template>
                   <template #after>
                     <ComfyStatusLine

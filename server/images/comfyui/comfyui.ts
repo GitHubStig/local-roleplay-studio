@@ -121,17 +121,22 @@ export function comfyuiImageGenerator(opts: {
           workflow.sampler.inputs.latent_image = ['conditioning', 2]
         }
         if (req.strength !== undefined) startFromPicture(workflow, req.strength)
-        // Each reference as the encoder's next image (TextEncodeQwenImage21's `images.image_2`…),
-        // as the sheet bench passed them (docs/bench/reference-sheets/2026-11-25/).
+        // Each reference as the next image after the picture: TextEncodeQwenImage21's
+        // `images.image_2`…, as the sheet bench passed them (docs/bench/reference-sheets/2026-11-25/),
+        // or Ideogram 4.6's ReferenceMultiLatent's `images.image1`…, which count from 0.
         refs.forEach((name, i) => {
-          if (!workflow.conditioning?.inputs['images.image_1']) {
-            throw new Error(`${req.model} on ComfyUI takes no reference pictures`)
-          }
+          const taken = workflow.conditioning?.inputs ?? {}
+          const input = 'images.image_1' in taken
+            ? `images.image_${i + 2}`
+            : req.model === 'ideogram-4.6-edit'
+            ? `images.image${i + 1}`
+            : undefined
+          if (!input) throw new Error(`${req.model} on ComfyUI takes no reference pictures`)
           workflow[`reference${i + 2}`] = {
             class_type: 'LoadImage',
             inputs: { image: `${name} [temp]` },
           }
-          workflow.conditioning.inputs[`images.image_${i + 2}`] = [`reference${i + 2}`, 0]
+          workflow.conditioning.inputs[input] = [`reference${i + 2}`, 0]
         })
         const file = `${req.name}.png`
         await Deno.writeFile(join(req.dir, file), await picture(base, workflow, signal, onProgress))

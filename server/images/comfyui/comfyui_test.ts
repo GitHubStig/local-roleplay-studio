@@ -2,7 +2,7 @@ import { assertEquals, assertRejects, assertThrows } from '@std/assert'
 import { join } from '@std/path'
 import { DEFAULT_SETTINGS } from '../../settings.ts'
 import type { Settings } from '../../../shared/settings.ts'
-import { paintedMask, pngHeader, withTempDir } from '../../testing.ts'
+import { paintedMask, pngHeader, testPng, withTempDir } from '../../testing.ts'
 import type { EditRequest } from '../imageGenerator.ts'
 import { fillWorkflow } from '../../comfyui/client.ts'
 import { fakeComfyUI as fakeServer } from '../../comfyui/testing.ts'
@@ -355,6 +355,22 @@ Deno.test('An Ideogram 4.6 edit with an area painted keeps all of it, and the pi
     assertEquals(w.composite.inputs.source, ['snapback', 0])
     assertEquals(w.save.inputs.images, ['composite', 0])
     assertEquals(w.text.inputs.text, 'An open hand.')
+  }))
+
+Deno.test("An Ideogram 4.6 edit takes a sheet's view as its next image, from noise at full strength", () =>
+  withTempDir(async (dir) => {
+    await Deno.writeFile(join(dir, 'view.png'), await testPng(8, 8))
+    const { workflow: w } = await comfyEdit(
+      dir,
+      'ideogram-4.6-edit',
+      await paintedMask(100, 50, [0, 0, 16, 16]),
+      { references: ['view.png'], strength: 1 },
+    )
+    assertEquals(w.conditioning.inputs['images.image0'], ['image', 0])
+    assertEquals(w.conditioning.inputs['images.image1'], ['reference2', 0])
+    assertEquals(w.reference2.class_type, 'LoadImage')
+    assertEquals(w.sampler.inputs.latent_image, ['conditioning', 2])
+    assertEquals(w.snapback.inputs.mask, ['mask', 0])
   }))
 
 Deno.test("An Ideogram 4.6 edit with nothing painted keeps its Snapback, without the mask's input", () =>

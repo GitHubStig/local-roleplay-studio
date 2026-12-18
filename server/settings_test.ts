@@ -306,11 +306,13 @@ Deno.test('Each video model may have a clip size, Small or Large; one not given 
 })
 
 Deno.test('The face pass takes only an edit model that repaints faces from a sheet', () => {
-  for (const faceEditModel of ['qwen-image-2.1-edit', 'qwen-image-2.1-turbo-edit']) {
+  for (
+    const faceEditModel of ['qwen-image-2.1-edit', 'qwen-image-2.1-turbo-edit', 'ideogram-4.6-edit']
+  ) {
     assertEquals(validateSettings({ ...DEFAULT_SETTINGS, faceEditModel }).ok, true)
   }
   const bad = validateSettings({ ...DEFAULT_SETTINGS, faceEditModel: 'flux3-klein-edit' })
   assertEquals(bad.ok ? [] : bad.issues, [
-    'faceEditModel must be one of: qwen-image-2.1-edit, qwen-image-2.1-turbo-edit',
+    'faceEditModel must be one of: qwen-image-2.1-edit, qwen-image-2.1-turbo-edit, ideogram-4.6-edit',
   ])
 })

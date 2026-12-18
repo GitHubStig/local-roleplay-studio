@@ -138,6 +138,13 @@ const options: api.SettingsOptions = {
       faces: 'repainted faces worse in the bench',
       prompting: '',
     },
+    {
+      id: 'ideogram-4.6-edit',
+      label: 'Ideogram 4.6 Edit',
+      backends: ['comfyui'],
+      faces: { strength: 1, again: 1, note: 'It can change an expression.' },
+      prompting: '',
+    },
   ],
   videoModels: [
     {
@@ -803,13 +810,21 @@ describe('SettingsView', () => {
     await flushPromises()
     const labels = () => wrapper.findAll('[data-edit-model] option').map((o) => o.text()).sort()
     // Edits go to this machine, so Qwen-Image 2.1 Edit runs on mflux; FLUX.3 only on ComfyUI.
-    expect(labels()).toEqual(['FLUX.3 Klein Edit · ComfyUI', 'Qwen-Image 2.1 Edit · mflux'])
+    expect(labels()).toEqual([
+      'FLUX.3 Klein Edit · ComfyUI',
+      'Ideogram 4.6 Edit · ComfyUI',
+      'Qwen-Image 2.1 Edit · mflux',
+    ])
     // On mflux, edits quantize as Settings say: 8-bit unless chosen.
     const quantize = () => wrapper.find('[data-edit-quantize] select')
     expect((quantize().element as HTMLSelectElement).value).toBe('8')
     // Sent to the ComfyUI instead, before it's saved: both run there, and Quantize isn't offered.
     await wrapper.find('[data-run-on="edits"] select').setValue('pc')
-    expect(labels()).toEqual(['FLUX.3 Klein Edit · ComfyUI', 'Qwen-Image 2.1 Edit · ComfyUI'])
+    expect(labels()).toEqual([
+      'FLUX.3 Klein Edit · ComfyUI',
+      'Ideogram 4.6 Edit · ComfyUI',
+      'Qwen-Image 2.1 Edit · ComfyUI',
+    ])
     expect(quantize().exists()).toBe(false)
     // Where nothing runs Qwen-Image 2.1 Edit, Settings' own is shown, as not here, until another
     // is chosen.
@@ -873,8 +888,15 @@ describe('SettingsView', () => {
     const faces = panel.findAll('[data-face-edit-model] option')
     expect(faces.map((o) => [o.text(), o.attributes('disabled') !== undefined])).toEqual([
       ['FLUX.3 Klein Edit (repainted faces worse in the bench)', true],
+      ['Ideogram 4.6 Edit', false],
       ['Qwen-Image 2.1 Edit · mflux', false],
     ])
+    // One with something to know before using it says so once picked.
+    const picked = panel.find('[data-face-edit-model]')
+    expect(panel.find('[data-face-model-note]').exists()).toBe(false)
+    await picked.setValue('ideogram-4.6-edit')
+    expect(panel.find('[data-face-model-note]').text()).toBe('It can change an expression.')
+    await picked.setValue('qwen-image-2.1-edit')
     expect(panel.find('[data-faces-mflux]').text()).toContain('downloads the first time')
     // The Session's own Image Model by default, or any other.
     const sheets = panel.find<HTMLSelectElement>('[data-sheet-image-model]')
