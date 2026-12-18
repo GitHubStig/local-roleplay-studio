@@ -466,18 +466,19 @@ async function start() {
       </PopMenu>
     </header>
 
-    <!-- The kind of Session and Start, in view whatever's scrolled. On a phone, the kinds are a
-         dropdown, so a Storyboard's Frames don't push Start off the side. -->
+    <!-- The kind of Session and Start, in view whatever's scrolled. Where the page is one
+         column, the kinds are a dropdown, so a Storyboard's Frames don't push Start off the side of
+         a phone, or squeeze out the title beside them on a tablet. -->
     <div
       class="flex items-center gap-2 border-line px-4 py-2 max-sm:row-start-3 max-sm:border-t sm:col-start-2 sm:row-start-1 sm:border-b"
       data-start-bar
     >
-      <div class="shrink-0 sm:hidden">
+      <div class="shrink-0 lg:hidden">
         <SelectField v-model="kind" compact class="field py-1.5 text-sm" aria-label="Kind of Session" data-kind-select>
           <option v-for="k in KINDS" :key="k.id" :value="k.id">{{ k.label }}</option>
         </SelectField>
       </div>
-      <fieldset class="flex rounded-lg border border-line p-0.5 text-sm max-sm:hidden">
+      <fieldset class="flex rounded-lg border border-line p-0.5 text-sm max-lg:hidden">
         <legend class="sr-only">Kind of Session</legend>
         <label
           v-for="k in KINDS"
@@ -514,7 +515,7 @@ async function start() {
               @click="start"
             >
               Start
-              <span :class="{ 'max-sm:sr-only': kind === 'storyboard' }">{{ KINDS.find((k) => k.id === kind)!.label }}</span>
+              <span :class="{ 'max-lg:sr-only': kind === 'storyboard' }">{{ KINDS.find((k) => k.id === kind)!.label }}</span>
             </button>
             <button
               type="button"
