@@ -9,8 +9,12 @@
 /* `typing:` is while the on-screen keyboard is up (`data-typing` on the app, `useOnScreenKeyboard`). */
 @custom-variant typing (&:where([data-typing], [data-typing] *));
 
-/* `composing:` is while it's up for the floating text box (`FloatingBox`), not for another field: a
-   Session's title is renamed in the bar this hides. */
+/* `writing:` is while it's up for a field in a Session's stage (`SessionStage`: the text box, a
+   Storyboard Frame's sentences), not for another: a title is renamed in the bar this hides. */
+@custom-variant writing (&:where([data-typing]:has([data-stage-area] :is(textarea, input):focus)
+  *));
+
+/* `composing:` is while that field is the floating text box (`FloatingBox`). */
 @custom-variant composing (&:where([data-typing]:has([data-floating-box] textarea:focus) *));
 
 /* `fold:` is where height runs short, a short window or the keyboard up: the strip folds to numbers. */

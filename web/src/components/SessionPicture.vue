@@ -133,8 +133,8 @@ const peekSrc = () => {
     :class="[
       // Pictured or not, the picture's shape and size, so rendering it doesn't move the page. Gone
       // while the on-screen keyboard is up, so what's being written to has the room above it; but
-      // for the text box it stays, in the room `SessionStage` gives it.
-      'aspect-(--ratio) w-[min(100%,calc(38dvh*var(--ratio)))] typing:hidden max-sm:composing:block! max-sm:composing:w-[min(100cqw,calc(100cqh*var(--ratio)))] short:w-[min(100cqw,calc(100cqh*var(--ratio)))] lg:w-[min(100cqw,calc(100cqh*var(--ratio)))]',
+      // for a field in the stage it stays, in the room `SessionStage` gives it.
+      'aspect-(--ratio) w-[min(100%,calc(38dvh*var(--ratio)))] typing:hidden max-sm:writing:block! max-sm:writing:w-[min(100cqw,calc(100cqh*var(--ratio)))] short:w-[min(100cqw,calc(100cqh*var(--ratio)))] lg:w-[min(100cqw,calc(100cqh*var(--ratio)))]',
       { 'render-sweep': sweep },
     ]"
     :data-rendering="sweep === 'queued' ? 'queued' : undefined"
@@ -205,13 +205,14 @@ const peekSrc = () => {
     <!-- No picture: a frame in its place, saying why, to picture it from. -->
     <div
       v-else
-      class="grid h-full w-full place-items-center rounded-xl border-2 border-dashed border-line p-4 text-center max-sm:composing:p-1"
+      class="grid h-full w-full place-items-center rounded-xl border-2 border-dashed border-line p-4 text-center max-sm:writing:p-1"
       data-not-pictured
     >
       <div class="flex flex-col items-center gap-2"><slot name="empty" /></div>
     </div>
-    <!-- Over its top: which Frame, its work, anything the Session adds, and its Image Prompt. -->
-    <div v-if="!playing" class="pointer-events-none absolute inset-x-2 top-2 z-20 flex items-start gap-1.5 *:pointer-events-auto in-data-story:max-sm:composing:hidden">
+    <!-- Over its top: which Frame, its work, anything the Session adds, and its Image Prompt. Gone, as
+         the toolbar is, while the stage is written in: a tap on them only closed the keyboard. -->
+    <div v-if="!playing" class="pointer-events-none absolute inset-x-2 top-2 z-20 flex items-start gap-1.5 *:pointer-events-auto max-sm:writing:hidden">
       <span
         v-if="displayed && label"
         class="shrink-0 rounded-md bg-black/55 px-2 py-0.5 text-xs text-white backdrop-blur-sm"

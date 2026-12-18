@@ -23,7 +23,7 @@ export interface StripTile {
  * A Session's Frames as a strip of tiles under its bar, in every kind of Session: the strip is the
  * Frames list. The picked tile is ringed and kept in view; clicking a tile picks it. A short window,
  * or the on-screen keyboard up, folds the tiles to a thin line of numbers (`fold:`), and a phone on
- * its side hides the strip, as one does while the text box is typed in (collapsed). ← and → pick
+ * its side hides the strip, as one does while its Session is written in (collapsed). ← and → pick
  * the tile before or after, the focus going with it, so holding a key runs through them. What follows
  * the tiles (a Frame being written) is the `end` slot's.
  */
@@ -66,7 +66,7 @@ watch(height, (now, before) => now && before !== now && place('instant'))
 <template>
   <nav
     ref="strip"
-    class="flex shrink-0 items-center border-b border-line pr-4 max-sm:composing:invisible max-sm:composing:h-0 max-sm:composing:overflow-hidden max-sm:composing:border-b-0 short:hidden"
+    class="flex shrink-0 items-center border-b border-line pr-4 max-sm:writing:invisible max-sm:writing:h-0 max-sm:writing:overflow-hidden max-sm:writing:border-b-0 short:hidden"
     aria-label="Frames"
     data-strip
     @keydown="onKey"

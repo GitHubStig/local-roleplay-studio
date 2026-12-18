@@ -48,7 +48,7 @@ const working3d = computed(() =>
 
 <template>
   <div
-    class="picture-toolbar @container pointer-events-none absolute inset-x-2 bottom-2 z-20 opacity-0 transition-opacity group-hover/picture:pointer-events-auto group-hover/picture:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 has-[[data-open]]:pointer-events-auto has-[[data-open]]:opacity-100 touch:pointer-events-auto touch:opacity-100 in-data-story:max-sm:composing:hidden"
+    class="picture-toolbar @container pointer-events-none absolute inset-x-2 bottom-2 z-20 opacity-0 transition-opacity group-hover/picture:pointer-events-auto group-hover/picture:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 has-[[data-open]]:pointer-events-auto has-[[data-open]]:opacity-100 touch:pointer-events-auto touch:opacity-100 max-sm:writing:hidden"
     data-picture-toolbar
     @click.stop
   >

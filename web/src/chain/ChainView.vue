@@ -566,7 +566,7 @@ const pickFromAll = (index: number) => pick(index)
 
           <!-- Beside the picture: the Action that made it, and what it changed. -->
           <template #side>
-            <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-2 max-sm:pb-28 max-sm:composing:pb-2" data-chain-side>
+            <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pb-2 max-sm:pb-28 max-sm:writing:pb-2" data-chain-side>
               <template v-if="onPending">
                 <section>
                   <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Action</h3>

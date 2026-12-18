@@ -84,11 +84,12 @@ function send() {
       >
         Cancel
       </button>
-      <!-- Ringed in the paper's colour, or it's lost over a Message, which is its own colour. -->
+      <!-- Ringed in the paper's colour, or it's lost over a Message, which is its own colour.
+           Gone while another field is written in, which it would cover. -->
       <button
         v-else
         type="button"
-        class="pointer-events-auto relative ml-auto grid size-14 place-items-center rounded-full border-2 border-surface bg-fg text-xl text-canvas float-button"
+        class="pointer-events-auto relative ml-auto grid size-14 place-items-center rounded-full border-2 border-surface bg-fg max-sm:writing:hidden text-xl text-canvas float-button"
         :title="placeholder"
         :aria-label="draft.trim() ? `${placeholder} (a draft is kept)` : placeholder"
         data-open-box

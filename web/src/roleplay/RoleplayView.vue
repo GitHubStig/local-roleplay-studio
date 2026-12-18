@@ -1062,7 +1062,7 @@ const pickFromAll = (index: number) => pickFromStrip(index)
               @touchmove.passive="playerScrolls"
               @pointerdown="playerScrolls"
               @keydown="playerScrolls"
-              class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pb-2 max-sm:pb-28 max-sm:composing:pb-2"
+              class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pb-2 max-sm:pb-28 max-sm:writing:pb-2"
               data-transcript
             >
               <template v-for="frame in shownFrames" :key="frame.index">
