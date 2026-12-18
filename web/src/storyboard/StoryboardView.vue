@@ -973,7 +973,7 @@ const pickFromAll = (index: number) => pick(index)
 
             <!-- Beside the picture: its Beat, who it shows, and its seven sentences. -->
             <template #side>
-              <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2 text-sm" data-storyboard-side>
+              <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-2 text-sm max-sm:pb-28" data-storyboard-side>
                 <template v-if="current">
                   <section>
                     <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Beat {{ current.index + 1 }}</h3>
@@ -1034,6 +1034,7 @@ const pickFromAll = (index: number) => pick(index)
             <template v-if="!writeBar" #box>
               <FloatingBox
                 v-model="draft"
+                folds
                 :placeholder="currentWritten ? `What to change in ${frameName(current!.index)}…` : 'Frames can be changed by Action once they\'re written'"
                 :disabled="!currentWritten"
                 :busy="busy"

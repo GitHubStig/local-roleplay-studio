@@ -566,7 +566,7 @@ const pickFromAll = (index: number) => pick(index)
 
           <!-- Beside the picture: the Action that made it, and what it changed. -->
           <template #side>
-            <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-2" data-chain-side>
+            <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-2 max-sm:pb-28" data-chain-side>
               <template v-if="onPending">
                 <section>
                   <h3 class="text-xs font-semibold uppercase tracking-wide text-muted">Action</h3>
@@ -619,6 +619,7 @@ const pickFromAll = (index: number) => pick(index)
           <template #box>
             <FloatingBox
               v-model="draft"
+              folds
               :placeholder="viewingOlder
                 ? `Viewing ${frameProse(shown!.index)}: go back to the latest to change it`
                 : 'What to change…'"

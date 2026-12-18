@@ -32,7 +32,7 @@ provide(PICTURE_RATIO, ratio)
   <main class="story relative flex min-w-0 flex-1 flex-col">
     <div
       class="mx-auto flex min-h-0 w-full flex-1 flex-col gap-3 px-4 pt-3 short:flex-row short:gap-4 lg:max-w-[calc((100dvh-14rem)*var(--ratio)+var(--side)+6rem)] lg:flex-row lg:gap-6 lg:px-6 lg:pt-4"
-      :class="$slots.box ? 'pb-24 lg:pb-[6.5rem]' : 'pb-4'"
+      :class="$slots.box ? 'pb-24 max-sm:pb-0 lg:pb-[6.5rem]' : 'pb-4'"
       :style="{ '--ratio': ratio, '--side': side === 'story' ? '38rem' : 'clamp(20rem, 28vw, 34rem)' }"
       :data-ratio="ratio.toFixed(3)"
       data-stage
@@ -53,7 +53,8 @@ provide(PICTURE_RATIO, ratio)
       </div>
     </div>
     <!-- Floating over the foot of the story: the picture and the side end just above it at one
-         line, and as it grows it rises over them. -->
+         line, and as it grows it rises over them. On a phone it's over the side's text, which
+         leaves room for it at its own end: so folding it shows more text, and moves none. -->
     <div
       v-if="$slots.box"
       class="pointer-events-none absolute inset-x-0 bottom-0 z-30 mx-auto w-full max-w-3xl px-3 pb-4 *:pointer-events-auto lg:pb-6"

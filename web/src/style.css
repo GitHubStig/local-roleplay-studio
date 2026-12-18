@@ -240,6 +240,20 @@
     0 36px 72px -12px rgb(0 0 0 / 0.85);
 }
 
+/* The text box folded to its button on a phone: the same shadow, drawn in for its size. */
+.float-button {
+  box-shadow:
+    0 2px 4px rgb(40 25 10 / 0.2),
+    0 8px 16px -2px rgb(40 25 10 / 0.35),
+    0 16px 32px -4px rgb(40 25 10 / 0.4);
+}
+.dark .float-button {
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.5),
+    0 8px 18px -2px rgb(0 0 0 / 0.7),
+    0 18px 36px -4px rgb(0 0 0 / 0.8);
+}
+
 /* A row in a menu (`PopMenu`): the whole width, its words on the left. */
 .menu-row {
   @apply flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left hover:bg-canvas
