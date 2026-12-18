@@ -383,6 +383,23 @@ Deno.test('A Qwen-Image 2.1 edit with nothing painted saves the result scaled to
     }
   }))
 
+Deno.test("The Turbo's face edit leaves out its first steps, to start from the picture", () =>
+  withTempDir(async (dir) => {
+    const start = async (strength?: number) => {
+      const { workflow: w } = await comfyEdit(dir, 'qwen-image-2.1-turbo-edit', undefined, {
+        ...(strength !== undefined && { strength }),
+      })
+      return String(w.sigmas.inputs.sigmas).split(', ')
+    }
+    const all = await start()
+    assertEquals([all.length, all[0]], [9, '1.0'])
+    assertEquals(await start(1), all)
+    assertEquals(await start(0.875), all.slice(1))
+    assertEquals(await start(0.375), all.slice(5))
+    // As mflux does, at least one.
+    assertEquals(await start(0.96), all.slice(1))
+  }))
+
 Deno.test("A ComfyUI render without the model's files says which are missing", () =>
   withTempDir(async (dir) => {
     const comfy = fakeComfyUI({ files: { ...MAC_FILES, text_encoders: [] } })

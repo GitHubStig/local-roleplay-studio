@@ -868,7 +868,7 @@ describe('SettingsView', () => {
     const wrapper = await mountSettings()
     await openSection(wrapper, 'sheets')
     const panel = wrapper.find('[data-tab-panel="sheets"]')
-    expect(panel.find('[data-feature="sheets"]').text()).toContain('about 3× as long')
+    expect(panel.find('[data-feature="sheets"]').text()).toContain('2–3× as long')
     // Only an edit model that can repaint faces is offered; the others greyed, saying why.
     const faces = panel.findAll('[data-face-edit-model] option')
     expect(faces.map((o) => [o.text(), o.attributes('disabled') !== undefined])).toEqual([

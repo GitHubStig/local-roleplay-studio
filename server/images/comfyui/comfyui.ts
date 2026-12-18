@@ -120,7 +120,7 @@ export function comfyuiImageGenerator(opts: {
           }
           workflow.sampler.inputs.latent_image = ['conditioning', 2]
         }
-        if (req.strength !== undefined) workflow.sampler.inputs.denoise = req.strength
+        if (req.strength !== undefined) startFromPicture(workflow, req.strength)
         // Each reference as the encoder's next image (TextEncodeQwenImage21's `images.image_2`…),
         // as the sheet bench passed them (docs/bench/reference-sheets/2026-11-25/).
         refs.forEach((name, i) => {
@@ -158,4 +158,21 @@ export function comfyuiImageGenerator(opts: {
       })
     },
   }
+}
+
+/**
+ * Starts an edit part-way from its picture: a KSampler by its denoise; a workflow on a fixed list of
+ * steps (the Turbo's) without the first of them, as many as mflux leaves out for the same strength
+ * (at least one).
+ */
+function startFromPicture(workflow: Workflow, strength: number) {
+  if (workflow.sampler.class_type === 'KSampler') {
+    workflow.sampler.inputs.denoise = strength
+    return
+  }
+  const sigmas = workflow.sigmas?.inputs.sigmas
+  if (strength >= 1 || typeof sigmas !== 'string') return
+  const list = sigmas.split(',').map((s) => s.trim())
+  const skipped = Math.max(1, Math.floor((list.length - 1) * (1 - strength)))
+  workflow.sigmas.inputs.sigmas = list.slice(skipped).join(', ')
 }

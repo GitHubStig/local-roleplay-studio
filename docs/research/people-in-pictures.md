@@ -400,6 +400,10 @@ Found while trying Ideogram 4.6 for the face pass ([image-models.md](image-model
 - **Built for the edit models that need it**: Ideogram 4.6 Edit, which starts from noise, turned a head the wrong way from a view of the wrong side, and not from the right one.
 - **On the Mac the box was often the body: it was the wording** (the same day, [bench](../bench/reference-sheets/2026-12-18/README.md#the-macs-boxes)). mflux's Qwen3-VL boxed the chest or the whole body on 5 heads of 12, so the pass repainted more than the face. The question was worded for a person and a thing at once ("Locate Kael: for a person, the head only; for a thing, all of it"). Asked for "the head of Kael", it boxed no body in 54 heads, and the PC's boxes fit closer too. A thing, which the face pass knows by its sheet's check, keeps the old words (`prompts/heads/find-thing.md`). mflux also puts the picture to the model at about 512² pixels, where the PC sends it whole: a larger one helped the old wording (5 of 12 to 2 at 1024²), but the new one's boxes don't need it. It does help the side, 52 of 54 right on the Mac at 1024² against 47, for ~7 s more a head, so a person's head is asked for at 1024² there (`python/heads/make.py`'s `--size`); a thing and a sheet's check stay at 512², where they were measured. On the PC one close-up's box of 54 ended at the mouth, and the pass left more of the render's stubble on the jaw, with no seam.
 
+### The Turbo for the face pass (2026-12-18)
+
+[Bench](../bench/reference-sheets/2026-12-18-turbo/README.md), both machines. Started from the render (one of its 8 steps left out), Qwen-Image 2.1 Turbo Edit does the face pass as well as the full model: expressions, turns and tears kept, the sheet's face as often. **~54 s a face on the Mac against ~104 s**; on the PC ~25 s against ~32 s. Built as a choice in Settings, and the default on a Mac. 2026-11-22's verdict (the tears lost once in two) was from noise.
+
 ### Still open
 
 What's left, each with a line in [open-threads.md](../open-threads.md):

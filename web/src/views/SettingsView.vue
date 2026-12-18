@@ -616,8 +616,8 @@ function saveNow() {
                 title="For new Sessions"
                 data-feature="sheets"
               >
-                Each picture takes about 3× as long (~55 s instead of 18 on an RTX 4070, ~3.5 min
-                instead of 1.5 on an M5 Pro Mac). Asked again when a Session starts.
+                Each picture takes 2–3× as long (~55 s instead of 18 on an RTX 4070, ~2.7 min
+                instead of 1.5 on an M5 Pro Mac with the Turbo). Asked again when a Session starts.
               </FeatureSwitch>
               <template v-if="sheetsOn">
                 <SettingRow label="Faces repainted by">
@@ -630,8 +630,9 @@ function saveNow() {
                     </option>
                   </SelectField>
                   <template #note>
-                    An edit model that takes a reference picture: Qwen-Image 2.1, for now. Its
-                    Qwen3-VL finds the heads. It runs where edits go (Images).
+                    An edit model that takes a reference picture: Qwen-Image 2.1 or its Turbo, as good
+                    and quicker, in half the time on a Mac. Its Qwen3-VL finds the heads. It runs where
+                    edits go (Images).
                   </template>
                   <template #after>
                     <ComfyStatusLine
@@ -641,7 +642,7 @@ function saveNow() {
                       @check="checkComfy(facesTo)"
                     />
                     <span v-else-if="facesTo" class="text-sm text-muted" data-faces-mflux>
-                      On mflux, Qwen-Image 2.1 downloads the first time it's used.
+                      On mflux, it downloads the first time it's used.
                     </span>
                   </template>
                 </SettingRow>

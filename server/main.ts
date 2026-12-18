@@ -239,7 +239,10 @@ const handler = createHandler({
   // this machine's mflux, or on a ComfyUI.
   headFinder: loggedHeads(headFinder(headBackends({
     mflux: features.images.available
-      ? mfluxAskPicture({ quantize: async () => (await settings.load()).editQuantize })
+      ? mfluxAskPicture({
+        quantize: async () => (await settings.load()).editQuantize,
+        editModel: async () => (await settings.load()).faceEditModel,
+      })
       : undefined,
     comfyui: (address) => comfyuiAskPicture({ address }),
     backendOf: async () => backendNow(editJob((await settings.load()).faceEditModel)),

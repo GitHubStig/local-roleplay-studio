@@ -111,19 +111,24 @@ export const DEFAULT_SETTINGS: Settings = {
 }
 
 /**
- * The defaults on this machine: where mflux or the voice service can't run (a PC), a ComfyUI here
- * for pictures, Upscale, edits and voices, so a clone there starts on what it has. An installed
- * app lists none: it needs only a Text Model, and the player adds a ComfyUI they have.
+ * The defaults on this machine: with mflux (a Mac), the Turbo for the face pass, half the full
+ * model's time there (docs/bench/reference-sheets/2026-12-18-turbo/); where mflux or the voice
+ * service can't run (a PC), a ComfyUI here for pictures, Upscale, edits and voices, so a clone
+ * there starts on what it has. An installed app lists none: it needs only a Text Model, and the
+ * player adds a ComfyUI they have.
  */
 export function machineDefaults(
   here: { mflux: boolean; voiceService: boolean; installed: boolean },
 ): Settings {
-  if (here.installed || (here.mflux && here.voiceService)) return DEFAULT_SETTINGS
+  const defaults: Settings = here.mflux
+    ? { ...DEFAULT_SETTINGS, faceEditModel: 'qwen-image-2.1-turbo-edit' }
+    : DEFAULT_SETTINGS
+  if (here.installed || (here.mflux && here.voiceService)) return defaults
   const comfyui: Backend = { id: 'comfyui', kind: 'comfyui', address: '' }
   const images = here.mflux ? 'here' : comfyui.id
   return {
-    ...DEFAULT_SETTINGS,
-    backends: [...DEFAULT_SETTINGS.backends, comfyui],
+    ...defaults,
+    backends: [...defaults.backends, comfyui],
     runOn: {
       text: OLLAMA.id,
       images,

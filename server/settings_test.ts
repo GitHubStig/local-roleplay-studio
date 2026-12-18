@@ -253,8 +253,9 @@ Deno.test('Where mflux and the voice service cannot run, Settings default to a C
   assertEquals(validateSettings(pc).ok, true)
   assertEquals(
     machineDefaults({ mflux: true, voiceService: true, installed: false }),
-    DEFAULT_SETTINGS,
+    { ...DEFAULT_SETTINGS, faceEditModel: 'qwen-image-2.1-turbo-edit' },
   )
+  assertEquals(pc.faceEditModel, 'qwen-image-2.1-edit')
 })
 
 Deno.test('An installed app lists no ComfyUI, which may not be there', () => {
@@ -305,8 +306,11 @@ Deno.test('Each video model may have a clip size, Small or Large; one not given 
 })
 
 Deno.test('The face pass takes only an edit model that repaints faces from a sheet', () => {
-  const ok = validateSettings({ ...DEFAULT_SETTINGS, faceEditModel: 'qwen-image-2.1-edit' })
-  assertEquals(ok.ok, true)
+  for (const faceEditModel of ['qwen-image-2.1-edit', 'qwen-image-2.1-turbo-edit']) {
+    assertEquals(validateSettings({ ...DEFAULT_SETTINGS, faceEditModel }).ok, true)
+  }
   const bad = validateSettings({ ...DEFAULT_SETTINGS, faceEditModel: 'flux3-klein-edit' })
-  assertEquals(bad.ok ? [] : bad.issues, ['faceEditModel must be one of: qwen-image-2.1-edit'])
+  assertEquals(bad.ok ? [] : bad.issues, [
+    'faceEditModel must be one of: qwen-image-2.1-edit, qwen-image-2.1-turbo-edit',
+  ])
 })

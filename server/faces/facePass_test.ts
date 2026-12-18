@@ -106,6 +106,8 @@ Deno.test('An edit per face shown, each from the view of its sheet nearest its t
     assertEquals(images.edits.map((e) => e.strength), [0.96, 0.96])
     assertEquals(faceStrength('flux3-klein-edit'), 1)
     assertEquals(faceStrength(DEFAULT_SETTINGS.faceEditModel, true), 0.9)
+    assertEquals(faceStrength('qwen-image-2.1-turbo-edit'), 0.875)
+    assertEquals(faceStrength('qwen-image-2.1-turbo-edit', true), 0.375)
     assertEquals(images.edits[1].image, `${images.edits[0].name}.png`)
     assertEquals(
       images.edits[0].instruction,

@@ -94,7 +94,11 @@ export const EDIT_MODELS = [
     id: 'qwen-image-2.1-turbo-edit',
     label: 'Qwen-Image 2.1 Turbo Edit',
     backends: ['mflux', 'comfyui'],
-    faces: 'not tried for faces yet',
+    // Of its 8 steps, the first left out, so it starts from the render: as good as the full model's
+    // faces, in half the time on a Mac (2026-12-18, docs/bench/reference-sheets/2026-12-18-turbo/).
+    // A face already its sheet's starts five steps in: kept an earlier edit's cap and cut on 4 of 4,
+    // where two steps in (and the full model) lost the cap on 2.
+    faces: { strength: 0.875, again: 0.375 },
     prompting:
       'Takes an instruction: say what to paint there, terse or described. To change what’s there, say so: “Replace the tin cup with a paper coffee cup”.',
   },
@@ -124,7 +128,7 @@ export const EDIT_MODELS = [
     id: 'ideogram-4.6-edit',
     label: 'Ideogram 4.6 Edit',
     backends: ['comfyui'],
-    faces: 'not tried for faces yet',
+    faces: 'changes expressions in the bench',
     // Its Snapback puts back what the edit didn't change: a change in a dark area (a dark dress
     // to dark green) can be put back too, unless painted (2026-12-10, the PC).
     prompting:
@@ -136,7 +140,7 @@ export const EDIT_MODELS = [
   backends: readonly ImageBackendKind[]
   /**
    * How it repaints faces from a reference sheet (the face pass), or why it doesn't: only
-   * Qwen-Image 2.1's for now, the best of 2026-11-22's face edits, and its Qwen3-VL finds the heads.
+   * Qwen-Image 2.1's and its Turbo's, the best of the face edits tried, whose Qwen3-VL finds the heads.
    * `strength`: how much of each head it repaints, from 0 to 1 (`EditRequest.strength`), measured
    * for this model; a model added here needs its own. `again`: how much of a head whose face is
    * already its sheet's (an edit made from a version whose face pass is in use).

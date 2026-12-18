@@ -5,34 +5,46 @@
  * 10.8 GB: 2026-11-25, the Mac). Only its text encoder is read.
  */
 import { join } from '@std/path'
-import { findImageModel } from '../images/imageModels.ts'
 import { MFLUX_MODELS } from '../images/mflux/models.ts'
 import { runModelScript } from '../modelScript.ts'
 import { pythonScript, SHIPPED_PYTHON, type ToolOptions } from '../pythonTools.ts'
+import type { EditModel } from '../../shared/images.ts'
 import type { Quantize } from '../../shared/settings.ts'
 import type { AskPicture } from './heads.ts'
 
-/** The weights it reads: mflux's Qwen-Image 2.1, as a render or an edit loads them. */
-const QWEN = MFLUX_MODELS.find((m) => m.id === 'qwen-image-2.1')!
+/**
+ * The weights it reads, as a render or an edit loads them: the face pass's edit model's own, so one
+ * is enough to download. Qwen-Image 2.1's and its Turbo's Qwen3-VL are the same files.
+ */
+const weightsOf = (editModel: EditModel) =>
+  MFLUX_MODELS.find((m) =>
+    m.id === (editModel === 'qwen-image-2.1-turbo-edit' ? 'qwen-image-2.1-turbo' : 'qwen-image-2.1')
+  )!
 
 /** The size of the copy shown for `HeadRequest.larger`, in pixels squared: mflux's own is 512. */
 const LARGER = 1024
 
-/** `quantize`, Settings' `editQuantize` as each question is asked (8-bit by default). */
+/**
+ * As each question is asked: `quantize`, Settings' `editQuantize` (8-bit by default), and
+ * `editModel`, the face pass's (Qwen-Image 2.1 Edit by default).
+ */
 export function mfluxAskPicture(
-  opts: ToolOptions & { quantize?: () => Promise<Quantize> } = {},
+  opts: ToolOptions & {
+    quantize?: () => Promise<Quantize>
+    editModel?: () => Promise<EditModel>
+  } = {},
 ): AskPicture {
-  if (!findImageModel('mflux', QWEN.id)) throw new Error('mflux has no Qwen-Image 2.1')
   return async (req, questions, signal) => {
     const quantize = opts.quantize ? await opts.quantize() : 8
+    const weights = weightsOf(opts.editModel ? await opts.editModel() : 'qwen-image-2.1-edit')
     const result = await runModelScript(
       opts.command ??
         ['uv', 'run', '--quiet', pythonScript(opts.python ?? SHIPPED_PYTHON, 'heads')],
       [
         '--model',
-        QWEN.model,
+        weights.model,
         '--base-model',
-        QWEN.baseModel!,
+        weights.baseModel!,
         '--image',
         join(req.dir, req.image),
         ...questions.flatMap((q) => ['--ask', q]),
