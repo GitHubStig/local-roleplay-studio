@@ -11,6 +11,9 @@ export default defineConfig({
   server: {
     port: Number(env?.WEB_PORT ?? 5180),
     strictPort: true,
+    // This machine's name on the local network (`my-mac.local`), for `deno task dev:lan`. Vite
+    // allows IP addresses already, and refuses any other name.
+    allowedHosts: ['.local'],
     // What the server and the web app share (`shared/`) is beside this folder, not in it.
     fs: { allow: ['..'] },
     proxy: {

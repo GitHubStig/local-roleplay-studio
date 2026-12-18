@@ -110,6 +110,7 @@ The same on Windows, in PowerShell. Open <http://localhost:5180>, go to **Settin
 | Command | What it does |
 |---|---|
 | `deno task dev` | API server (auto-restarts on change) plus the Vite dev server |
+| `deno task dev:lan` | The same, with the web app open to other devices on the local network, at `http://<this machine's IP>:5180` (Vite prints it) or `http://<its name>.local:5180`. The app has no login, so anyone on that network can use it |
 | `deno task test` | Server tests (`deno test --parallel`, a file per worker) and web tests (Vitest), side by side |
 | `deno task check` | Checks the formatting (`deno fmt --check`), lints both (`deno lint`), then type-checks the server with Deno and the web app with `vue-tsc` |
 | `deno task replay <file>` | Rebuilds a test Session from a replay file (`server/replay/replays/`) through the running app |

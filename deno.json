@@ -17,6 +17,14 @@
         "dev:web"
       ]
     },
+    "dev:web:lan": "cd web && deno task dev --host",
+    "dev:lan": {
+      "description": "As dev, with the web app open to other devices on the local network",
+      "dependencies": [
+        "dev:server",
+        "dev:web:lan"
+      ]
+    },
     "test:server": "cd server && deno task test",
     "test:web": "cd web && deno task test",
     "test": {
