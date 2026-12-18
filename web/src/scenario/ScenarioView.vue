@@ -20,6 +20,7 @@ import Icon from '../components/Icon.vue'
 import SaveStatus from '../components/SaveStatus.vue'
 import type { AutosaveStatus } from '../composables/useAutosave'
 import PopMenu from '../components/PopMenu.vue'
+import SelectField from '../components/SelectField.vue'
 import ToggleSwitch from '../components/ToggleSwitch.vue'
 import { useStoredString } from '../composables/storage'
 import {
@@ -465,12 +466,18 @@ async function start() {
       </PopMenu>
     </header>
 
-    <!-- The kind of Session and Start, in view whatever's scrolled. -->
+    <!-- The kind of Session and Start, in view whatever's scrolled. On a phone, the kinds are a
+         dropdown, so a Storyboard's Frames don't push Start off the side. -->
     <div
       class="flex items-center gap-2 border-line px-4 py-2 max-sm:row-start-3 max-sm:border-t sm:col-start-2 sm:row-start-1 sm:border-b"
       data-start-bar
     >
-      <fieldset class="flex rounded-lg border border-line p-0.5 text-sm">
+      <div class="shrink-0 sm:hidden">
+        <SelectField v-model="kind" compact class="field py-1.5 text-sm" aria-label="Kind of Session" data-kind-select>
+          <option v-for="k in KINDS" :key="k.id" :value="k.id">{{ k.label }}</option>
+        </SelectField>
+      </div>
+      <fieldset class="flex rounded-lg border border-line p-0.5 text-sm max-sm:hidden">
         <legend class="sr-only">Kind of Session</legend>
         <label
           v-for="k in KINDS"
@@ -488,29 +495,30 @@ async function start() {
           type="number"
           min="1"
           :max="MAX_FRAMES"
-          class="field w-16 py-1"
+          class="field w-12 px-1! py-1 text-center max-sm:w-10"
           data-frame-count
         />
-        Frames
+        <span class="max-[22.4rem]:sr-only">Frames</span>
       </label>
       <!-- Start, and from its caret a menu of what's asked as the Session starts: a sheet from the
            bottom on a phone, with Start in it too. -->
-      <PopMenu align="end" panel-class="w-72 p-3" class="ml-auto shrink-0" data-start-menu>
+      <PopMenu align="end" panel-class="w-72 p-3" class="ml-auto shrink-0 max-sm:flex-1" data-start-menu>
         <template #button="{ open, toggle }">
           <div class="flex rounded-lg bg-fg text-sm font-medium text-canvas" :class="{ 'opacity-50': blocker !== null || starting }">
             <button
               type="button"
-              class="rounded-l-lg py-1.5 pl-3 pr-2 disabled:cursor-not-allowed"
+              class="rounded-l-lg py-1.5 pl-3 pr-2 max-sm:flex-1 max-sm:py-2 disabled:cursor-not-allowed"
               :disabled="blocker !== null || starting"
               :title="blocker ?? undefined"
               data-start
               @click="start"
             >
-              Start {{ KINDS.find((k) => k.id === kind)!.label }}
+              Start
+              <span :class="{ 'max-sm:sr-only': kind === 'storyboard' }">{{ KINDS.find((k) => k.id === kind)!.label }}</span>
             </button>
             <button
               type="button"
-              class="rounded-r-lg border-l border-canvas/25 px-1.5"
+              class="rounded-r-lg border-l border-canvas/25 px-1.5 max-sm:px-3"
               :class="{ 'bg-canvas/15': open }"
               aria-label="Start's options"
               data-start-options
