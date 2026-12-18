@@ -84,10 +84,11 @@ function send() {
       >
         Cancel
       </button>
+      <!-- Ringed in the paper's colour, or it's lost over a Message, which is its own colour. -->
       <button
         v-else
         type="button"
-        class="pointer-events-auto relative ml-auto grid size-13 place-items-center rounded-full bg-fg text-xl text-canvas float-button"
+        class="pointer-events-auto relative ml-auto grid size-14 place-items-center rounded-full border-2 border-surface bg-fg text-xl text-canvas float-button"
         :title="placeholder"
         :aria-label="draft.trim() ? `${placeholder} (a draft is kept)` : placeholder"
         data-open-box
@@ -96,7 +97,7 @@ function send() {
         <Icon :name="busy ? 'spinner' : 'pen'" :class="{ 'animate-spin': busy }" />
         <span
           v-if="draft.trim()"
-          class="absolute top-0 right-0 size-3.5 rounded-full border-2 border-canvas bg-info"
+          class="absolute -top-0.5 -right-0.5 size-3.5 rounded-full border-2 border-canvas bg-info"
           data-draft-kept
         />
       </button>
