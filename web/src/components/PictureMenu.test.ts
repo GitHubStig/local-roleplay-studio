@@ -90,13 +90,10 @@ describe('PictureMenu', () => {
       'Upscaled',
       'Edit',
       'Look closer',
-      'Open full size in a new tab',
       'Copy the Image Prompt',
       "Keep as Home's thumbnail",
     ])
     expect(menu()!.style.left).toBe('40px')
-    // Full size is the upscale.
-    expect(row('menu-full-size')!.getAttribute('href')).toBe('/api/sessions/s1/images/f1-a-up.png')
 
     row('render-button')!.click()
     expect(calls.queue).toHaveBeenCalledWith('render', 1)
@@ -140,11 +137,9 @@ describe('PictureMenu', () => {
     opened.menu!.open({ x: 0, y: 0 }, 0, 'f0-b.png')
     await flushPromises()
     expect(rows()).toEqual([
-      'Open full size in a new tab',
       'Copy the Image Prompt',
       "Use as Home's thumbnail",
     ])
-    expect(row('menu-full-size')!.getAttribute('href')).toBe('/api/sessions/s1/images/f0-b.png')
   })
 
   it('opens on a long press, without picking the tile, and not for a finger that moves', async () => {

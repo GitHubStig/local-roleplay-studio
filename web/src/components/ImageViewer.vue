@@ -248,9 +248,6 @@ onClickOutside(
           </span>
           <span class="mr-auto" :class="{ 'sm:hidden': label }" />
         </template>
-        <a :href="src" target="_blank" class="shrink-0 whitespace-nowrap hover:text-white hover:underline">
-          Open full size
-        </a>
         <button
           type="button"
           class="tap-around shrink-0 whitespace-nowrap hover:text-white"

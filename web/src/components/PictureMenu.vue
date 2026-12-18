@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onClickOutside, onKeyStroke, useClipboard } from '@vueuse/core'
 import { computed, nextTick, onDeactivated, ref, useTemplateRef, watch } from 'vue'
-import { asPicked, hasVersion, homeImage, imageUrl, shownPicture } from '../api'
+import { asPicked, hasVersion, homeImage, shownPicture } from '../api'
 import type { PictureMenu } from '../composables/usePictureMenu'
 import { STAR_ACTIONS, starOf, toggleThumbnail } from '../thumbnail'
 import Icon from './Icon.vue'
@@ -10,8 +10,8 @@ import PictureButtons from './PictureButtons.vue'
 /**
  * A picture's menu, at the pointer where it was right-clicked (or long-pressed), in every kind of
  * Session (`usePictureMenu`): on the picture its Frame shows, Re-render, Upscale and Edit, as its
- * toolbar has them, and Look closer; on any picture, opening it full size in a new tab, copying the
- * Frame's Image Prompt, and making it Home's thumbnail (or no longer). Closed by Esc, a click
+ * toolbar has them, and Look closer; on any picture, copying the
+ * Frame's Image Prompt and making it Home's thumbnail (or no longer). Closed by Esc, a click
  * outside, or doing what it offers. On a phone it opens as a sheet from the bottom, as `PopMenu`.
  */
 const props = defineProps<{ menu: PictureMenu }>()
@@ -35,9 +35,6 @@ const star = computed(() => {
   if (!s || !picture.value) return undefined
   return starOf(picture.value, homeImage(s.frames, s.imageModel, s.thumbnail), s.thumbnail)
 })
-const full = computed(() =>
-  session.value && picture.value && imageUrl(session.value.sessionId, picture.value.upscaled ?? picture.value.file)
-)
 
 const panel = useTemplateRef<HTMLElement>('panel')
 const close = () => {
@@ -121,9 +118,6 @@ function act(then: () => void) {
         </button>
         <hr class="my-1 border-line" />
       </template>
-      <a :href="full!" target="_blank" rel="noopener" class="menu-row" data-menu-full-size @click="close">
-        <Icon name="external" />Open full size in a new tab
-      </a>
       <button v-if="frame?.image" type="button" class="menu-row" data-menu-copy-prompt @click="copyPrompt">
         <Icon name="prompt" />Copy the Image Prompt
       </button>

@@ -11,7 +11,7 @@ const mountIt = () =>
   mount(ImageViewer, { props: { src: null as string | null }, attachTo: document.body })
 
 describe('ImageViewer', () => {
-  it('opens as a dialog when given an image, showing it zoomable and full-size-linkable', async () => {
+  it('opens as a dialog when given an image, showing it at once', async () => {
     const wrapper = mountIt()
     const dialog = wrapper.find('dialog').element as HTMLDialogElement
     expect(dialog.open).toBe(false)
@@ -22,7 +22,6 @@ describe('ImageViewer', () => {
     expect(wrapper.find('[data-image-frame] img').attributes('src')).toBe(
       '/api/sessions/r1/images/frame-0.png',
     )
-    expect(wrapper.find('a').attributes('href')).toBe('/api/sessions/r1/images/frame-0.png')
   })
 
   it('closes on a click outside the image, but not on the image', async () => {
