@@ -1426,4 +1426,43 @@ describe('RoleplayView', () => {
     expect(story.scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'smooth' }))
     expect(wrapper.find('[data-tile="0"]').attributes('aria-current')).toBe('true')
   })
+
+  it('keeps picking the Frame being read while a flick glides on, long after the touch', async () => {
+    vi.mocked(api.getSession).mockResolvedValue(
+      roleplaySession([0, 1, 2, 3].map((i) => frame(i, i ? 'Hi.' : null, `Line ${i}.`))),
+    )
+    const { wrapper } = await mountIt()
+    const story = wrapper.find('[data-transcript]')
+    const list = story.element as HTMLElement
+    // Four exchanges of 400 px, in a view of 400.
+    Object.defineProperties(list, {
+      scrollHeight: { value: 1600 },
+      clientHeight: { value: 400 },
+      scrollTop: { value: 0, writable: true },
+    })
+    list.getBoundingClientRect = () => ({ top: 0, bottom: 400 }) as DOMRect
+    for (const el of list.querySelectorAll<HTMLElement>('[data-exchange]')) {
+      const top = Number(el.dataset.exchange) * 400
+      el.getBoundingClientRect = () =>
+        ({ top: top - list.scrollTop, bottom: top + 400 - list.scrollTop }) as DOMRect
+    }
+    const start = Date.now()
+    const now = vi.spyOn(Date, 'now').mockReturnValue(start)
+    const picked = () =>
+      wrapper.find('[data-transcript] [aria-current="true"]').attributes('data-exchange')
+    await story.trigger('touchmove')
+    // 1.5 s of gliding, a step every 100 ms, to the third exchange.
+    for (let i = 1; i <= 15; i++) {
+      now.mockReturnValue(start + i * 100)
+      list.scrollTop = i * 55
+      await story.trigger('scroll')
+    }
+    expect(picked()).toBe('2')
+    // Once it has stopped, a scroll the player didn't make picks nothing.
+    now.mockReturnValue(start + 10_000)
+    list.scrollTop = 0
+    await story.trigger('scroll')
+    expect(picked()).toBe('2')
+    now.mockRestore()
+  })
 })

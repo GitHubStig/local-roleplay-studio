@@ -291,6 +291,7 @@ function scrollToFrame(index: number) {
   const list = transcript.value
   const exchange = list?.querySelector(`[data-exchange="${index}"]`)
   if (!list || !exchange) return
+  playerScrollsUntil = 0
   const top = exchange.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop
   list.scrollTo({ top: top - list.clientHeight / 4 + 24, behavior: 'smooth' })
 }
@@ -625,6 +626,8 @@ watch(session, async (s) => {
   opened = true
   if (s.frames.length > 1) picked.value = s.frames[0].index
   await nextTick()
+  // Or the story, sized now, would be kept at its end.
+  if (s.frames.length > 1) atEnd = false
   transcript.value?.scrollTo({ top: 0, behavior: 'auto' })
 }, { immediate: true })
 
@@ -637,6 +640,7 @@ watch([
   // The first load is the opening's, above.
   if (before[0] === undefined) return
   await nextTick()
+  playerScrollsUntil = 0
   transcript.value?.scrollTo({
     top: transcript.value.scrollHeight,
     behavior: pending.value ? 'smooth' : 'auto',
@@ -654,7 +658,8 @@ useResizeObserver(transcript, () => {
 /**
  * Until then, the player is scrolling the story themselves (a wheel, a touch, the scrollbar, a
  * key): only that picks. Scrolling for them (to a Frame, to the end) and the story narrowing as
- * the drawer opens don't.
+ * the drawer opens don't. It lasts as long as the story keeps moving: a phone's flick glides on for
+ * seconds after the finger has left.
  */
 let playerScrollsUntil = 0
 const playerScrolls = () => (playerScrollsUntil = Date.now() + 800)
@@ -667,6 +672,7 @@ function onTranscriptScroll() {
   const list = transcript.value!
   atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 40
   if (Date.now() > playerScrollsUntil) return
+  playerScrollsUntil = Math.max(playerScrollsUntil, Date.now() + 200)
   if (atEnd) return (picked.value = null)
   const middle = list.getBoundingClientRect().top + list.clientHeight / 4
   let nearest: { index: number; distance: number } | null = null
