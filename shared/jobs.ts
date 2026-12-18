@@ -45,6 +45,8 @@ export interface FacesStep {
   untouched?: boolean
   /** Who has a sheet and is shown, but whose head wasn't found, so wasn't repainted. */
   missed?: string[]
+  /** Large things the picture's edge cuts off, so it shows only a part: left as they were. */
+  cutOff?: string[]
 }
 
 export interface Job {

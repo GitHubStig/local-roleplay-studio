@@ -316,14 +316,21 @@ export async function passFaces<S extends Session>(
     signal,
   )
   if ('skipped' in done) return skip(done.skipped, done.untouched)
-  const { file, pass, missed } = done.faced
+  const { file, pass, missed, cutOff } = done.faced
   try {
     signal.throwIfAborted()
     // The faces are the picture now, the one before kept beside them with what was made from it.
     const updated = await save((latest) =>
       onto(latest, { ...pass, without: true, other: { file } })
     )
-    emit({ type: 'faces', faces: { subjects: pass.subjects, ...(missed.length && { missed }) } })
+    emit({
+      type: 'faces',
+      faces: {
+        subjects: pass.subjects,
+        ...(missed.length && { missed }),
+        ...(cutOff.length && { cutOff }),
+      },
+    })
     return updated
   } catch (err) {
     await removeFiles(deps.store.dir(session.id), [file])

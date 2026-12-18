@@ -136,6 +136,39 @@ Deno.test("A thing's sheet is told to keep its shape and state, not a face, nor 
     )
   }))
 
+Deno.test("A large thing cut off by the picture's edge is left as rendered, a person there isn't", () =>
+  withTempDir(async (dir) => {
+    const ship: ShownSheet = {
+      subject: 'The Nightjar',
+      identity: 'A black-hulled sailing boat.',
+      made: { ...made('the-nightjar'), thing: true },
+    }
+    const at = (label: string, box: Head['box']) => ({ label, box })
+    const hull = at('The Nightjar', [0, 0, 580, 999])
+    // Its sheet shows it whole, so the pass painted a small one in beside the hull.
+    const { done, images } = await pass(dir, { found: [[KAEL_HEAD], [hull]] }, [kael, ship])
+    assertEquals([faced(done).pass.subjects, faced(done).cutOff], [['Kael'], ['The Nightjar']])
+    assertEquals(images.edits.length, 1)
+    // Alone, or with a head missed, the picture is left and says why.
+    const alone = await pass(dir, { found: [[hull]] }, [ship])
+    assertEquals(alone.done, {
+      skipped: "The Nightjar cut off by the picture's edge: saved as rendered.",
+    })
+    const missed = await pass(dir, { found: [[], [hull]] }, [kael, ship])
+    assertEquals(missed.done, {
+      skipped:
+        "No head found of Kael, The Nightjar cut off by the picture's edge: saved as rendered.",
+    })
+    // Whole in the picture, however large, it's repainted, as is one cut off but small.
+    for (const box of [[170, 35, 852, 875], [0, 35, 192, 843]] as Head['box'][]) {
+      const { done } = await pass(dir, { found: [[at('The Nightjar', box)]] }, [ship])
+      assertEquals(faced(done).pass.subjects, ['The Nightjar'])
+    }
+    // A head at the edge is too, large or not.
+    const edge = await pass(dir, { found: [[at('Kael', [0, 0, 600, 999])]] }, [kael])
+    assertEquals([faced(edge.done).pass.subjects, faced(edge.done).cutOff], [['Kael'], []])
+  }))
+
 Deno.test('No head found: the render is left as it was, saying whose', () =>
   withTempDir(async (dir) => {
     const { done, images } = await pass(dir, { found: [[], []] }, [kael, elara])

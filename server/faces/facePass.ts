@@ -75,7 +75,14 @@ export interface FacesRequest {
 
 /** What a face pass did: the picture with its faces repainted, or why it left it as rendered. */
 export type FacesDone =
-  | { faced: { file: string; pass: Omit<FacePass, 'without' | 'other'>; missed: string[] } }
+  | {
+    faced: {
+      file: string
+      pass: Omit<FacePass, 'without' | 'other'>
+      missed: string[]
+      cutOff: string[]
+    }
+  }
   | { skipped: string; untouched?: boolean }
 
 /** Its progress: the render's own events, and the step's (`faces`) as it begins. */
@@ -212,6 +219,18 @@ export function twoPasses(deps: TwoPassDeps): FaceWay {
             }
           }
         }
+        const cut = found.filter((f) => f.sheet.made.thing && largeAndCutOff(f.head.box))
+        const cutOff = cut.map((f) => f.sheet.subject)
+        found.splice(0, found.length, ...found.filter((f) => !cut.includes(f)))
+        if (!found.length) {
+          const names = (list: string[], type: Intl.ListFormatType) =>
+            new Intl.ListFormat('en', { type }).format(list)
+          const why = [
+            missed.length && `no head found of ${names(missed, 'disjunction')}`,
+            `${names(cutOff, 'conjunction')} cut off by the picture's edge`,
+          ].filter(Boolean).join(', ')
+          return { skipped: `${why.charAt(0).toUpperCase()}${why.slice(1)}: saved as ${as}.` }
+        }
         step({ subjects: found.map((f) => f.sheet.subject) })
         started = performance.now()
         const size = pngSize(await Deno.readFile(join(dir, req.file)))
@@ -260,6 +279,7 @@ export function twoPasses(deps: TwoPassDeps): FaceWay {
               timings: { find, faces: seconds(started) },
             },
             missed,
+            cutOff,
           },
         }
       } catch (err) {
@@ -282,6 +302,23 @@ export function pickHead(heads: Head[], subject: string, taken: Head[]): Head | 
   const free = heads.filter((h) => !taken.some((t) => overlap(t.box, h.box) > 0.5))
   const first = subject.split(/\s+/)[0].toLowerCase()
   return free.find((h) => h.label.toLowerCase().includes(first)) ?? free[0]
+}
+
+/** How near an edge of the picture counts as cut off by it, in thousandths. */
+const EDGE = 10
+/** How much of the picture a thing cut off by its edge may fill and still be repainted. */
+const LARGE = 0.25
+
+/**
+ * Whether a thing is large and cut off by the picture's edge, so the picture shows a part of it,
+ * close to. Its sheet shows it whole, and the pass painted that in, small, beside what's there: a
+ * ship beside the hull they stand at. Whole in the picture, however large, it was repainted in its
+ * place, as was a lantern cut off (15–18% of the picture, the ships a third or more;
+ * docs/bench/reference-sheets/2026-12-18-large/).
+ */
+export function largeAndCutOff([x1, y1, x2, y2]: Head['box']): boolean {
+  const cutOff = x1 <= EDGE || y1 <= EDGE || x2 >= 1000 - EDGE || y2 >= 1000 - EDGE
+  return cutOff && (x2 - x1) * (y2 - y1) >= LARGE * 1000 * 1000
 }
 
 /**

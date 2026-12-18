@@ -78,17 +78,17 @@ export interface RenderStep {
 export function renderSteps(job: Job, made: string): RenderStep[] {
   const faces = job.faces
   if ((job.kind !== 'render' && job.kind !== 'edit' && job.kind !== 'faces') || !faces) return []
-  const missed = faces.missed?.length
-    ? `${names(faces.missed)}: no head found, left as ${
-      job.kind === 'faces' ? 'it was' : job.kind === 'edit' ? 'edited' : 'rendered'
-    }.`
-    : undefined
+  const as = job.kind === 'faces' ? 'it was' : job.kind === 'edit' ? 'edited' : 'rendered'
+  const left = [
+    faces.missed?.length && `${names(faces.missed)}: no head found, left as ${as}.`,
+    faces.cutOff?.length && `${names(faces.cutOff)}: cut off by the picture's edge, left as ${as}.`,
+  ].filter(Boolean).join(' ')
   const step: RenderStep = faces.skipped
     ? { text: 'Faces skipped', state: 'skipped', note: faces.skipped }
     : {
       text: `Faces · ${names(faces.subjects)}`,
       state: job.status === 'running' ? 'running' : 'done',
-      ...(missed && { note: missed }),
+      ...(left && { note: left }),
     }
   return job.kind === 'faces' ? [step] : [{ text: made, state: 'done' }, step]
 }

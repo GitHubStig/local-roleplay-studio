@@ -90,6 +90,17 @@ describe('A render with a face pass', () => {
       'Elara Vance: no head found, left as rendered.',
     )
   })
+
+  it("says what was left alone, cut off by the picture's edge", () => {
+    const job = render({ subjects: ['Kael'], cutOff: ['The Nightjar'] }, 'done')
+    expect(renderSteps(job, 'Rendered')[1].note).toBe(
+      "The Nightjar: cut off by the picture's edge, left as rendered.",
+    )
+    const both = render({ subjects: ['Kael'], missed: ['Elara'], cutOff: ['The Nightjar'] }, 'done')
+    expect(renderSteps(both, 'Rendered')[1].note).toBe(
+      "Elara: no head found, left as rendered. The Nightjar: cut off by the picture's edge, left as rendered.",
+    )
+  })
 })
 
 describe('An edit with a face pass', () => {
