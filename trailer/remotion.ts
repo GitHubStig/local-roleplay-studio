@@ -18,9 +18,11 @@ import { join } from 'node:path'
 const tmp = mkdtempSync(join(tmpdir(), 'trailer-remotion-'))
 const cleanUp = () => rmSync(tmp, { recursive: true, force: true })
 
-const cli = spawn(join(import.meta.dirname, 'node_modules/.bin/remotion'), process.argv.slice(2), {
+// The CLI's script run by this Node, not `.bin/remotion`, which on Windows is a `.cmd` that Node
+// won't spawn without a shell. `os.tmpdir()` reads TEMP and TMP on Windows, TMPDIR elsewhere.
+const cli = spawn(process.execPath, [join(import.meta.dirname, 'node_modules/@remotion/cli/remotion-cli.js'), ...process.argv.slice(2)], {
   stdio: 'inherit',
-  env: { ...process.env, TMPDIR: tmp },
+  env: { ...process.env, TMPDIR: tmp, TEMP: tmp, TMP: tmp },
 })
 // Ctrl+C reaches the CLI too, from the terminal: wait for it to stop, then clean up.
 // Remotion exits 0 when stopped that way, so the run says it failed itself.

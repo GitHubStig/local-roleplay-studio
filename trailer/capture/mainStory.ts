@@ -15,12 +15,13 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import type { Page } from 'playwright-core'
 import { pause } from './record.ts'
 
 export const MAIN = '20261204-120425-0b66'
 /** The app's Sessions, where pictures are compared. */
-const SESSIONS = new URL('../../sessions/', import.meta.url).pathname
+const SESSIONS = fileURLToPath(new URL('../../sessions/', import.meta.url))
 const OLLAMA = process.env.OLLAMA_HOST ?? 'http://127.0.0.1:11434'
 
 export interface Picture {

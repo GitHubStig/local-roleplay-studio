@@ -8,6 +8,7 @@
  */
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { bundle } from '@remotion/bundler'
 import { openBrowser, renderStill, selectComposition } from '@remotion/renderer'
 
@@ -16,7 +17,7 @@ if (!id || !which || !name) {
   console.error('node capture/still.ts <composition> <frame | last> <name>')
   process.exit(1)
 }
-const root = new URL('..', import.meta.url).pathname
+const root = fileURLToPath(new URL('..', import.meta.url))
 // The bundle copies all of `assets/` (4.4 GB) into the temp folder: removed however the run ends
 // (13 left there in a day, 57 GB, 2026-12-14).
 const serveUrl = await bundle({ entryPoint: join(root, 'src/index.ts'), publicDir: join(root, 'assets') })

@@ -14,11 +14,12 @@ import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { type Browser, type BrowserContext, type CDPSession, chromium, type Page } from 'playwright-core'
 import { HOME_SESSIONS } from './showcase.ts'
 
 /** Where captures go: gitignored, as they're large and made again from the app. */
-export const CAPTURES = new URL('../assets/captures/', import.meta.url).pathname
+export const CAPTURES = fileURLToPath(new URL('../assets/captures/', import.meta.url))
 
 /**
  * How long each step took and by which model ("Text 3.7 s by gemma-4-26b… · Image 17.7 s by Krea 2
