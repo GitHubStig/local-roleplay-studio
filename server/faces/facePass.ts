@@ -183,7 +183,12 @@ export function twoPasses(deps: TwoPassDeps): FaceWay {
         const found: { sheet: ShownSheet; head: Head }[] = []
         for (const sheet of req.sheets) {
           const heads = await deps.heads.find(
-            { ...ask, image: req.file, who: { name: sheet.subject, identity: sheet.identity } },
+            {
+              ...ask,
+              image: req.file,
+              who: { name: sheet.subject, identity: sheet.identity },
+              thing: sheet.made.thing,
+            },
             signal,
           )
           const head = pickHead(heads, sheet.subject, found.map((f) => f.head))

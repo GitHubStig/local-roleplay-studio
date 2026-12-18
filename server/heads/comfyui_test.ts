@@ -27,7 +27,10 @@ Deno.test("Each question goes to ComfyUI's TextGenerateV2 with the picture, uplo
       assertEquals(workflow.clip.inputs.clip_name, 'qwen3vl_8b_int8.safetensors')
       assertEquals(workflow.ask.class_type, 'TextGenerateV2')
       assertEquals(String(workflow.image.inputs.image).endsWith('.png [temp]'), true)
-      assertEquals(String(workflow.ask.inputs.prompt).startsWith('Locate Kael, a man.'), true)
+      assertEquals(
+        String(workflow.ask.inputs.prompt).startsWith('Locate the head of Kael, a man.'),
+        true,
+      )
       // The picture went up, and is blanked once used: written over by a 1×1 one, same name.
       const [up, blank] = comfy.uploads
       assertEquals([blank.name === up.name, blank.bytes < up.bytes], [true, true])

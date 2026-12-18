@@ -96,12 +96,29 @@ Deno.test('A head finder asks for a Subject by its identity, and its side in the
   ])
   assertEquals(asked.length, 1)
   assertEquals(asked[0].length, 2)
-  for (const question of asked[0]) {
-    assertStringIncludes(question, 'Locate Kael, a 42-year-old man with a scar. in the picture')
-    assertStringIncludes(question, '"facing"')
-  }
+  assertStringIncludes(asked[0][0], 'Locate the head of Kael, a 42-year-old man with a scar. in')
+  assertStringIncludes(asked[0][1], 'Locate Kael, a 42-year-old man with a scar. in the picture')
+  for (const question of asked[0]) assertStringIncludes(question, '"facing"')
   assertStringIncludes(asked[0][1], '"nose"')
   assertStringIncludes(asked[0][1], '"ear"')
+})
+
+Deno.test('A thing is asked for whole, with no head or side', async () => {
+  const asked: string[][] = []
+  const finder = headFinder((_req, questions) => {
+    asked.push(questions)
+    return Promise.resolve(['[{"label": "the lantern", "bbox_2d": [10, 20, 110, 220]}]'])
+  })
+  const who = { name: 'the Lantern of Vael', identity: 'a brass lantern.' }
+  assertEquals(
+    await finder.find(
+      { dir: '.', image: 'frame-0.png', who, thing: true },
+      new AbortController().signal,
+    ),
+    [{ label: 'the lantern', box: [10, 20, 110, 220] }],
+  )
+  assertEquals(asked[0].length, 1)
+  assertStringIncludes(asked[0][0], 'for a thing, all of it')
 })
 
 Deno.test('A sheet is looked over in one ask: its views, its heads, what is written', async () => {

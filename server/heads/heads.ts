@@ -55,8 +55,8 @@ export interface SheetLook {
 }
 
 export interface HeadFinder {
-  /** Where `who` is in the picture: their head, or a thing whole, by name and identity. */
-  find(req: HeadRequest & { who: Subject }, signal: AbortSignal): Promise<Head[]>
+  /** Where `who` is in the picture: their head, or all of a `thing`, by name and identity. */
+  find(req: HeadRequest & { who: Subject; thing?: boolean }, signal: AbortSignal): Promise<Head[]>
   /** Looks over `who`'s reference sheet: three questions at once (one load on mflux). */
   lookOver(req: HeadRequest & { who: Subject }, signal: AbortSignal): Promise<SheetLook>
 }
@@ -73,6 +73,10 @@ export function headFinder(ask: AskPicture): HeadFinder {
   return {
     async find(req, signal) {
       const who = { who: namedIdentity(req.who) }
+      if (req.thing) {
+        const [things] = await ask(req, [await loadPrompt('heads/find-thing', who)], signal)
+        return parseHeads(things)
+      }
       const [heads, sides] = await ask(req, [
         await loadPrompt('heads/find', who),
         await loadPrompt('heads/side', who),
