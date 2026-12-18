@@ -115,6 +115,8 @@ export interface Job {
 export interface Queue {
   /** The machines Settings list, `here` for the server's, with the kinds of Backend on each. */
   machines: { key: string; backends: string[] }[]
+  /** The names the player gave the Machines (`Settings.machineNames`), by key. */
+  machineNames: Record<string, string>
   /** The Sessions with jobs or text calls listed. */
   sessions: { id: string; kind: SessionKind; title: string }[]
   /** Every Session's jobs, each in its Session's order. */

@@ -8,6 +8,13 @@ export {
 } from '../../shared/backends.ts'
 import type { Backend } from '../../shared/backends.ts'
 export {
+  backendMachine,
+  type MachineKey,
+  machineName,
+  onMachine,
+  unnamedMachine,
+} from '../../shared/machines.ts'
+export {
   type Clip,
   type ClipAsk,
   type ClipKind,

@@ -42,6 +42,11 @@ export interface Settings {
    * preferred one. An API key is kept apart: `SettingsStore`. Read for each job.
    */
   backends: Backend[]
+  /**
+   * The names the player gives each Machine, by its key (`shared/machines.ts`: `here`, or its
+   * host), shown wherever a Machine is; one not named here is called "This machine", or its host.
+   */
+  machineNames: Record<string, string>
   /** The Backend each kind of work prefers, by id (`pickBackend`). Read for each job. */
   runOn: Record<Work, string>
   /** The model's name on its backend; empty until the player picks one. */
@@ -221,6 +226,11 @@ export interface SettingsOptions extends TextModelList {
   features: Record<Feature, Availability>
   /** Which Features this machine runs itself, worked out when the server started. */
   here: Record<Feature, Availability>
+  /**
+   * This machine's own names and addresses, so the page knows the Machine a Backend is on as the
+   * server does (`backendMachine`).
+   */
+  ownNames: string[]
 }
 
 /** Settings as the server sends them (`GET`/`PUT /api/settings`): which Backends have an API key saved, never the keys. */

@@ -16,7 +16,7 @@ import type {
   TextModelList,
 } from '../shared/settings.ts'
 import { editModelsHere } from './images/editModels.ts'
-import { backendOf, editJob } from './machine.ts'
+import { backendOf, editJob, ownNames } from './machine.ts'
 import type { AppContext } from './appContext.ts'
 
 export function settingsRoutes(ctx: AppContext): Route[] {
@@ -172,6 +172,7 @@ export function settingsRoutes(ctx: AppContext): Route[] {
           features: await availability(),
           // What this machine's own Backend runs, whatever else is listed.
           here: detected,
+          ownNames: [...ownNames()],
         } satisfies SettingsOptions,
       )
     }],

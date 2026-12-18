@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { cancelJob } from '../api'
+import { cancelJob, machineName } from '../api'
 import { useImageModels } from '../composables/useSettingsOptions'
 import { useQueue } from '../composables/useQueue'
 import { frameName } from '../frameName'
@@ -33,7 +33,6 @@ const here = computed(() => listed(jobs.value.filter((j) => j.sessionId === prop
 const elsewhere = computed(() => listed(jobs.value.filter((j) => j.sessionId !== props.sessionId)))
 const finished = computed(() => jobs.value.filter((j) => j.status === 'done' || j.status === 'failed'))
 const running = computed(() => jobs.value.filter(isOpen))
-const machineName = (key: string) => (key === 'here' ? 'This machine' : key)
 
 async function drop(list: readonly QueueJob[]) {
   // The waiting before the running, so none starts as another is cancelled.
@@ -61,7 +60,7 @@ async function drop(list: readonly QueueJob[]) {
                   <span class="block truncate"><template v-if="!job.sheet">{{ frameName(job.frameIndex) }} · </template>{{ jobName(job) }}</span>
                   <!-- One line, but a failure wraps: its reason is what's worth reading. -->
                   <span class="block text-xs" :class="job.status === 'failed' ? 'text-danger wrap-break-word' : 'truncate text-muted'">
-                    <template v-if="part.key === 'elsewhere'">{{ sessionOf(job.sessionId)?.title }} · </template>{{ machineName(job.machine) }} · {{ jobStatus(job) }}
+                    <template v-if="part.key === 'elsewhere'">{{ sessionOf(job.sessionId)?.title }} · </template>{{ machineName(job.machine, queue?.machineNames ?? {}) }} · {{ jobStatus(job) }}
                   </span>
                   <RenderSteps :job="job" />
                 </span>

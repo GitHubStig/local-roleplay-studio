@@ -15,6 +15,7 @@ enableAutoUnmount(afterEach)
 
 const queue: api.Queue = {
   machines: [{ key: 'here', backends: ['This machine', 'Ollama'] }],
+  machineNames: {},
   sessions: [{ id: 's1', kind: 'roleplay', title: 'The tavern' }],
   jobs: [{
     id: 'j1',

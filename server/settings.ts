@@ -80,6 +80,7 @@ const OLLAMA: Backend = { id: 'ollama', kind: 'ollama', address: '' }
 
 export const DEFAULT_SETTINGS: Settings = {
   backends: [HERE, OLLAMA],
+  machineNames: {},
   runOn: { text: 'ollama', images: 'here', upscale: 'here', edits: 'here', voices: 'here' },
   textModel: '',
   thinking: false,
@@ -189,6 +190,13 @@ export function validateSettings(input: unknown): ValidationResult {
       }
     }
   }
+  const names = s.machineNames as Record<string, unknown> | undefined
+  if (
+    typeof names !== 'object' || names === null || Array.isArray(names) ||
+    Object.values(names).some((n) => typeof n !== 'string')
+  ) {
+    issues.push('machineNames must map Machines to names')
+  }
   if (typeof s.textModel !== 'string') issues.push('textModel must be a string')
   if (typeof s.thinking !== 'boolean') issues.push('thinking must be true or false')
   if (typeof s.imageModel !== 'string' || !anyImageModel(s.imageModel)) {
@@ -292,6 +300,12 @@ export function validateSettings(input: unknown): ValidationResult {
     ok: true,
     settings: {
       backends: listed.map(({ id, kind, address }) => ({ id, kind, address: address.trim() })),
+      // A name cleared is no name, so the Machine is called as it's unnamed.
+      machineNames: Object.fromEntries(
+        Object.entries(names as Record<string, string>)
+          .map(([key, name]) => [key, name.trim()])
+          .filter(([, name]) => name),
+      ),
       runOn: Object.fromEntries(WORKS.map((w) => [w, runOn![w]])) as Record<Work, string>,
       textModel: s.textModel as string,
       thinking: s.thinking as boolean,

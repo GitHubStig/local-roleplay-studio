@@ -27,6 +27,7 @@ const job = (extra: Partial<api.Queue['jobs'][number]>): api.Queue['jobs'][numbe
 async function mountIt(sessionId: string | null) {
   vi.mocked(api.getQueue).mockResolvedValue({
     machines: [{ key: 'here', backends: [] }],
+    machineNames: {},
     sessions: [{ id: 's1', kind: 'chain', title: 'The ship' }, {
       id: 's2',
       kind: 'roleplay',

@@ -154,7 +154,7 @@ onMounted(async () => {
 
 /** New API keys typed, by Backend id; saved when a field is left. */
 const apiKeys = ref<Record<string, string>>({})
-const { choicesFor, whereTo, clipsTo, musicTo, musicChoices, comfy, checkComfy, text } = useBackends(form, options, apiKeys)
+const { choicesFor, machineOf, machines, backendName, whereTo, clipsTo, musicTo, musicChoices, comfy, checkComfy, text } = useBackends(form, options, apiKeys)
 
 /** A Backend taken off the list: work that preferred it moves to the first left that can do it. */
 function removeBackend(index: number) {
@@ -404,6 +404,9 @@ function saveNow() {
             <MachinesTab
               v-model:backends="form.backends"
               v-model:api-keys="apiKeys"
+              v-model:names="form.machineNames"
+              :machines="machines"
+              :machine-of="machineOf"
               :here="options.here"
               :comfy="comfy"
               :text="text"
@@ -417,6 +420,7 @@ function saveNow() {
           <section v-show="tab === 'text'" data-tab-panel="text">
             <div class="rows">
               <RunOn
+                :named="backendName"
                 v-model="form.runOn.text"
                 label="Runs on"
                 :choices="choicesFor('text')"
@@ -462,6 +466,7 @@ function saveNow() {
                   </template>
                 </SettingRow>
                 <RunOn
+                  :named="backendName"
                   v-model="form.runOn.images"
                   label="Render on"
                   :choices="choicesFor('images')"
@@ -551,6 +556,7 @@ function saveNow() {
                   <template #note>What an edit starts on; the Edit dialog can choose another.</template>
                 </SettingRow>
                 <RunOn
+                  :named="backendName"
                   v-model="form.runOn.edits"
                   label="Edit on"
                   :choices="choicesFor('edits')"
@@ -584,6 +590,7 @@ function saveNow() {
                   <template #note>Applies to the next upscale, in running Sessions too.</template>
                 </SettingRow>
                 <RunOn
+                  :named="backendName"
                   v-model="form.runOn.upscale"
                   label="Upscale on"
                   :choices="choicesFor('upscale')"
@@ -670,6 +677,7 @@ function saveNow() {
                 their lines.
               </FeatureSwitch>
               <RunOn
+                :named="backendName"
                 v-if="voicesOn"
                 v-model="form.runOn.voices"
                 label="Voices on"
@@ -708,6 +716,7 @@ function saveNow() {
                   </span>
                 </label>
                 <RunOn
+                  :named="backendName"
                   v-if="musicChoices.length"
                   v-model="musicOn"
                   label="Music on"
@@ -778,6 +787,7 @@ function saveNow() {
                   </template>
                 </SettingRow>
                 <RunOn
+                  :named="backendName"
                   v-if="clipChoices.length"
                   v-model="clipsOn"
                   label="Clips on"

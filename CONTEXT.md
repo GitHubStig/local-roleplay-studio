@@ -212,7 +212,7 @@ One program that runs models, at an address: a ComfyUI, an Ollama, a server with
 _Avoid_: server, provider
 
 **Machine**:
-The computer a Backend runs on, known by its address. Jobs on one Machine take turns; jobs on different Machines run side by side.
+The computer a Backend runs on, known by its address, and called by a name the player gives it in Settings ("The PC"), or else "This machine" or its address. Jobs on one Machine take turns; jobs on different Machines run side by side.
 _Avoid_: host, node
 
 **Text backend**:

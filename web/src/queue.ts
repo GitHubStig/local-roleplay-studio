@@ -1,4 +1,4 @@
-import type { JobKind, Queue } from './api'
+import { type JobKind, machineName, type Queue } from './api'
 import { isOpen } from './jobs'
 
 /** A job as the queue page lists it: with its Session's id. */
@@ -54,7 +54,7 @@ export type QueueRow =
 /** One machine's line: what runs, what waits in the order it goes, and what's finished. */
 export interface MachineQueue {
   key: string
-  /** `This machine` for the server's own, else its host. */
+  /** The name the player gave it, else `This machine` for the server's own, else its host. */
   name: string
   /** The kinds of Backend Settings list on it, the server's own programs aside. */
   backends: string[]
@@ -98,7 +98,7 @@ export function machineQueues(queue: Queue): MachineQueue[] {
       .sort(by((j) => `${j.kind === 'clip' ? 1 : 0} ${j.startedAt}`))
     return {
       key,
-      name: key === 'here' ? 'This machine' : key,
+      name: machineName(key, queue.machineNames),
       backends: (queue.machines.find((m) => m.key === key)?.backends ?? [])
         .filter((b) => b !== 'This machine'),
       running: [

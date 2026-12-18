@@ -708,7 +708,7 @@ export function createHandler(
     // Every machine's queue, for the queue page: the machines Settings list (the kinds of Backend on
     // each), every Session's jobs with its title, and the Text Model's calls running or waiting.
     ['GET', new URLPattern({ pathname: '/api/queue' }), async () => {
-      const { backends } = await deps.settings.load()
+      const { backends, machineNames } = await deps.settings.load()
       const machines = new Map<string, string[]>()
       for (const b of backends) {
         const key = machineOf(b)
@@ -725,6 +725,7 @@ export function createHandler(
       return json(
         {
           machines: [...machines].map(([key, kinds]) => ({ key, backends: [...new Set(kinds)] })),
+          machineNames,
           sessions,
           jobs: jobs.all().flatMap(({ sessionId, jobs }) => jobs.map((j) => ({ ...j, sessionId }))),
           text,

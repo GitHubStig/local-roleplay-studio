@@ -181,6 +181,7 @@ Deno.test('validateSettings needs every field, keeps what it may be, refuses the
     ['sessionsFolder', '/Users/me/Sessions', 'Sessions'],
     ['music', true, 'yes'],
     ['musicTaste', 'Orchestral.', 3],
+    ['machineNames', { here: 'The Mac', '192.0.2.85': 'The PC' }, { here: 3 }],
     ['features', { ...DEFAULT_SETTINGS.features, video: false }, { images: true }],
   ]
   for (const [field, valid, invalid] of fields) {
@@ -194,6 +195,14 @@ Deno.test('validateSettings needs every field, keeps what it may be, refuses the
       `${field} = ${JSON.stringify(invalid)}`,
     )
   }
+})
+
+Deno.test('validateSettings trims Machine names, and drops one cleared', () => {
+  const result = validateSettings({
+    ...DEFAULT_SETTINGS,
+    machineNames: { here: ' The Mac ', '192.0.2.85': '  ' },
+  })
+  assertEquals(result.ok && result.settings.machineNames, { here: 'The Mac' })
 })
 
 Deno.test('validateSettings keeps only the fields Settings have', () => {

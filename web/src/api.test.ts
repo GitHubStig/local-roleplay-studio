@@ -16,6 +16,7 @@ const settings: Settings = {
     { id: 'here', kind: 'here', address: '' },
     { id: 'ollama', kind: 'ollama', address: '' },
   ],
+  machineNames: {},
   runOn: { text: 'ollama', images: 'here', upscale: 'here', edits: 'here', voices: 'here' },
   textModel: 'llama3:latest',
   thinking: false,

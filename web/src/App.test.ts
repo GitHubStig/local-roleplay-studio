@@ -80,6 +80,7 @@ beforeEach(() => {
       { id: 'here', kind: 'here', address: '' },
       { id: 'ollama', kind: 'ollama', address: '' },
     ],
+    machineNames: {},
     runOn: { text: 'ollama', images: 'here', upscale: 'here', edits: 'here', voices: 'here' },
     textModel: 'llama3:latest',
     thinking: false,
@@ -107,6 +108,7 @@ beforeEach(() => {
     features: ALL_ON,
   })
   vi.mocked(api.getSettingsOptions).mockResolvedValue({
+    ownNames: [],
     textModels: ['llama3:latest'],
     thinkingModels: [],
     imageBackends: ['mflux', 'comfyui'],

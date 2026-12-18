@@ -25,6 +25,7 @@ const settings: api.Settings = {
     { id: 'here', kind: 'here', address: '' },
     { id: 'ollama', kind: 'ollama', address: '' },
   ],
+  machineNames: {},
   runOn: { text: 'ollama', images: 'here', upscale: 'here', edits: 'here', voices: 'here' },
   textModel: 'llama3:latest',
   thinking: false,
@@ -53,6 +54,7 @@ const settings: api.Settings = {
 }
 
 const options: api.SettingsOptions = {
+  ownNames: [],
   textModels: ['gemma4:31b-mlx', 'llama3:latest'],
   thinkingModels: [],
   imageBackends: ['mflux', 'comfyui'],
@@ -314,6 +316,40 @@ describe('SettingsView', () => {
     await flushPromises()
     expect(api.saveSettings).toHaveBeenCalledWith(expect.objectContaining({
       runOn: { ...settings.runOn, upscale: 'comfyui' },
+    }))
+  })
+
+  it('names each machine the Backends are on, and calls them by it', async () => {
+    vi.mocked(api.getSettingsOptions).mockResolvedValue({ ...options, ownNames: ['192.0.2.10'] })
+    const wrapper = await mountSettings()
+    await flushPromises()
+    await addBackend(wrapper, 'comfyui', 'http://192.0.2.20:8188')
+    // A ComfyUI at one of this machine's own addresses is on this machine.
+    await addBackend(wrapper, 'comfyui')
+    await wrapper.find('[data-backend="comfyui-2"] [data-backend-address]').setValue(
+      'http://192.0.2.10:8188',
+    )
+    await openSection(wrapper, 'machines')
+    const fields = wrapper.findAll('[data-machine-names] [data-machine-name]')
+    expect(fields.map((f) => f.attributes('data-machine-name'))).toEqual(['here', '192.0.2.20'])
+    await wrapper.find('[data-machine-name="here"]').setValue('The Mac')
+    await wrapper.find('[data-machine-name="192.0.2.20"]').setValue('The PC')
+    expect(wrapper.find('[data-backend="here"]').text()).toContain('The Mac')
+    expect(wrapper.findAll('[data-backend-machine]').map((m) => m.text())).toEqual([
+      'on The Mac',
+      'on The PC',
+      'on The Mac',
+    ])
+    await openSection(wrapper, 'images')
+    expect(wrapper.findAll('[data-run-on="images"] option').map((o) => o.text())).toEqual([
+      'The Mac',
+      'ComfyUI on The PC',
+      'ComfyUI on The Mac',
+    ])
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(api.saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({
+      machineNames: { here: 'The Mac', '192.0.2.20': 'The PC' },
     }))
   })
 

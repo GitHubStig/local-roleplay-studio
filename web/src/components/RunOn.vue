@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type Backend, BACKEND_NAMES, type ComfyStatus, type ComfyUses } from '../api'
+import type { Backend, ComfyStatus, ComfyUses } from '../api'
 import ComfyStatusLine from './ComfyStatusLine.vue'
 import SelectField from './SelectField.vue'
 import SettingRow from './SettingRow.vue'
@@ -18,13 +18,11 @@ defineProps<{
   status?: ComfyStatus | 'checking'
   /** What of the check is this work's (`ComfyStatusLine`). */
   uses?: (keyof ComfyUses)[]
+  /** A Backend as Settings call it, by its Machine's name (`useBackends`). */
+  named: (backend: Backend) => string
 }>()
 const preferred = defineModel<string>({ required: true })
 defineEmits<{ check: [backend: Backend] }>()
-
-/** A Backend as named here, with its address where it has one. */
-const named = (b: Backend) =>
-  b.kind === 'here' ? 'This machine' : `${BACKEND_NAMES[b.kind]}${b.address ? ` at ${b.address}` : ''}`
 </script>
 
 <template>

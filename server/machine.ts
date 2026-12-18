@@ -11,6 +11,7 @@ import { findImageModel } from './images/imageModels.ts'
 import type { Availabilities } from '../shared/features.ts'
 import type { JobKind } from '../shared/jobKinds.ts'
 import type { SessionSettings, Settings } from '../shared/settings.ts'
+import * as shared from '../shared/machines.ts'
 
 /**
  * A heavy job, as the render queue is given it: a render by its Image Model, an edit by its edit
@@ -120,16 +121,8 @@ export async function textBackendFor(
   return text[0]
 }
 
-const hostOf = (address: string) => {
-  try {
-    return new URL(address).hostname.replace(/^\[|\]$/g, '').toLowerCase()
-  } catch {
-    return address.toLowerCase()
-  }
-}
-
 /** This machine's own names and addresses, as far as Deno can tell (`--allow-sys`). */
-function ownNames(): Set<string> {
+export function ownNames(): Set<string> {
   const names = new Set<string>()
   try {
     const host = Deno.hostname().toLowerCase()
@@ -142,32 +135,22 @@ function ownNames(): Set<string> {
 }
 
 /** Whether `address` is this machine: loopback, or one of its own names and addresses. */
-export function isThisMachine(address: string | undefined, own: Set<string> = ownNames()): boolean {
-  if (!address) return true
-  const host = hostOf(address)
-  return host === 'localhost' || host.endsWith('.localhost') || /^127\./.test(host) ||
-    host === '::1' || host === '0.0.0.0' || own.has(host)
-}
+export const isThisMachine = (address: string | undefined, own: ReadonlySet<string> = ownNames()) =>
+  shared.isThisMachine(address, own)
 
 /** Whether two addresses are the same machine: both this one, or the same host. */
-export function sameMachine(
+export const sameMachine = (
   a: string | undefined,
   b: string | undefined,
-  own: Set<string> = ownNames(),
-): boolean {
-  if (isThisMachine(a, own) && isThisMachine(b, own)) return true
-  return !!a && !!b && hostOf(a) === hostOf(b)
-}
+  own: ReadonlySet<string> = ownNames(),
+) => shared.sameMachine(a, b, own)
 
-/**
- * The machine a job takes turns on, as a key: `here` for this one, its host for another. Jobs on
- * different machines run side by side; on one, they take turns.
- */
-export const machineKey = (address: string | undefined, own: Set<string> = ownNames()): string =>
-  isThisMachine(address, own) ? 'here' : hostOf(address!)
+/** The machine a job takes turns on, as a key (`shared/machines.ts`). */
+export const machineKey = (address: string | undefined, own: ReadonlySet<string> = ownNames()) =>
+  shared.machineKey(address, own)
 
 /** The machine a Backend is on, as a key (`machineKey`); this one for none. */
-export const machineOf = (backend: Backend | undefined, own?: Set<string>): string =>
+export const machineOf = (backend: Backend | undefined, own?: ReadonlySet<string>): string =>
   machineKey(backend && backendAddress(backend), own)
 
 /** The Image Model that makes a Session's reference sheets: Settings' choice, or its own. */

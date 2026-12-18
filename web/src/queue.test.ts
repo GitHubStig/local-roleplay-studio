@@ -20,6 +20,7 @@ describe('machineQueues', () => {
         { key: 'here', backends: ['This machine', 'Ollama'] },
         { key: '192.168.50.85', backends: ['ComfyUI'] },
       ],
+      machineNames: { '192.168.50.85': 'The PC' },
       sessions: [{ id: 's1', kind: 'roleplay', title: 'The tavern' }],
       jobs: [
         job('r1', { status: 'running', phase: 'image', startedAt: '2026-11-02T10:00:01.000Z' }),
@@ -50,11 +51,12 @@ describe('machineQueues', () => {
     expect(ids(here.waiting)).toEqual(['reply', 'r2', 'c1', 'r3'])
     expect(ids(here.finished)).toEqual(['d2', 'd1'])
     expect(here.waiting[0].session?.title).toBe('The tavern')
-    expect([pc.name, pc.running, pc.waiting, pc.finished]).toEqual(['192.168.50.85', [], [], []])
+    expect([pc.name, pc.running, pc.waiting, pc.finished]).toEqual(['The PC', [], [], []])
   })
   it('lists a job’s own text call as the job, once', () => {
     const queue: Queue = {
       machines: [],
+      machineNames: {},
       sessions: [],
       jobs: [job('p1', { kind: 'picture', status: 'running', phase: 'queued' })],
       text: [

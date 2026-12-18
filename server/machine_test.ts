@@ -15,6 +15,7 @@ import {
 } from './machine.ts'
 import { DEFAULT_SETTINGS } from './settings.ts'
 import type { SessionSettings } from '../shared/settings.ts'
+import { backendMachine, machineName, onMachine } from '../shared/machines.ts'
 
 const own = new Set(['studio.local', '192.0.2.10'])
 
@@ -153,4 +154,25 @@ Deno.test('Clips go to the ComfyUI Settings name for them, over the one pictures
   const runOn = { ...DEFAULT_SETTINGS.runOn, images: 'comfy' }
   assertEquals(backendOf({ kind: 'video' }, { backends, runOn, videoOn: 'pc' }, mac)?.id, 'pc')
   assertEquals(backendOf({ kind: 'video' }, { backends, runOn }, mac)?.id, 'comfy')
+})
+
+Deno.test('backendMachine: the page finds the machine a Backend is on as the server does', () => {
+  const backends: Backend[] = [
+    HERE,
+    { id: 'ollama', kind: 'ollama', address: '' },
+    { id: 'comfyui', kind: 'comfyui', address: '' },
+    { id: 'mine', kind: 'comfyui', address: 'http://192.0.2.10:8188' },
+    { id: 'pc', kind: 'comfyui', address: 'http://192.0.2.85:8188' },
+  ]
+  for (const b of backends) assertEquals(backendMachine(b, own), machineOf(b, own), b.id)
+  assertEquals(backendMachine(backends[4], own), '192.0.2.85')
+})
+
+Deno.test('A machine is called by its name, else "This machine" or its host', () => {
+  const names = { '192.0.2.85': 'The PC' }
+  assertEquals(machineName('192.0.2.85', names), 'The PC')
+  assertEquals(machineName('here', names), 'This machine')
+  assertEquals(machineName('192.0.2.99', names), '192.0.2.99')
+  assertEquals(onMachine('here', names), 'on this machine')
+  assertEquals(onMachine('here', { here: 'The Mac' }), 'on The Mac')
 })

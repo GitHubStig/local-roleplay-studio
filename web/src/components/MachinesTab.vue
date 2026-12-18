@@ -7,15 +7,21 @@ import {
   BACKEND_NAMES,
   type ComfyStatus,
   type Feature,
+  type MachineKey,
+  machineName,
+  onMachine,
   type TextModelList,
+  unnamedMachine,
 } from '../api'
 import ComfyStatusLine from './ComfyStatusLine.vue'
 import Icon from './Icon.vue'
+import SettingRow from './SettingRow.vue'
 
 /**
  * Settings' Machines section (ADR 0022): the Backends there are, this machine's own first until moved,
  * each with its address and whether it answers. Each section chooses which one its work prefers; a job
- * goes to the next listed that can do it when that one can't, so the order matters.
+ * goes to the next listed that can do it when that one can't, so the order matters. Under them, a
+ * name for each Machine they're on, which the Queue and the other sections call it by.
  */
 const props = defineProps<{
   /** What this machine runs itself. */
@@ -26,10 +32,16 @@ const props = defineProps<{
   text: Record<string, TextModelList>
   /** The Backends with an API key saved. */
   apiKeysSet: string[]
+  /** The Machines the Backends are on, in their order. */
+  machines: MachineKey[]
+  /** The Machine a Backend is on (`useBackends`). */
+  machineOf: (backend: Backend) => MachineKey
 }>()
 const backends = defineModel<Backend[]>('backends', { required: true })
 /** New API keys typed, by Backend id. */
 const apiKeys = defineModel<Record<string, string>>('apiKeys', { required: true })
+/** The names given the Machines, by key (`Settings.machineNames`). */
+const names = defineModel<Record<MachineKey, string>>('names', { required: true })
 const emit = defineEmits<{
   /** Check a ComfyUI again. */
   check: [backend: Backend]
@@ -68,16 +80,6 @@ const hereRuns = computed(() => {
   return runs.length ? `Runs ${runs.join(', ')}.` : 'Runs none of the extras itself.'
 })
 
-/** The machine a Backend is on, by its address. */
-function machineOf(backend: Backend) {
-  if (backend.kind === 'here' || !backend.address) return 'on this machine'
-  try {
-    return `on ${new URL(backend.address).hostname}`
-  } catch {
-    return ''
-  }
-}
-
 /** A Backend of `kind`, its id the kind's name, numbered if that's taken. */
 function add(kind: Exclude<BackendKind, 'here'>) {
   const taken = new Set(backends.value.map((b) => b.id))
@@ -113,8 +115,12 @@ function keyTyped(id: string) {
         :data-backend="b.id"
       >
         <div class="flex items-center gap-2">
-          <span class="font-medium">{{ BACKEND_NAMES[b.kind] }}</span>
-          <span class="text-sm text-muted">{{ machineOf(b) }}</span>
+          <!-- This machine's own programs go by the machine's name; another Backend by its kind, on its machine. -->
+          <span v-if="b.kind === 'here'" class="font-medium">{{ machineName('here', names) }}</span>
+          <template v-else>
+            <span class="font-medium">{{ BACKEND_NAMES[b.kind] }}</span>
+            <span class="text-sm text-muted" data-backend-machine>{{ onMachine(machineOf(b), names) }}</span>
+          </template>
           <span class="ml-auto flex items-center gap-1 text-muted">
             <button
               type="button"
@@ -215,5 +221,21 @@ function keyTyped(id: string) {
         {{ BACKEND_NAMES[kind] }}
       </button>
     </div>
+
+    <section class="flex flex-col gap-3 border-t border-line pt-4" data-machine-names>
+      <div>
+        <h3 class="font-medium">Names</h3>
+        <p class="text-sm text-muted">What the Queue and the other sections call each machine.</p>
+      </div>
+      <SettingRow v-for="key in machines" :key="key" :label="unnamedMachine(key)">
+        <input
+          v-model="names[key]"
+          class="field"
+          placeholder='A name, like "The Mac" or "The PC"'
+          :aria-label="`A name for ${unnamedMachine(key)}`"
+          :data-machine-name="key"
+        />
+      </SettingRow>
+    </section>
   </div>
 </template>

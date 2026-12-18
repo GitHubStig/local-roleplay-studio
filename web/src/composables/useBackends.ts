@@ -2,9 +2,13 @@ import { computed, type Ref, ref } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import {
   type Backend,
+  BACKEND_NAMES,
+  backendMachine,
   checkComfyUI,
   type ComfyStatus,
   listTextModels,
+  machineName,
+  onMachine,
   type Settings,
   type SettingsOptions,
   type TextModelList,
@@ -106,5 +110,35 @@ export function useBackends(
     { debounce: 500, immediate: true },
   )
 
-  return { does, choicesFor, whereTo, clipsTo, musicTo, musicChoices, comfy, checkComfy, text }
+  /** The Machine a Backend is on, as the server works it out (`backendMachine`). */
+  const own = computed(() => new Set(options.value?.ownNames ?? []))
+  const machineOf = (backend: Backend) => backendMachine(backend, own.value)
+  /** The Machines the Backends listed are on, in their order. */
+  const machines = computed(() => [...new Set((form.value?.backends ?? []).map(machineOf))])
+  /**
+   * A Backend as Settings call it, by the name of its Machine: this machine's own programs as the
+   * Machine ("The Mac"), another as its kind on it ("ComfyUI on The PC").
+   */
+  function backendName(backend: Backend) {
+    const names = form.value?.machineNames ?? {}
+    const key = machineOf(backend)
+    return backend.kind === 'here'
+      ? machineName(key, names)
+      : `${BACKEND_NAMES[backend.kind]} ${onMachine(key, names)}`
+  }
+
+  return {
+    does,
+    choicesFor,
+    machineOf,
+    machines,
+    backendName,
+    whereTo,
+    clipsTo,
+    musicTo,
+    musicChoices,
+    comfy,
+    checkComfy,
+    text,
+  }
 }
