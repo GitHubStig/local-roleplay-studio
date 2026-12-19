@@ -480,6 +480,28 @@ Deno.test('mfluxImageGenerator kills mflux on abort', unix, () =>
     assertEquals(performance.now() - started < 5000, true)
   }))
 
+Deno.test(
+  'mfluxImageGenerator kills an mflux that puts off SIGTERM, as 0.25 does mid-step',
+  unix,
+  () =>
+    withTempDir(async (dir) => {
+      // An ignored signal stays ignored through `exec`, so a SIGTERM would leave it sleeping.
+      const model = await fakeMflux(
+        dir,
+        `trap '' TERM; printf '\\r 1/9 [00:01]' >&2; exec sleep 30`,
+      )
+      const controller = new AbortController()
+      const started = performance.now()
+      const run = mfluxImageGenerator({ models: [model] }).generate(
+        request(dir),
+        controller.signal,
+        () => controller.abort(new Error('Cancelled by player')),
+      )
+      await assertRejects(() => run, Error, 'Cancelled by player')
+      assertEquals(performance.now() - started < 5000, true)
+    }),
+)
+
 Deno.test('mfluxImageGenerator rejects an unknown Image Model', async () => {
   await assertRejects(
     () =>

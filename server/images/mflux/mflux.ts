@@ -255,22 +255,37 @@ async function runCommand(
     args,
     stdout: 'null',
     stderr: 'piped',
-    signal,
   }).spawn()
-  track(child)
-
-  let stderr = ''
-  for await (const chunk of child.stderr.pipeThrough(new TextDecoderStream())) {
-    stderr = (stderr + chunk).slice(-8000)
-    for (const line of chunk.split(/[\r\n]+/)) {
-      if (/Fetching \d+ files/.test(line)) onDownload?.()
-      else {
-        const progress = parseProgress(line)
-        if (progress) onProgress?.(progress.step, progress.total)
-      }
+  // Since 0.25, mflux finishes its step before it stops for a SIGTERM (up to 8 s on FIBO 2.0 Dev),
+  // holding its memory meanwhile. A cancelled picture is thrown away, so it's killed outright.
+  track(child, 'SIGKILL')
+  const kill = () => {
+    try {
+      child.kill('SIGKILL')
+    } catch {
+      // Already exited.
     }
   }
-  const status = await child.status
+  signal.addEventListener('abort', kill, { once: true })
+  if (signal.aborted) kill()
+
+  let stderr = ''
+  let status: Deno.CommandStatus
+  try {
+    for await (const chunk of child.stderr.pipeThrough(new TextDecoderStream())) {
+      stderr = (stderr + chunk).slice(-8000)
+      for (const line of chunk.split(/[\r\n]+/)) {
+        if (/Fetching \d+ files/.test(line)) onDownload?.()
+        else {
+          const progress = parseProgress(line)
+          if (progress) onProgress?.(progress.step, progress.total)
+        }
+      }
+    }
+    status = await child.status
+  } finally {
+    signal.removeEventListener('abort', kill)
+  }
   signal.throwIfAborted()
   if (!status.success) throw new Error(`${label} failed: ${failureReason(stderr)}`)
 }

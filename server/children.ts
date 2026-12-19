@@ -2,12 +2,12 @@
  * Child processes the server starts (mflux renders, the voice service), killed if the server stops
  * or restarts so the GPU memory they hold is freed.
  */
-const running = new Set<Deno.ChildProcess>()
+const running = new Map<Deno.ChildProcess, Deno.Signal>()
 
 function killAll() {
-  for (const child of running) {
+  for (const [child, signal] of running) {
     try {
-      child.kill()
+      child.kill(signal)
     } catch {
       // Already exited.
     }
@@ -32,10 +32,17 @@ function installCleanup() {
   }
 }
 
-/** Kills `child` along with the server; forgets it once it exits. */
-export function track(child: Deno.ChildProcess): Deno.ChildProcess {
+/**
+ * Kills `child` along with the server; forgets it once it exits. `signal` is SIGTERM unless the
+ * child puts that off. Never SIGKILL for one run through `uv`: it couldn't stop the Python it
+ * started, which would run on.
+ */
+export function track(
+  child: Deno.ChildProcess,
+  signal: Deno.Signal = 'SIGTERM',
+): Deno.ChildProcess {
   installCleanup()
-  running.add(child)
+  running.set(child, signal)
   child.status.finally(() => running.delete(child))
   return child
 }
