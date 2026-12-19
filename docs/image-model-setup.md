@@ -4,7 +4,7 @@ You do not need to pre-download mflux models to use the app: mflux fetches missi
 
 ## mflux
 
-mflux runs on Apple Silicon Macs. Install mflux 0.24 or newer:
+mflux runs on Apple Silicon Macs. Install mflux 0.25 or newer:
 
 ```sh
 uv tool install --managed-python --python 3.14 mflux

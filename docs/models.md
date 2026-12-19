@@ -77,20 +77,20 @@ Details, and when to count again: [research/image-models.md](research/image-mode
 | Iris-3B (`iris-3b`) | mflux | 30 (mflux's 100) | 102 s (336 s at 100) | – | 8.4 GB | Turbo's undistilled base, with real guidance (3); more of an oil painting than Turbo; reads 300 tokens; one prompt tried (2026-11-02) |
 | Ming-Image 0.1 Design (`ming-image`) | both | 12 | 41–43 s | 17 s | 18.5 GB | a design model: lettering right; a signature mark on the PC; goes once mflux runs 0.2 |
 | Ming-Image 0.2 Design (`ming-image-0.2`) | ComfyUI | 12 | – | 17 s | – | 0.1 with better lighting and depth, the same speed and memory; lettering right; the signature mark stays |
-| MOSS-Image (`moss-image`) | both | 50 on mflux, 25 on ComfyUI | **black** on mflux 0.24.0 | 26–28 s | 26.8 GB | the closest to the words on the PC; on the Mac, waiting for mflux 0.24.1 |
+| MOSS-Image (`moss-image`) | both | 50 on mflux, 25 on ComfyUI | 240 s | 26–28 s | 16.1 GB | the closest to the words on the PC; on the Mac, right but slow (mflux 0.25.0) |
 | FIBO 2.0 Dev (`fibo-2.0`) | both | 50 (or 30) | ~410 s | 60–63 s | 17.9 GB | slow on the Mac; prose, not `--expand-prompt` |
 | FIBO 2.0 Turbo (`fibo-2.0-turbo`) | both | 4 | 21 s | 9 s | 17.4 GB | Dev's picture in a twentieth of the time on the Mac, a sixth on the PC; the Edit Turbo checkpoint as a generator |
 | Ideogram 4 (`ideogram-4`, 8-bit) | mflux | 20 (12 or 48) | 57 s at 512² (0.22) | – | 30.4 GB | a typography model; garbles lettering from prose; gated |
 | Ideogram 4.6 (`ideogram-4.6`) | ComfyUI | 12 | – | 15 s | – | reads prose: lettering right, people and props where asked; its magic prompt left out (it made up people, signs and colours); gated, non-commercial licence |
 
-At 832×1216, wall clock from cache including the model load, unless it says otherwise. The Mac's on mflux 0.24.0 with `--low-ram` (2026-10-27), except FLUX.2 Klein 4B (1024², 0.22), Z-Image (1216×832, 0.22) and Ideogram 4. The PC's are from cold on ComfyUI 0.43.2 with Comfy Kitchen's int8 attention, which takes 8–19% off sampling (2026-11-01), Ollama unloaded. FIBO 2.0 Dev's prose time on the Mac was taken beside a download; with its VLM it took 505 s. Each model's trials: [research/image-models.md](research/image-models.md).
+At 832×1216, wall clock from cache including the model load, unless it says otherwise. The Mac's on mflux 0.24.0 with `--low-ram` (2026-10-27; Qwen-Image 2.1, its Turbo and Viggle within a second on 0.25.0), except MOSS-Image (0.25.0, 2026-12-19), FLUX.2 Klein 4B (1024², 0.22), Z-Image (1216×832, 0.22) and Ideogram 4. The PC's are from cold on ComfyUI 0.43.2 with Comfy Kitchen's int8 attention, which takes 8–19% off sampling (2026-11-01), Ollama unloaded. FIBO 2.0 Dev's prose time on the Mac was taken beside a download; with its VLM it took 505 s. Each model's trials: [research/image-models.md](research/image-models.md).
 
 ### Editing a picture
 
 | Edit model | Backend | Time | Notes |
 |---|---|---|---|
-| Qwen-Image 2.1 Edit | mflux (`-q 8 --low-ram`) | ~3 min at 1216×832, 15.1 GB peak | the instruction must describe the result ("an open right hand…"), not ask for a fix; to change what's there, say so ("Replace the tin cup with…"): given only the new thing, a dark area barely changes (2026-12-04) |
-| Qwen-Image 2.1 Turbo Edit | mflux (`-q 8 --low-ram`) | ~47 s at 832×1216, 13.5 GB peak | 8 steps; tried only on a plain test picture (2026-10-31) |
+| Qwen-Image 2.1 Edit | mflux (`-q 8 --low-ram`) | ~77 s at 832×1216, 13.3 GB peak (mflux 0.25.0, with its step cache) | the instruction must describe the result ("an open right hand…"), not ask for a fix; to change what's there, say so ("Replace the tin cup with…"): given only the new thing, a dark area barely changes (2026-12-04) |
+| Qwen-Image 2.1 Turbo Edit | mflux (`-q 8 --low-ram`) | ~43 s at 832×1216, 12.8 GB peak (mflux 0.25.0) | 8 steps; tried only on a plain test picture (2026-10-31) |
 | Qwen-Image 2.1 Edit | ComfyUI | 24 s | a smaller, cleaner result than FLUX.3's; missed one tankard in three |
 | Qwen-Image 2.1 Turbo Edit | ComfyUI | 16 s | the base edit model's results in two thirds of the time, as good in a check of six edits (2026-11-01) |
 | FLUX.3 Klein edit | ComfyUI | 16 s | told where by a box as well as the mask, or it paints elsewhere |
@@ -109,7 +109,7 @@ The face pass ([ADR 0045](adr/0045-faces-are-repainted-from-a-reference-sheet.md
 
 ### Upscaler
 
-**SeedVR2 7B** (`seedvr2-7b`; 3B in **Settings → Upscaler**), to 2048 px on the long side. On the Mac (mflux, `--low-ram`): 57 s and 20.1 GB peak from 1024² (0.22). On the PC (ComfyUI, fp8, colour correction `lab`): 11–14 s from 832×1216, about 5× the Mac, and **Settings → Upscale with** can send a Mac's upscales there.
+**SeedVR2 7B** (`seedvr2-7b`; 3B in **Settings → Upscaler**), to 2048 px on the long side. On the Mac (mflux 0.25.0, `--low-ram`): 34 s and 19.8 GB peak from 832×1216 (87 s on 0.24.0). On the PC (ComfyUI, fp8, colour correction `lab`): 11–14 s from 832×1216, about 2.5× as fast as the Mac, and **Settings → Upscale with** can send a Mac's upscales there.
 
 ## Voices
 
@@ -157,9 +157,9 @@ Evidence: [research/music-models.md](research/music-models.md), and the clips in
 ## Memory
 
 - **A heavy job unloads the Text Model on the machine it runs on** (a render, an upscale, a 3D scene or figure, a voice from a heavy engine): a render beside the 18 GB 26B pushed the 48 GB Mac into swap and took 6× as long ([ADR 0013](adr/0013-unload-the-text-model-on-the-job-machine.md)).
-- **`--low-ram` is on for every mflux render and upscale**: it cut every peak by 2–27 GB, slowed no render, and cost SeedVR2 about 25%.
+- **`--low-ram` is on for every mflux render and upscale**: it cut every peak by 2–27 GB, slowed no render, and cost SeedVR2 about 25% (on mflux 0.22).
 - **Quantize converts as the model loads**; no quantized copies are saved. The pre-quantized repos (Z-Image, Ming-Image, Ideogram 4) are mflux-community's.
-- **The heaviest on the Mac**: Krea 2 (34 GB), Ideogram 4 (30 GB), MOSS-Image (27 GB). Close everything else for those.
+- **The heaviest on the Mac**: Krea 2 (34 GB), Ideogram 4 (30 GB), Boogu (25 GB). Close everything else for those.
 - **On the PC** ComfyUI fills the 12 GB card for every model; the 16 GB of RAM held for MOSS-Image and Ming-Image with ~2 GB to spare, with Ollama unloaded.
 - **The voice service** unloads its model after a minute unused, and frees its working memory after every request.
 - Python's version (3.11 against 3.14) made no difference to memory or speed: the work runs in MLX on the GPU.

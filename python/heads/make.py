@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.14,<3.15"
 # dependencies = [
-#   "mflux==0.24.0",
+#   "mflux==0.25.0",
 #   "pillow",
 # ]
 # [tool.uv]
@@ -21,7 +21,7 @@ and prints a line of JSON on stdout: {"replies": <the model's answers, as writte
 `--quantize` (8 by default, as an edit loads) quantizes the weights as they load. Only the text
 encoder is read: MLX loads lazily, so the transformer and VAE never are. `--size` is how large a copy
 of the picture it's shown, in pixels squared: mflux's own 512 unless told. mflux keeps the model's
-own version, the same as the `mflux` tool the app renders with (0.24.0).
+own version, the same as the `mflux` tool the app renders with (0.25.0).
 
 Measured 2026-11-25 on the Mac (M5 Pro, 48 GB): 7–9 s an answer, about 21 s with Python starting
 and the model loading, MLX's peak 10.8 GB.

@@ -2,6 +2,24 @@
 
 Newest first. The procedure is in [mflux-upgrade.md](../mflux-upgrade.md). mflux runs on the Apple Silicon Mac only.
 
+## 0.25.0 — Mac, 2026-12-19
+
+Upgraded from 0.24.0 with `uv tool install --upgrade --managed-python --python 3.14 mflux`: 55 commands, with MLX 0.32.5 (from 0.32.4), transformers 5.24.1, opencv-python 5.1.0.95 and filelock 4.7.0 (4.3.0 is the new minimum). No change to the install command. 0.24.0 was measured first, then the same bench ran on 0.25.0: [bench/mflux-0.25](../bench/mflux-0.25/README.md).
+
+**What came of it:**
+
+- **SeedVR2 7B is 2.6× as fast** (87 → 34 s from 832×1216, 23.1 → 19.8 GB), and Qwen-Image 2.1's edits 8–14% faster in up to 2 GB less (the release bounds the reference pictures' memory, and the step cache now estimates skipped steps rather than copying them). Qwen-Image 2.1, its Turbo and Viggle are within a second. The pictures look the same.
+- **MOSS-Image draws**: the NaN on long prompts is fixed (#939), and it loads lazily, so its peak is 16.1 GB, from 26.8 ([image-models.md](image-models.md#moss-image-on-mflux-0250-2026-12-19-mac-it-draws)).
+- **Cancel needed a fix**: once its model has loaded, mflux now finishes the step it's on before it stops for a SIGTERM (#1029), 1.8 s on Qwen-Image 2.1 and 4.8 s on FIBO 2.0 Dev in the bench. The app throws a cancelled picture away, so it now kills mflux outright (SIGKILL), on Cancel and when the server stops: 0.13–0.15 s. Only mflux: a tool run through `uv` must still get SIGTERM, or its Python would run on.
+- **The head finder** (`python/heads/`) moved to 0.25.0 too, its lock changing nothing else; it found the head in the bench's picture.
+- **Checked besides**: one picture each, by eye, from FLUX.3 Klein, Krea 2 + LoRA, FIBO 2.0 Turbo, Iris-3B and its Turbo, Anima Turbo and Aesthetic, Ming-Image, and FLUX.3's and FIBO Turbo's edits; a MOSS-Image render and a Cancel through the running app. Not checked: the models not downloaded here (FLUX.2 Klein, Z-Image, ERNIE, Boogu, Ideogram 4), a whole FIBO 2.0 Dev render, its edit, SeedVR2 3B, and the app's whole face pass.
+
+**No change for the app**: without `--quantize`, or with it, a built-in name now loads an mflux-community copy sized to the Mac (#978, #1039), but the app always names its repo, which is used as given (`PrequantizedResolution`). Qwen-Image 2.1's VAE now decodes in row strips, like the others.
+
+**Still open**: Ming-Image is 0.1 only; Qwen-Image 2.1 Turbo still loads its text encoder from its own repo. Ideogram 4.6 is in, for renders and edits: not downloaded or tried yet ([open-threads.md](../open-threads.md)).
+
+**Not taken up**: `--ssd-stream` (MOSS-Image, Z-Image Turbo, Qwen-Image 2.1) is for Macs with less memory than the model, and refuses Quantize; SenseNova-U1.5-8B-MoT (Apache-2.0, 35 GB, 50 steps with CFG or 8 with its LoRA) and DreamLite (non-commercial research only) not tried; training, and the `--small-text-encoder`s.
+
 ## 0.24.0 — Mac, 2026-10-27 to 2026-11-02
 
 **What came of it** (closed 2026-11-02):

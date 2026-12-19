@@ -199,9 +199,9 @@ export const MFLUX_MODELS: readonly MfluxModel[] = [
     command: 'mflux-generate-moss-image',
     // OpenMOSS's instruction-tuned checkpoint (Apache-2.0) from mflux-community's bf16 copy (26.2 GB,
     // fetched on first use); Settings' Quantize converts it as it loads. Real CFG, so two passes a step.
-    // mflux's own 50 steps and guidance 3 (the model card's), not yet judged: mflux 0.24.0's text
-    // encoder returns NaN (a black picture) for prompts over ~200 tokens, so wait for the release with
-    // the fix (docs/open-threads.md, "MOSS-Image on mflux").
+    // mflux's own 50 steps and guidance 3 (the model card's): cleaner and better lit than ComfyUI's
+    // 25 at 2.5, in twice the time (240 s; docs/research/image-models.md). It needs mflux 0.25: 0.24's
+    // text encoder made a black picture of any prompt over ~200 tokens.
     model: 'mflux-community/moss-image-sft-mflux-bf16',
     baseModel: 'moss-image-sft',
     defaultSteps: 50,
