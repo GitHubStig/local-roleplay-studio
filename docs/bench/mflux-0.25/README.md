@@ -43,6 +43,13 @@ The same prompt, which rendered black on 0.24.0. bf16, `--low-ram`, 16.09 GB pea
 
 Steps and guidance changed together, so which of them does it isn't known.
 
+## FIBO 2.0 Dev, 0.25.0
+
+Its 50 steps in full, once each, with no 0.24.0 run beside them:
+
+- **Render**: 437 s, 17.72 GB peak. All that was asked for, in sharp detail, though nearer a photograph than the oil painting in the prompt.
+- **Edit** ("A man in a dark green leather coat.", the whole picture, at 8 bits): 1,011 s, about 20 s a step, 11.06 GB peak. The coat right, and the man, his pose and the room kept. Edit Turbo made the same edit well in the smoke check, at 4 steps.
+
 ## 0.24.0, the baseline
 
 | Case | Times | Peak MLX memory |

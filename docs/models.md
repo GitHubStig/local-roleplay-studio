@@ -78,12 +78,12 @@ Details, and when to count again: [research/image-models.md](research/image-mode
 | Ming-Image 0.1 Design (`ming-image`) | both | 12 | 41–43 s | 17 s | 18.5 GB | a design model: lettering right; a signature mark on the PC; goes once mflux runs 0.2 |
 | Ming-Image 0.2 Design (`ming-image-0.2`) | ComfyUI | 12 | – | 17 s | – | 0.1 with better lighting and depth, the same speed and memory; lettering right; the signature mark stays |
 | MOSS-Image (`moss-image`) | both | 50 on mflux, 25 on ComfyUI | 240 s | 26–28 s | 16.1 GB | the closest to the words on the PC; on the Mac, right but slow (mflux 0.25.0) |
-| FIBO 2.0 Dev (`fibo-2.0`) | both | 50 (or 30) | ~410 s | 60–63 s | 17.9 GB | slow on the Mac; prose, not `--expand-prompt` |
+| FIBO 2.0 Dev (`fibo-2.0`) | both | 50 (or 30) | 437 s | 60–63 s | 17.7 GB | slow on the Mac; prose, not `--expand-prompt` |
 | FIBO 2.0 Turbo (`fibo-2.0-turbo`) | both | 4 | 21 s | 9 s | 17.4 GB | Dev's picture in a twentieth of the time on the Mac, a sixth on the PC; the Edit Turbo checkpoint as a generator |
 | Ideogram 4 (`ideogram-4`, 8-bit) | mflux | 20 (12 or 48) | 57 s at 512² (0.22) | – | 30.4 GB | a typography model; garbles lettering from prose; gated |
 | Ideogram 4.6 (`ideogram-4.6`) | ComfyUI | 12 | – | 15 s | – | reads prose: lettering right, people and props where asked; its magic prompt left out (it made up people, signs and colours); gated, non-commercial licence |
 
-At 832×1216, wall clock from cache including the model load, unless it says otherwise. The Mac's on mflux 0.24.0 with `--low-ram` (2026-10-27; Qwen-Image 2.1, its Turbo and Viggle within a second on 0.25.0), except MOSS-Image (0.25.0, 2026-12-19), FLUX.2 Klein 4B (1024², 0.22), Z-Image (1216×832, 0.22) and Ideogram 4. The PC's are from cold on ComfyUI 0.43.2 with Comfy Kitchen's int8 attention, which takes 8–19% off sampling (2026-11-01), Ollama unloaded. FIBO 2.0 Dev's prose time on the Mac was taken beside a download; with its VLM it took 505 s. Each model's trials: [research/image-models.md](research/image-models.md).
+At 832×1216, wall clock from cache including the model load, unless it says otherwise. The Mac's on mflux 0.24.0 with `--low-ram` (2026-10-27; Qwen-Image 2.1, its Turbo and Viggle within a second on 0.25.0), except MOSS-Image and FIBO 2.0 Dev (0.25.0, 2026-12-19), FLUX.2 Klein 4B (1024², 0.22), Z-Image (1216×832, 0.22) and Ideogram 4. The PC's are from cold on ComfyUI 0.43.2 with Comfy Kitchen's int8 attention, which takes 8–19% off sampling (2026-11-01), Ollama unloaded. FIBO 2.0 Dev with its VLM took 505 s (0.24.0). Each model's trials: [research/image-models.md](research/image-models.md).
 
 ### Editing a picture
 
@@ -97,7 +97,7 @@ At 832×1216, wall clock from cache including the model load, unless it says oth
 | FIBO 2.0 Dev Edit | ComfyUI | 122 s | |
 | FIBO 2.0 Edit Turbo | ComfyUI | 13–14 s | about Dev Edit's result in a tenth of the time |
 | Ideogram 4.6 Edit | ComfyUI | ~18 s | keeps ~90% of an unpainted picture exactly (its Snapback puts back what didn't change), where the others redraw it all a little; a change in a dark area is put back too unless painted; barely changes expressions |
-| FIBO 2.0 Dev Edit | mflux (`--low-ram`) | not timed at its 50 steps (8 took 151 s, 18.8 GB peak) | repaints outside the mask, so the app pastes the rest back |
+| FIBO 2.0 Dev Edit | mflux (`-q 8 --low-ram`) | ~17 min at 832×1216, 11.1 GB peak (mflux 0.25.0): its Edit Turbo takes 41 s | repaints outside the mask, so the app pastes the rest back |
 | FIBO 2.0 Edit Turbo | mflux (`--low-ram`) | 41 s at 832×1216 | 4 steps; pasted back like Dev Edit's; one edit tried (2026-11-02) |
 | FLUX.3 Klein Edit | mflux (`--low-ram`) | 80 s at 832×1216 | 16 steps; no mask on mflux, only the box in its prompt, so it repaints the whole picture and the app pastes it back; what it draws is sized to the painted area (four edits, 2026-11-02) |
 

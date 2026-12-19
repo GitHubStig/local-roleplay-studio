@@ -7,6 +7,7 @@
  *   deno run -A docs/bench/mflux-0.25/run.ts <label> cancel   how long Cancel takes mid-render
  *   deno run -A docs/bench/mflux-0.25/run.ts <label> moss     MOSS-Image: steps and guidance, two seeds
  *   deno run -A docs/bench/mflux-0.25/run.ts <label> smoke    the other cached models, once, not timed
+ *   deno run -A docs/bench/mflux-0.25/run.ts <label> fibo     FIBO 2.0 Dev, a full render and edit, once
  *
  * Pictures, logs and `results.jsonl` go to `out/<label>/`. `out/inputs/mask.png` (the face, white)
  * and `out/inputs/view.png` (the sheet's third view) are cut by hand after `setup`.
@@ -197,6 +198,14 @@ if (label === 'setup') {
         name: model,
       }, signal))
   }
+} else if (only[0] === 'fibo') {
+  const dir = join(HERE, 'out', label)
+  await Deno.mkdir(dir, { recursive: true })
+  const dev = render('fibo-2.0')
+  await timed(dir, dev.name, 1, dev.command, dev.args(join(dir, `${dev.name}-1.png`)))
+  const coat = edit('fibo-edit-whole', 'fibo-2.0-dev-edit', 'A man in a dark green leather coat.')
+  const output = join(dir, `${coat.name}-1.png`)
+  await timed(dir, coat.name, 1, 'mflux-generate-fibo2-edit', coat.args(output))
 } else if (only[0] === 'moss') {
   const dir = join(HERE, 'out', label)
   await Deno.mkdir(dir, { recursive: true })
