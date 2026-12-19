@@ -50,6 +50,10 @@ Its 50 steps in full, once each, with no 0.24.0 run beside them:
 - **Render**: 437 s, 17.72 GB peak. All that was asked for, in sharp detail, though nearer a photograph than the oil painting in the prompt.
 - **Edit** ("A man in a dark green leather coat.", the whole picture, at 8 bits): 1,011 s, about 20 s a step, 11.06 GB peak. The coat right, and the man, his pose and the room kept. Edit Turbo made the same edit well in the smoke check, at 4 steps.
 
+## The app's face pass, 0.25.0
+
+`twoPasses` once, as the app runs it, with Qwen-Image 2.1 Turbo Edit on the same picture and sheet: 71 s, 22 of them finding the head and 49 repainting it. The face took the sheet's likeness with his eyes still closed, the light and pipe kept and no seam showing; the cut on his cheek faded, as the sheet has only a faint one.
+
 ## 0.24.0, the baseline
 
 | Case | Times | Peak MLX memory |

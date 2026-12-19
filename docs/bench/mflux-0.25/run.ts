@@ -8,6 +8,7 @@
  *   deno run -A docs/bench/mflux-0.25/run.ts <label> moss     MOSS-Image: steps and guidance, two seeds
  *   deno run -A docs/bench/mflux-0.25/run.ts <label> smoke    the other cached models, once, not timed
  *   deno run -A docs/bench/mflux-0.25/run.ts <label> fibo     FIBO 2.0 Dev, a full render and edit, once
+ *   deno run -A docs/bench/mflux-0.25/run.ts <label> faces    the app's face pass, once, with Turbo Edit
  *
  * Pictures, logs and `results.jsonl` go to `out/<label>/`. `out/inputs/mask.png` (the face, white)
  * and `out/inputs/view.png` (the sheet's third view) are cut by hand after `setup`.
@@ -16,6 +17,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { editArgs, mfluxArgs, mfluxImageGenerator, upscaleArgs } from '../../../server/images/mflux/mflux.ts'
 import { findMfluxModel } from '../../../server/images/mflux/models.ts'
+import { twoPasses } from '../../../server/faces/facePass.ts'
+import { headFinder } from '../../../server/heads/heads.ts'
+import { mfluxAskPicture } from '../../../server/heads/mflux.ts'
+import type { SessionStore } from '../../../server/session.ts'
+import type { Session, SheetPicture } from '../../../shared/session.ts'
 import { DEFAULT_SETTINGS } from '../../../server/settings.ts'
 import type { EditModel } from '../../../shared/images.ts'
 
@@ -198,6 +204,47 @@ if (label === 'setup') {
         name: model,
       }, signal))
   }
+} else if (only[0] === 'faces') {
+  // `faces/` holds `picture.png`, `sheet.png`, and the sheet's views, `view1.png` to `view3.png`,
+  // each with its mirror image, `view1-mirrored.png`…
+  const dir = join(HERE, 'out', label, 'faces')
+  const editModel = 'qwen-image-2.1-turbo-edit'
+  const views = [1, 2, 3].map((n) => `view${n}.png`)
+  const made = {
+    file: 'sheet.png',
+    views,
+    mirrored: views.map((v) => v.replace('.png', '-mirrored.png')),
+    imageModel: '',
+    createdAt: '',
+  } as unknown as SheetPicture
+  const way = twoPasses({
+    store: { dir: () => dir } as unknown as SessionStore,
+    imageGenerator: mfluxImageGenerator(),
+    heads: headFinder(mfluxAskPicture({ editModel: () => Promise.resolve(editModel) })),
+    settings: () => Promise.resolve({ ...DEFAULT_SETTINGS, faceEditModel: editModel }),
+    backendOf: () => Promise.resolve({ id: 'here', kind: 'here', address: '' }),
+  })
+  const started = performance.now()
+  const done = await way.repaint(
+    {
+      session: { id: 'bench' } as Session,
+      index: 0,
+      file: 'picture.png',
+      seed: SEED,
+      sheets: [{
+        subject: 'Kael',
+        identity:
+          'a 42-year-old man with a lean, rigid build, weathered tanned skin marked by old scars, short unkempt brown hair, and a scarred, angular face with tired, piercing eyes',
+        made,
+      }],
+      expression: 'Kael has his eyes closed and a tight, clenched jaw.',
+    },
+    () => {},
+    new AbortController().signal,
+  )
+  const seconds = Math.round((performance.now() - started) / 100) / 10
+  console.log(JSON.stringify({ name: 'faces', seconds, done }))
+  Deno.exit(0)
 } else if (only[0] === 'fibo') {
   const dir = join(HERE, 'out', label)
   await Deno.mkdir(dir, { recursive: true })
