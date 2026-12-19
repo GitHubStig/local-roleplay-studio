@@ -140,8 +140,36 @@ Not tried then: other seeds and pictures, several painted areas, reference pictu
 - **The expression goes to the sheet's**: his fear became a glare at both seeds, and his smile faded at one of two. Keeping the moment is why the face pass is a pass of its own (ADR 0045), so it isn't the default.
 - **Starting part-way from the render didn't help**: with the first one or two of its 12 steps skipped (`SplitSigmas`, the render's latent), three pictures at two seeds each came out much as from noise. Skipping more, its magic prompt, and other wordings are untried.
 - **Offered as a choice** (the owner, the same day; `EDIT_MODELS`' `faces`, with a note of what it can change), from noise always. Through the app from the Mac, with edits set to the Mac's mflux, the pass went to the PC's ComfyUI by itself: two faces in 38 s, after 27 s finding the heads. On the cases left, two seeds each on the PC: Elara's tears kept on 4 of 4; a cut just made kept on 4 of 4, an earlier edit's cap on 2 of 4 (the Turbo kept 4); the Lantern of Vael took its sheet's shape on 4 of 4 with no face in its glass, but lost its glow on all and shrank where it was held.
-- **mflux has it on its main branch** ([#1037](https://github.com/mflux-community/mflux/pull/1037), text to image and editing, merged 2026-12-17), in no release yet (0.24.0 is the latest). Once one has it, it can run on the Mac ([open threads](../open-threads.md)).
+- **On the Mac since 2026-12-19**, with mflux 0.25.0: the next section.
 - **It turns a head to the view it's given**: Elara turned the wrong way at one seed, from a view of the wrong side ([the head finder's mistake](people-in-pictures.md#which-side-a-head-faces-2026-12-18)); with the right one she didn't.
+
+## Ideogram 4.6 on the Mac (2026-12-19)
+
+The Mac (M5 Pro, 48 GB, mflux 0.25.0, `--low-ram`, 12 steps, Ollama unloaded) beside the PC (RTX 4070, ComfyUI, int8), through the app's own arguments, by eye at full size. Scripts and how to run them: [bench/ideogram-4.6](../bench/ideogram-4.6/README.md).
+
+**Taken up** as `ideogram-4.6` and `ideogram-4.6-edit` on mflux, from [OsaurusAI's 8-bit copy](https://huggingface.co/OsaurusAI/Ideogram-4.6-dev-mflux-8bit), and Ideogram 4 removed (the owner).
+
+| | Time | Peak (footprint) |
+|---|---|---|
+| PC, int8 | 16–19 s | not measured |
+| Mac, full weights (bf16) | 65–76 s; 158 and 144 s for two, cause unknown | 35–36 GB |
+| Mac, mflux's own 8-bit, converted as it loads | 56–68 s | 23 GB |
+| Mac, OsaurusAI's 8-bit copy (the sign, twice) | 55–58 s | 20 GB |
+
+- **Renders hold up**: the bench tavern's three scenes (a sign, one man, two people) at seed 42 as good as the PC's, "THE DROWNED LANTERN" spelled right in all.
+- **8-bit is as good as the full weights** in those and in nine Scenarios' styles: faces, hands, lettering and style alike, some nearly the same picture, the rest as different as another seed's. It saves memory, not time.
+- **It adds people**, on both machines: a fourth in a scene of three, a second Red beside the wolf, a second tiger. At seed 42, in two of the nine scenes on the PC, five on the Mac at full weights and four at 8-bit; those five scenes again at seed 7, two on the PC and one on the Mac, so 4 of 10 and 5 of 10. The scenes were picked for having gone wrong, so the usual rate is lower. The one with three people went wrong every time. MOSS-Image had the number right in all nine at seed 42.
+- **The 8-bit copy isn't quite mflux's own conversion**: the text encoder is the same, and 504 of the transformer's 529 tensors; 25 differ, 23 of them in under 300 of 9.4 million values, the other two (the timestep's) in more, about as near the full weights. The sign came out the same by eye, not pixel for pixel. `mlx-community/Ideogram-4.6-dev-8bit` matches mflux in all 25, so it may be the exact one (the rest not checked). mflux-community has none yet.
+
+**Edits**, seed 42, one picture each: 71–79 s and 26–27 GB on the Mac, 18–23 s on the PC.
+
+- **A sign's words changed**: right on both, the letters a little rougher on the Mac; 85% of the picture left exactly, 88% on the PC.
+- **A brown coat made dark green, unpainted**: only partly green on both, as the snapback puts a dark area back. **Painted**: nearly the whole coat on the Mac, one cuff left brown and a faint pale patch at the area's edge; on the PC the sleeves stayed brown. mflux's edit takes no mask, so it runs with `--no-snapback` and the app pastes the rest back.
+- **A face from a sheet's view**: a good likeness on both, with a line across the neck on the PC and none seen on the Mac; but closed eyes came out open on both, as the sheet has them. So it stays a choice, not the default.
+
+**Through the app** (the public tavern as a one-Frame Storyboard with reference sheets, seed 7, all on mflux): a render in 61 s, with both people right; a painted edit in 73 s, the shirt green inside the area and everything outside it as it was; and a face pass of two people in 203 s, 41 of them finding the heads. Both faces blended in with no seam seen, Kael's anxious look kept, though his head turned a little further to the side.
+
+Not tried: longer prompts than these, other sizes, and the 8-bit copy in the nine styles (they ran on mflux's own conversion).
 
 ## Krea 2 on ComfyUI with an RTX 4070 (2026-11-01)
 

@@ -102,10 +102,10 @@ const options: api.SettingsOptions = {
         float16: true,
       },
       {
-        id: 'ideogram-4',
-        label: 'Ideogram 4',
-        defaultSteps: 20,
-        stepChoices: [12, 20, 48],
+        id: 'fibo-2.0',
+        label: 'FIBO 2.0 Dev',
+        defaultSteps: 50,
+        stepChoices: [50, 30],
         stepCache: false,
         quantize: false,
         float16: false,
@@ -485,13 +485,13 @@ describe('SettingsView', () => {
   it('offers only the steps a model has presets for, picked from a list', async () => {
     const wrapper = await mountSettings()
     await flushPromises()
-    await wrapper.find('[data-image-model]').setValue('ideogram-4')
+    await wrapper.find('[data-image-model]').setValue('fibo-2.0')
     const choices = () => wrapper.find('[data-step-choices]')
     const select = () => choices().element as HTMLSelectElement
-    expect(choices().findAll('option').map((o) => o.text())).toEqual(['12', '20', '48'])
-    expect([select().value, select().disabled]).toEqual(['20', false])
-    await choices().setValue('12')
-    expect(select().value).toBe('12')
+    expect(choices().findAll('option').map((o) => o.text())).toEqual(['50', '30'])
+    expect([select().value, select().disabled]).toEqual(['50', false])
+    await choices().setValue('30')
+    expect(select().value).toBe('30')
     // One preset only: shown, not chosen.
     await wrapper.find('[data-image-model]').setValue('qwen-image-2.1-viggle')
     expect([select().value, select().disabled]).toEqual(['6', true])

@@ -16,7 +16,7 @@ Upgraded from 0.24.0 with `uv tool install --upgrade --managed-python --python 3
 
 **No change for the app**: without `--quantize`, or with it, a built-in name now loads an mflux-community copy sized to the Mac (#978, #1039), but the app always names its repo, which is used as given (`PrequantizedResolution`). Qwen-Image 2.1's VAE now decodes in row strips, like the others.
 
-**Still open**: Ming-Image is 0.1 only; Qwen-Image 2.1 Turbo still loads its text encoder from its own repo. Ideogram 4.6 is in, for renders and edits: not downloaded or tried yet ([open-threads.md](../open-threads.md)).
+**Still open**: Ming-Image is 0.1 only; Qwen-Image 2.1 Turbo still loads its text encoder from its own repo. Ideogram 4.6, in for renders and edits, was taken up the same day, in Ideogram 4's place ([image-models.md](image-models.md#ideogram-46-on-the-mac-2026-12-19)).
 
 **Not taken up**: `--ssd-stream` (MOSS-Image, Z-Image Turbo, Qwen-Image 2.1) is for Macs with less memory than the model, and refuses Quantize; SenseNova-U1.5-8B-MoT (Apache-2.0, 35 GB, 50 steps with CFG or 8 with its LoRA) and DreamLite (non-commercial research only) not tried; training, and the `--small-text-encoder`s.
 

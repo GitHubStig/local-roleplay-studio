@@ -12,7 +12,7 @@ uv tool install --managed-python --python 3.14 mflux
 
 On first use, mflux downloads the selected model and any associated files from Hugging Face into `~/.cache/huggingface`. The app reports the download while it is happening; subsequent renders use the cached files. You can let the first render in the app do this—there is no separate preload step. If you want to fetch a model before starting a Session, render one image with that model in a temporary Session; the downloaded files stay in the cache.
 
-Some models are gated. For Ideogram 4, accept the model's terms on Hugging Face and sign in on the Mac with `hf auth login` before the first render. Other models may have their own licenses; check the model card before use.
+Some models are gated: accept the model's terms on Hugging Face and sign in with `hf auth login` before downloading. Ideogram 4.6's files for ComfyUI are; the 8-bit copy mflux uses on the Mac isn't. Other models may have their own licenses; check the model card before use.
 
 ## ComfyUI
 

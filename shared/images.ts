@@ -129,15 +129,14 @@ export const EDIT_MODELS = [
   {
     id: 'ideogram-4.6-edit',
     label: 'Ideogram 4.6 Edit',
-    backends: ['comfyui'],
+    backends: ['mflux', 'comfyui'],
     // Always from noise, as its template edits: started part-way it kept no more of the expression
-    // (2026-12-18, docs/research/image-models.md). mflux has it on its main branch since 2026-12-17
-    // (mflux-community/mflux#1037): add 'mflux' above once a release does.
+    // (2026-12-18, docs/research/image-models.md).
     faces: {
       strength: 1,
       again: 1,
       note:
-        'The closest likeness, in the scene’s own light, but it can change an expression (a look of fear became a glare) and paint out what an earlier edit added. On a ComfyUI only, until mflux has Ideogram 4.6.',
+        'The closest likeness, in the scene’s own light, but it can change an expression (a look of fear became a glare) and paint out what an earlier edit added.',
     },
     // Its Snapback puts back what the edit didn't change: a change in a dark area (a dark dress
     // to dark green) can be put back too, unless painted (2026-12-10, the PC).

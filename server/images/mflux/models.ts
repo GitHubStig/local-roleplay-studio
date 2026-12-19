@@ -310,22 +310,17 @@ export const MFLUX_MODELS: readonly MfluxModel[] = [
     args: ['--flatten-alpha'],
   },
   {
-    id: 'ideogram-4',
-    label: 'Ideogram 4 (8-bit)',
-    command: 'mflux-generate-ideogram4',
-    // mflux's saved 8-bit copy of the FP8 checkpoint: the same size, without dequantizing FP8 at
-    // every step. Gated: accept its terms on Hugging Face and sign in (`hf auth login`) first.
-    model: 'mflux-community/ideogram-4-mflux-q8',
-    baseModel: 'ideogram-4-fp8',
+    id: 'ideogram-4.6',
+    label: 'Ideogram 4.6 (8-bit)',
+    command: 'mflux-generate-ideogram4.6',
+    // OsaurusAI's saved 8-bit copy (18.8 GB, non-commercial licence, not gated), nearly mflux's own
+    // conversion, which looked as good as the full weights in 12 scenes: a 20 GB peak, not the 35 of
+    // Ideogram's own gated repo (docs/research/image-models.md). mflux-community has none yet (2026-12-19).
+    model: 'OsaurusAI/Ideogram-4.6-dev-mflux-8bit',
+    baseModel: 'ideogram-4.6-dev',
     preQuantized: true,
-    // A preset sets the steps, the guidance schedule and when the steps fall (mflux's
-    // `Ideogram4Scheduler.PRESETS`); mflux ignores `--steps`. The turbo one also shifts the steps.
-    defaultSteps: 20,
-    stepPresets: [
-      { steps: 12, args: ['--preset', 'V4_TURBO_12'] },
-      { steps: 20, args: ['--preset', 'V4_DEFAULT_20'] },
-      { steps: 48, args: ['--preset', 'V4_QUALITY_48'] },
-    ],
+    // The schedule it was distilled for, as on ComfyUI; no guidance.
+    defaultSteps: 12,
   },
 ]
 

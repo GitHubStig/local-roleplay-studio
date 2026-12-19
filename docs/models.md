@@ -49,7 +49,7 @@ Workarounds the benches showed were needed. Check each again when the Text Model
 Every Image Model reads the nine aspects in the same order (subject and identity → pose → expression → camera → clothing → environment → lighting → color → art style). A Chain's Image Prompt is nine sentences; a Storyboard Frame's or a Roleplay picture's is the Look's identity of each person shown, the seven sentences the Text Model wrote for that Frame, then the Look's art style, so it grows with each person in it ([CONTEXT.md](../CONTEXT.md), "Image Prompt"). The style comes last, so a model that cuts the prompt loses the style first.
 
 - **ComfyUI cuts nothing**: every text encoder the app uses there reads the whole prompt (ComfyUI 0.41.1).
-- **mflux cuts at a fixed length** (counted on mflux 0.22, template included): FLUX.2 Klein 4B and 9B and Z-Image (Turbo and full) at **512 tokens**, which the longest Roleplay pictures (~520) already pass; Krea 2 and Boogu at 1024; Qwen-Image 2.1 (and its Viggle Turbo) and ERNIE at 2048; Ming-Image not at all; Ideogram 4 fails past 2048 rather than cutting. Iris-3B and its Turbo at 300 (mflux's own setting, not counted; a longer prompt renders without an error). FLUX.3 Klein, MOSS-Image and FIBO 2.0 on mflux are not counted yet.
+- **mflux cuts at a fixed length** (counted on mflux 0.22, template included): FLUX.2 Klein 4B and 9B and Z-Image (Turbo and full) at **512 tokens**, which the longest Roleplay pictures (~520) already pass; Krea 2 and Boogu at 1024; Qwen-Image 2.1 (and its Viggle Turbo) and ERNIE at 2048; Ming-Image not at all; Ideogram 4.6's tokenizer is Ideogram 4's, which failed past 2048 rather than cutting (read in the code, not counted). Iris-3B and its Turbo at 300 (mflux's own setting, not counted; a longer prompt renders without an error). FLUX.3 Klein, MOSS-Image and FIBO 2.0 on mflux are not counted yet.
 - A Text Model's pictures run 140–380 words (about 1.7× more from Qwen3.8 than Gemma 4 26B), and the app enforces only the 280-character cap per sentence (`FIELD_LENGTH`, `server/roleplay/art.ts`).
 
 Details, and when to count again: [research/image-models.md](research/image-models.md#how-much-of-the-image-prompt-each-model-reads-2026-10-09).
@@ -81,10 +81,9 @@ Details, and when to count again: [research/image-models.md](research/image-mode
 | MOSS-Image Turbo (`moss-image-turbo`) | both | 4 | 16 s | 9.5 s | 16.1 GB (9.4 at 8-bit) | MOSS-Image with lvladikov's 4-step LoRA: as painterly, crisper, letters right; its seeds look more alike (2026-12-19) |
 | FIBO 2.0 Dev (`fibo-2.0`) | both | 50 (or 30) | 437 s | 60–63 s | 17.7 GB | slow on the Mac; prose, not `--expand-prompt` |
 | FIBO 2.0 Turbo (`fibo-2.0-turbo`) | both | 4 | 21 s | 9 s | 17.4 GB | Dev's picture in a twentieth of the time on the Mac, a sixth on the PC; the Edit Turbo checkpoint as a generator |
-| Ideogram 4 (`ideogram-4`, 8-bit) | mflux | 20 (12 or 48) | 57 s at 512² (0.22) | – | 30.4 GB | a typography model; garbles lettering from prose; gated |
-| Ideogram 4.6 (`ideogram-4.6`) | ComfyUI | 12 | – | 15 s | – | reads prose: lettering right, people and props where asked; its magic prompt left out (it made up people, signs and colours); gated, non-commercial licence |
+| Ideogram 4.6 (`ideogram-4.6`; 8-bit on mflux) | both | 12 | 55–58 s | 15 s | 19.1 GB | reads prose: lettering right, props where asked, but it adds people: in 9 of 20 pictures of five crowded scenes, on both machines alike; its magic prompt left out (it made up people, signs and colours); non-commercial licence, gated for ComfyUI |
 
-At 832×1216, wall clock from cache including the model load, unless it says otherwise. The Mac's on mflux 0.24.0 with `--low-ram` (2026-10-27; Qwen-Image 2.1, its Turbo and Viggle within a second on 0.25.0), except MOSS-Image, its Turbo and FIBO 2.0 Dev (0.25.0, 2026-12-19), FLUX.2 Klein 4B (1024², 0.22), Z-Image (1216×832, 0.22) and Ideogram 4. The PC's are from cold on ComfyUI 0.43.2 with Comfy Kitchen's int8 attention, which takes 8–19% off sampling (2026-11-01), Ollama unloaded. FIBO 2.0 Dev with its VLM took 505 s (0.24.0). Each model's trials: [research/image-models.md](research/image-models.md).
+At 832×1216, wall clock from cache including the model load, unless it says otherwise. The Mac's on mflux 0.24.0 with `--low-ram` (2026-10-27; Qwen-Image 2.1, its Turbo and Viggle within a second on 0.25.0), except MOSS-Image, its Turbo, FIBO 2.0 Dev and Ideogram 4.6 (0.25.0, 2026-12-19), FLUX.2 Klein 4B (1024², 0.22) and Z-Image (1216×832, 0.22). The PC's are from cold on ComfyUI 0.43.2 with Comfy Kitchen's int8 attention, which takes 8–19% off sampling (2026-11-01), Ollama unloaded. FIBO 2.0 Dev with its VLM took 505 s (0.24.0). Each model's trials: [research/image-models.md](research/image-models.md).
 
 ### Editing a picture
 
@@ -98,6 +97,7 @@ At 832×1216, wall clock from cache including the model load, unless it says oth
 | FIBO 2.0 Dev Edit | ComfyUI | 122 s | |
 | FIBO 2.0 Edit Turbo | ComfyUI | 13–14 s | about Dev Edit's result in a tenth of the time |
 | Ideogram 4.6 Edit | ComfyUI | ~18 s | keeps ~90% of an unpainted picture exactly (its Snapback puts back what didn't change), where the others redraw it all a little; a change in a dark area is put back too unless painted; barely changes expressions |
+| Ideogram 4.6 Edit | mflux (`--low-ram`, 8-bit) | 71–79 s at 832×1216, 27 GB peak | the same model and habits; 82–85% of an unpainted picture kept exactly; painted, it's pasted back by the app (four edits, 2026-12-19) |
 | FIBO 2.0 Dev Edit | mflux (`-q 8 --low-ram`) | ~17 min at 832×1216, 11.1 GB peak (mflux 0.25.0): its Edit Turbo takes 41 s | repaints outside the mask, so the app pastes the rest back |
 | FIBO 2.0 Edit Turbo | mflux (`--low-ram`) | 41 s at 832×1216 | 4 steps; pasted back like Dev Edit's; one edit tried (2026-11-02) |
 | FLUX.3 Klein Edit | mflux (`--low-ram`) | 80 s at 832×1216 | 16 steps; no mask on mflux, only the box in its prompt, so it repaints the whole picture and the app pastes it back; what it draws is sized to the painted area (four edits, 2026-11-02) |
@@ -159,8 +159,8 @@ Evidence: [research/music-models.md](research/music-models.md), and the clips in
 
 - **A heavy job unloads the Text Model on the machine it runs on** (a render, an upscale, a 3D scene or figure, a voice from a heavy engine): a render beside the 18 GB 26B pushed the 48 GB Mac into swap and took 6× as long ([ADR 0013](adr/0013-unload-the-text-model-on-the-job-machine.md)).
 - **`--low-ram` is on for every mflux render and upscale**: it cut every peak by 2–27 GB, slowed no render, and cost SeedVR2 about 25% (on mflux 0.22).
-- **Quantize converts as the model loads**; no quantized copies are saved. The pre-quantized repos (Z-Image, Ming-Image, Ideogram 4) are mflux-community's.
-- **The heaviest on the Mac**: Krea 2 (34 GB), Ideogram 4 (30 GB), Boogu (25 GB). Close everything else for those.
+- **Quantize converts as the model loads**; no quantized copies are saved. The pre-quantized repos are mflux-community's (Z-Image, Ming-Image), but for Ideogram 4.6's, OsaurusAI's.
+- **The heaviest on the Mac**: Krea 2 (34 GB), Ideogram 4.6's edits (27 GB), Boogu (25 GB). Close everything else for those.
 - **On the PC** ComfyUI fills the 12 GB card for every model; the 16 GB of RAM held for MOSS-Image and Ming-Image with ~2 GB to spare, with Ollama unloaded.
 - **The voice service** unloads its model after a minute unused, and frees its working memory after every request.
 - Python's version (3.11 against 3.14) made no difference to memory or speed: the work runs in MLX on the GPU.

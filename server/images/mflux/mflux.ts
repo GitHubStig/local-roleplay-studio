@@ -101,6 +101,7 @@ export function upscaleArgs(req: UpscaleRequest, output: string): string[] {
  * steps for it: 8 for Qwen's Turbo, 50 at guidance 5 for FIBO 2.0 Dev, 4 for its Edit Turbo, 16 for
  * FLUX.3 Klein, as on ComfyUI. FIBO and FLUX.3 change the picture outside the mask too, so their
  * edits are pasted back through it; FLUX.3 takes no mask, only boxes in its prompt.
+ * Ideogram 4.6 takes none either, and edits the whole picture, at 12 steps.
  */
 const EDITORS: Record<EditModelOn<'mflux'>, Editor> = {
   'qwen-image-2.1-edit': {
@@ -161,6 +162,21 @@ const EDITORS: Record<EditModelOn<'mflux'>, Editor> = {
     prompt: 'flux3-edit',
     pasteBack: true,
   },
+  'ideogram-4.6-edit': {
+    label: 'Ideogram 4.6 Edit',
+    command: 'mflux-generate-ideogram4.6-edit',
+    model: [
+      '--model',
+      'OsaurusAI/Ideogram-4.6-dev-mflux-8bit',
+      '--base-model',
+      'ideogram-4.6-dev',
+    ],
+    preQuantized: true,
+    // Its snapback puts back what the edit didn't change, and a change in a dark area with it, so a
+    // painted edit goes without, keeping all of the area, and the app pastes the rest back.
+    maskArgs: ['--no-snapback'],
+    pasteBack: true,
+  },
 }
 interface Editor {
   label: string
@@ -168,6 +184,10 @@ interface Editor {
   model: string[]
   /** Options of its own, after the model's. */
   args?: string[]
+  /** Options of its own when an area is painted. */
+  maskArgs?: string[]
+  /** Weights already quantized, so `--quantize` must not be passed. */
+  preQuantized?: boolean
   /** The option its mask goes in; none if it takes none. */
   mask?: '--mask-image' | '--mask-path'
   /** Its prompt, told where to paint (`editPrompt`); none for the instruction as typed. */
@@ -197,6 +217,7 @@ export function editArgs(
     join(req.dir, req.image),
     ...(req.references ?? []).map((r) => join(req.dir, r)),
     ...(req.mask && editor?.mask ? [editor.mask, join(req.dir, req.mask)] : []),
+    ...(req.mask ? editor?.maskArgs ?? [] : []),
     '--prompt',
     prompt,
     '--seed',
@@ -206,7 +227,7 @@ export function editArgs(
     '--height',
     fit(size.height),
     ...(req.strength !== undefined && req.strength < 1 ? ['--strength', String(req.strength)] : []),
-    ...(req.quantize ? ['--quantize', String(req.quantize)] : []),
+    ...(req.quantize && !editor?.preQuantized ? ['--quantize', String(req.quantize)] : []),
     '--low-ram',
     '--output',
     output,
@@ -228,7 +249,7 @@ function lastMeaningfulLine(stderr: string): string {
 }
 
 /**
- * Why mflux failed, for the player. A gated model (Ideogram 4) the account hasn't accepted, or with
+ * Why mflux failed, for the player. A gated model the account hasn't accepted, or with
  * no Hugging Face sign-in here, fails with a bare 401 or 403, so that's spelled out.
  */
 export function failureReason(stderr: string): string {

@@ -130,6 +130,39 @@ Deno.test("editArgs edits at the picture's size, quantized as Settings say, in l
   assertEquals(flux3[flux3.indexOf('--prompt') + 1], 'In <ref_image_0>, repaint <obj_1>: …')
 })
 
+Deno.test('editArgs runs Ideogram 4.6 without its snapback when an area is painted, and never quantizes it', () => {
+  const req = {
+    model: 'ideogram-4.6-edit' as const,
+    image: 'frame-1.png',
+    mask: 'mask-1.png',
+    references: ['view.png'],
+    strength: 1,
+    instruction: 'a green coat',
+    seed: 5,
+    quantize: 8 as const,
+    dir: '/s',
+    name: 'edit-1',
+  }
+  const size = { width: 1216, height: 832 }
+  const painted = editArgs(req, size, 'o.png')
+  assertEquals(painted.slice(0, 8), [
+    '--model',
+    'OsaurusAI/Ideogram-4.6-dev-mflux-8bit',
+    '--base-model',
+    'ideogram-4.6-dev',
+    '--image-paths',
+    join('/s', 'frame-1.png'),
+    join('/s', 'view.png'),
+    '--no-snapback',
+  ])
+  assertEquals(painted.includes(join('/s', 'mask-1.png')), false)
+  assertEquals([painted.includes('--quantize'), painted.includes('--strength')], [false, false])
+  assertEquals(
+    editArgs({ ...req, mask: undefined }, size, 'o.png').includes('--no-snapback'),
+    false,
+  )
+})
+
 Deno.test('mfluxArgs builds the command line from settings', () => {
   const klein = findMfluxModel('flux2-klein-4b')!
   assertEquals(
@@ -218,16 +251,27 @@ Deno.test("mfluxArgs renders Viggle's turbo at its 6 steps, with its scheduler a
 })
 
 Deno.test("mfluxArgs picks a preset model's preset by the steps, else its default", () => {
-  const ideogram = findMfluxModel('ideogram-4')!
+  const fibo = findMfluxModel('fibo-2.0')!
   const preset = (steps: number) => {
-    const args = mfluxArgs(ideogram, request('/d', { steps }), 'o.png')
-    assertEquals(args.includes('--steps'), false)
-    return args[args.indexOf('--preset') + 1]
+    const args = mfluxArgs(fibo, request('/d', { steps }), 'o.png')
+    return [args[args.indexOf('--steps') + 1], args.includes('--cfg-end')]
   }
-  assertEquals(preset(12), 'V4_TURBO_12')
-  assertEquals(preset(20), 'V4_DEFAULT_20')
-  assertEquals(preset(48), 'V4_QUALITY_48')
-  assertEquals(preset(30), 'V4_DEFAULT_20')
+  assertEquals(preset(50), ['50', false])
+  assertEquals(preset(30), ['30', true])
+  assertEquals(preset(12), ['50', false])
+})
+
+Deno.test('mfluxArgs runs Ideogram 4.6 from its 8-bit copy, never quantized again', () => {
+  const model = findMfluxModel('ideogram-4.6')!
+  const args = mfluxArgs(model, request('/d', { steps: 12, quantize: 8 }), 'o.png')
+  assertEquals(args.slice(0, 4), [
+    '--model',
+    'OsaurusAI/Ideogram-4.6-dev-mflux-8bit',
+    '--base-model',
+    'ideogram-4.6-dev',
+  ])
+  assertEquals(args[args.indexOf('--steps') + 1], '12')
+  assertEquals([args.includes('--quantize'), args.includes('--guidance')], [false, false])
 })
 
 Deno.test("mfluxArgs passes a model's own arguments", () => {

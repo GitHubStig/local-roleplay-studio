@@ -19,4 +19,6 @@ Some Image Models are trained on structured JSON captions rather than prose: Ide
 
 ## Consequences
 
+**Since 2026-12-19 Ideogram 4 is gone**: Ideogram 4.6, which reads prose, replaced it on the Mac ([research](../research/image-models.md#ideogram-46-on-the-mac-2026-12-19)). What follows is as decided then.
+
 Ideogram 4 stays in Settings, worth picking only for an Image Prompt written by hand in caption form (mflux takes one in `--prompt` or `--prompt-file`). When Ideogram 4.5's weights are released, look at whether it reads prose; if it needs captions too, this is decided again for it. Other unchecked notes from the thread, now dropped: whether mflux's dropping of empty fields and compacting of a caption is why FIBO 2.0 came out photographic on mflux where ComfyUI painted, and Ming-Image keeping a Subject consistent over many Frames.

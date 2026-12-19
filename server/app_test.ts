@@ -205,6 +205,7 @@ Deno.test('GET /api/settings/options lists Text and Image Models', async () => {
     'flux3-klein-edit': 'mflux',
     'fibo-2.0-dev-edit': 'mflux',
     'fibo-2.0-edit-turbo': 'mflux',
+    'ideogram-4.6-edit': 'mflux',
   })
   assertEquals(body.imageModels.comfyui.map((m: { id: string }) => m.id), [
     'qwen-image-2.1',
