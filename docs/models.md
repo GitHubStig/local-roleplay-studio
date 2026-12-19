@@ -77,7 +77,7 @@ Details, and when to count again: [research/image-models.md](research/image-mode
 | Iris-3B (`iris-3b`) | mflux | 30 (mflux's 100) | 102 s (336 s at 100) | – | 8.4 GB | Turbo's undistilled base, with real guidance (3); more of an oil painting than Turbo; reads 300 tokens; one prompt tried (2026-11-02) |
 | Ming-Image 0.1 Design (`ming-image`) | both | 12 | 41–43 s | 17 s | 18.5 GB | a design model: lettering right; a signature mark on the PC; goes once mflux runs 0.2 |
 | Ming-Image 0.2 Design (`ming-image-0.2`) | ComfyUI | 12 | – | 17 s | – | 0.1 with better lighting and depth, the same speed and memory; lettering right; the signature mark stays |
-| MOSS-Image (`moss-image`) | both | 50 on mflux, 25 on ComfyUI | 240 s | 26–28 s | 16.1 GB | the closest to the words on the PC; on the Mac, right but slow (mflux 0.25.0) |
+| MOSS-Image (`moss-image`) | both | 25 (mflux's 50) | 125 s (229–265 s at 50) | 26–28 s | 16.1 GB | the closest to the words on the PC; on the Mac, as finished at 25 steps as at 50, dark scenes darker than the PC's (mflux 0.25.0) |
 | MOSS-Image Turbo (`moss-image-turbo`) | both | 4 | 16 s | 9.5 s | 16.1 GB (9.4 at 8-bit) | MOSS-Image with lvladikov's 4-step LoRA: as painterly, crisper, letters right; its seeds look more alike (2026-12-19) |
 | FIBO 2.0 Dev (`fibo-2.0`) | both | 50 (or 30) | 437 s | 60–63 s | 17.7 GB | slow on the Mac; prose, not `--expand-prompt` |
 | FIBO 2.0 Turbo (`fibo-2.0-turbo`) | both | 4 | 21 s | 9 s | 17.4 GB | Dev's picture in a twentieth of the time on the Mac, a sixth on the PC; the Edit Turbo checkpoint as a generator |

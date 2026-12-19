@@ -199,12 +199,13 @@ export const MFLUX_MODELS: readonly MfluxModel[] = [
     command: 'mflux-generate-moss-image',
     // OpenMOSS's instruction-tuned checkpoint (Apache-2.0) from mflux-community's bf16 copy (26.2 GB,
     // fetched on first use); Settings' Quantize converts it as it loads. Real CFG, so two passes a step.
-    // mflux's own 50 steps and guidance 3 (the model card's): cleaner and better lit than ComfyUI's
-    // 25 at 2.5, in twice the time (240 s; docs/research/image-models.md). It needs mflux 0.25: 0.24's
-    // text encoder made a black picture of any prompt over ~200 tokens.
+    // mflux's own guidance of 3 (the model card's), at 25 steps, not its 50: as finished in nine styles,
+    // in half the time (125 s, not 229-265; docs/research/image-models.md), though 50 lights dark scenes
+    // a little better. It needs mflux 0.25: 0.24's text encoder made a black picture of any prompt over
+    // ~200 tokens.
     model: 'mflux-community/moss-image-sft-mflux-bf16',
     baseModel: 'moss-image-sft',
-    defaultSteps: 50,
+    defaultSteps: 25,
     cfg: 3,
   },
   {
@@ -212,7 +213,7 @@ export const MFLUX_MODELS: readonly MfluxModel[] = [
     label: 'MOSS-Image Turbo',
     command: 'mflux-generate-moss-image',
     // MOSS-Image with lvladikov's 4-step LoRA (Apache-2.0, 0.6 GB, fetched on first use): 16 s, not
-    // 240, as painterly as the PC's 25 steps and crisper, its seeds more alike. Trained for exactly
+    // 125, as painterly as the PC's 25 steps and crisper, its seeds more alike. Trained for exactly
     // 4 steps at guidance 1. mflux keeps it a layer of its own: merged into bf16, about half is lost.
     model: 'mflux-community/moss-image-sft-mflux-bf16',
     baseModel: 'moss-image-sft',
