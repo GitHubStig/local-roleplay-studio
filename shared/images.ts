@@ -44,7 +44,7 @@ export const IMAGE_BACKEND_NAMES: Record<ImageBackendKind, string> = {
  */
 export const UPSCALERS = [
   { id: 'seedvr2-7b', label: 'SeedVR2 7B (sharper)' },
-  { id: 'seedvr2-3b', label: 'SeedVR2 3B (a little faster)' },
+  { id: 'seedvr2-3b', label: 'SeedVR2 3B (half the memory)' },
 ] as const
 
 export type Upscaler = (typeof UPSCALERS)[number]['id']

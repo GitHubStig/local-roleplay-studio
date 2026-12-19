@@ -109,7 +109,7 @@ The face pass ([ADR 0045](adr/0045-faces-are-repainted-from-a-reference-sheet.md
 
 ### Upscaler
 
-**SeedVR2 7B** (`seedvr2-7b`; 3B in **Settings → Upscaler**), to 2048 px on the long side. On the Mac (mflux 0.25.0, `--low-ram`): 34 s and 19.8 GB peak from 832×1216 (87 s on 0.24.0). On the PC (ComfyUI, fp8, colour correction `lab`): 11–14 s from 832×1216, about 2.5× as fast as the Mac, and **Settings → Upscale with** can send a Mac's upscales there.
+**SeedVR2 7B** (`seedvr2-7b`; 3B in **Settings → Upscaler**), to 2048 px on the long side. On the Mac (mflux 0.25.0, `--low-ram`): 34 s and 19.8 GB peak from 832×1216 (87 s on 0.24.0); 3B, 29 s and 10.4 GB. On the PC (ComfyUI, fp8, colour correction `lab`): 11–14 s from 832×1216, about 2.5× as fast as the Mac, and **Settings → Upscale with** can send a Mac's upscales there.
 
 ## Voices
 

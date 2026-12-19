@@ -16,6 +16,7 @@ The whole of 0.24.0 ran first, then the upgrade, then 0.25.0 in the same order. 
 | Turbo Edit, whole picture | 47.9, 47.8 s | 43.1, 43.2 s | 13.49 → 12.78 GB | 0.33 / 40 |
 | Turbo Edit, face from a sheet's view | 54.7, 54.7 s | 50.2, 50.1 s | 16.21 → 14.20 GB | 0.06 / 20 |
 | **SeedVR2 7B**, to 2048×2992 | 86.8, 86.9 s | **33.6, 33.5 s** | 23.07 → 19.82 GB | 0.39 / 23 |
+| SeedVR2 3B, to 2048×2992 | not compared | 28.7, 28.9 s | 10.44 GB on 0.25.0 | |
 
 - **The upscale is 2.6× as fast**, the edits 8–14% faster in up to 2 GB less. The renders moved by 1 s or less either way: with one order of releases, not worth reading into.
 - **The pictures look the same**: the edits and the upscale compared side by side, by eye (one picture and one seed, so not the app's whole face pass). Each release's own repeats are identical pixel for pixel, so the small differences come from the upgrade; which part of it (mflux, or MLX 0.32.4 → 0.32.5) wasn't separated.

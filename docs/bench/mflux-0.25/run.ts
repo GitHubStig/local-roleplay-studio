@@ -71,6 +71,12 @@ const edit = (name: string, model: EditModel, instruction: string, face?: number
 const WHOLE = 'Make his coat dark green. Keep everything else the same.'
 const FACE =
   "Repaint the man's face in image 1 as the same man's in image 2, keeping his expression, the angle of his head and the light."
+const upscale = (name: string, model: string): Case => ({
+  name,
+  command: 'mflux-upscale-seedvr2',
+  args: (output) =>
+    upscaleArgs({ model, image: 'picture.png', seed: SEED, dir: INPUTS, name: '' }, output),
+})
 const CASES: Case[] = [
   render('qwen-image-2.1'),
   render('qwen-image-2.1-turbo'),
@@ -79,12 +85,8 @@ const CASES: Case[] = [
   edit('edit-face', 'qwen-image-2.1-edit', FACE, 0.96),
   edit('turbo-edit-whole', 'qwen-image-2.1-turbo-edit', WHOLE),
   edit('turbo-edit-face', 'qwen-image-2.1-turbo-edit', FACE, 0.875),
-  {
-    name: 'upscale-7b',
-    command: 'mflux-upscale-seedvr2',
-    args: (output) =>
-      upscaleArgs({ model: 'seedvr2-7b', image: 'picture.png', seed: SEED, dir: INPUTS, name: '' }, output),
-  },
+  upscale('upscale-7b', 'seedvr2-7b'),
+  upscale('upscale-3b', 'seedvr2-3b'),
 ]
 
 const sh = async (command: string, args: string[]) =>
