@@ -24,7 +24,7 @@ Upgraded from 0.24.0 with `uv tool install --upgrade --managed-python --python 3
 
 **What came of it** (closed 2026-11-02):
 
-- **New Image Models**: FIBO 2.0 Dev and Turbo (2026-10-27), Iris-3B and its Turbo, Anima Turbo and Aesthetic (2026-11-02), each measured in [image-models.md](image-models.md). MOSS-Image is in too, but renders black from the app's prompts until 0.24.1 ([open-threads.md](../open-threads.md), "MOSS-Image on mflux").
+- **New Image Models**: FIBO 2.0 Dev and Turbo (2026-10-27), Iris-3B and its Turbo, Anima Turbo and Aesthetic (2026-11-02), each measured in [image-models.md](image-models.md). MOSS-Image is in too, but rendered black from the app's prompts until 0.25.0 (above).
 - **Edits**: FIBO 2.0 Dev Edit, Edit Turbo and FLUX.3 Klein Edit run on mflux (2026-11-02), pasted back through the mask by the server, so every edit model runs on both mflux and ComfyUI ([image-models.md](image-models.md), "FIBO 2.0 Dev on mflux" and "Telling the model where to paint").
 - **Every Image Model loads from mflux-community's copies**, not gated ([below](#repos-moved-to-mflux-community-mac-2026-10-27)).
 - **No change needed**: the VAE decode in row strips gained nothing on Z-Image Turbo, and float16 gained nothing on an M5 Pro, so it's now Automatic (below).

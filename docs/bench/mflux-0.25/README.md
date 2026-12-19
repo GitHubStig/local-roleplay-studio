@@ -41,7 +41,7 @@ The same prompt, which rendered black on 0.24.0. bf16, `--low-ram`, 16.09 GB pea
 | 50, 3 (mflux's own) | 238 s | 240 s | all that was asked for; the cleaner and better lit at both seeds |
 | 25, 2.5 (ComfyUI's) | 122 s | 122 s | the same scene, darker and murkier; a muddled second sleeve at seed 7 |
 
-Steps and guidance changed together, so which of them does it isn't known.
+25 steps at guidance 3 (one picture, seed 42, 125 s, run by itself) drew nearly what the 50 steps did, but as dark as at 2.5: mean brightness 20.2 of 255, against 20.3 at 2.5 and 22.7 at 50 steps.
 
 ## MOSS-Image made quicker
 
