@@ -43,6 +43,21 @@ The same prompt, which rendered black on 0.24.0. bf16, `--low-ram`, 16.09 GB pea
 
 Steps and guidance changed together, so which of them does it isn't known.
 
+## MOSS-Image made quicker
+
+`run.ts`'s `moss-fast` (the Mac) and `moss-comfyui`, `-skip` and `-four` (the PC): three tavern scenes at seeds 42 and 7, wall clock. The 25- and 50-step runs on the Mac were stopped, as too long to be worth it. What came of it is in [image-models.md](../../research/image-models.md#moss-image-turbo-a-4-step-lora-on-both-machines-2026-12-19).
+
+| | Window | Two people | Sign |
+|---|---|---|---|
+| Mac, 4-step LoRA | 15.5, 15.9 s | 16.4, 17.2 s | 16.9, 16.4 s |
+| Mac, 4-step LoRA, 8-bit | 18.0 s | | |
+| Mac, 8-step LoRA | 29.0, 31.0 s | 31.5, 31.1 s | 29.7, 29.4 s |
+| Mac, 8-step LoRA, 8-bit | 31.1 s | | |
+| PC, the app's 25 steps | 28.2, 25.8 s | 26.7, 26.9 s | 25.2, 24.5 s |
+| PC, 25 steps, no negative | 24.4, 24.2 s | 24.4, 24.7 s | 23.9, 24.0 s |
+| PC, 25 steps, no negative, layer skip | 25.3, 24.2 s | 24.4, 24.4 s | 23.9, 24.0 s |
+| PC, 4-step LoRA | 9.6, 9.5 s | 9.6, 9.6 s | 9.5, 9.5 s |
+
 ## FIBO 2.0 Dev, 0.25.0
 
 Its 50 steps in full, once each, with no 0.24.0 run beside them:

@@ -38,6 +38,18 @@ const FIBO_VAE = { folder: 'vae', patterns: [/^flux2-vae_fibo2\.safetensors$/] }
 /** Anima's Qwen3-0.6B, and Qwen-Image's first VAE (CircleStone Labs' `split_files`). */
 const ANIMA_CLIP = { folder: 'text_encoders', patterns: [/^qwen_3_06b_base\.safetensors$/] }
 const ANIMA_VAE = { folder: 'vae', patterns: [/^qwen_image_vae\.safetensors$/] }
+const MOSS_FILES = {
+  // Only the instruction-tuned `_sft_` files: `_base_` is the checkpoint for fine-tuning.
+  unet: {
+    folder: 'diffusion_models',
+    patterns: [/^moss_image_sft_int8/, /^moss_image_sft_bf16/],
+  },
+  clip: {
+    folder: 'text_encoders',
+    patterns: [/^qwen3\.5_9b_w4a8/, /^qwen3\.5_9b_int8/, /^qwen3\.5_9b_bf16/],
+  },
+  vae: { folder: 'vae', patterns: [/^flux2-vae_small/, /^flux2-vae\.safetensors$/] },
+}
 const KREA2_FILES = {
   // int8 or fp8, both native on an NVIDIA card. No bf16: it's too big for the PC's memory.
   unet: { folder: 'diffusion_models', patterns: [/^krea2_turbo_int8/, /^krea2_turbo_fp8/] },
@@ -174,17 +186,22 @@ export const COMFYUI_MODELS: readonly ComfyModel[] = [
     // As ComfyUI's template, at real CFG (two passes a step).
     defaultSteps: 25,
     cfg: 2.5,
+    files: MOSS_FILES,
+  },
+  {
+    id: 'moss-image-turbo',
+    label: 'MOSS-Image Turbo',
+    // lvladikov's 4-step LoRA, as on mflux: 9.5 s, not 25. Its workflow fixes the steps, as the LoRA
+    // was trained on four noise levels, and runs one pass a step, so it has no CFG.
+    defaultSteps: 4,
+    stepChoices: [4],
     files: {
-      // Only the instruction-tuned `_sft_` files: `_base_` is the checkpoint for fine-tuning.
-      unet: {
-        folder: 'diffusion_models',
-        patterns: [/^moss_image_sft_int8/, /^moss_image_sft_bf16/],
+      ...MOSS_FILES,
+      // The author's file for ComfyUI, not the plain one, which loses about 7% of itself here.
+      lora: {
+        folder: 'loras',
+        patterns: [/^moss_sft_4step_rank_64_lora_comfyui\.safetensors$/],
       },
-      clip: {
-        folder: 'text_encoders',
-        patterns: [/^qwen3\.5_9b_w4a8/, /^qwen3\.5_9b_int8/, /^qwen3\.5_9b_bf16/],
-      },
-      vae: { folder: 'vae', patterns: [/^flux2-vae_small/, /^flux2-vae\.safetensors$/] },
     },
   },
   {

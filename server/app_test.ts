@@ -214,6 +214,7 @@ Deno.test('GET /api/settings/options lists Text and Image Models', async () => {
     'ming-image',
     'ming-image-0.2',
     'moss-image',
+    'moss-image-turbo',
     'fibo-2.0',
     'fibo-2.0-turbo',
     'z-image-turbo',

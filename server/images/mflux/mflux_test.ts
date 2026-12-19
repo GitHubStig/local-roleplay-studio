@@ -262,6 +262,18 @@ Deno.test('mfluxArgs runs MOSS-Image from the community copy, at real guidance',
   ])
 })
 
+Deno.test('mfluxArgs runs MOSS-Image Turbo at 4 steps and guidance 1, with its LoRA, whatever Settings say', () => {
+  const args = mfluxArgs(findMfluxModel('moss-image-turbo')!, request('/d', { steps: 25 }), 'o.png')
+  const after = (flag: string) => args[args.indexOf(flag) + 1]
+  assertEquals(after('--model'), 'mflux-community/moss-image-sft-mflux-bf16')
+  assertEquals(after('--steps'), '4')
+  assertEquals(after('--guidance'), '1')
+  assertEquals(
+    after('--lora'),
+    'lvladikov/MOSS-SFT-Distill-4step-LoRA:moss_sft_4step_rank_64_lora.safetensors',
+  )
+})
+
 Deno.test('mfluxArgs runs FIBO 2.0 Dev from a prose prompt, at its steps and guidance', () => {
   const fibo = findMfluxModel('fibo-2.0')!
   const after = (args: string[], flag: string, n = 1) =>

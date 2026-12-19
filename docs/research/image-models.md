@@ -197,6 +197,27 @@ Added as `moss-image` (the same name as on ComfyUI, "MOSS-Image on ComfyUI", abo
 
 mflux 0.25.0 fixes the black pictures. The bench tavern's Kael at the window (832×1216, `--low-ram`, bf16, seeds 42 and 7; [bench/mflux-0.25](../bench/mflux-0.25/README.md#moss-image-0250)): everything asked for at both seeds (the pipe, closed eyes, scars, rain, an oil painting's dark and amber). **50 steps at guidance 3** (mflux's own) took 238–240 s; **25 at 2.5** (ComfyUI's) 122 s, darker and murkier at both, with a muddled sleeve at one. Peak 16.1 GB either way. So the app keeps 50 and 3. Through the app, the tavern Chain's Opening Frame (1216×832, two people, 231 s): Kael at the bar with the letter, Elara in her wet cloak, each as described, though she stands at the bar rather than by the door. Not tried: 25 steps at guidance 3, Quantize, the distilled LoRAs, and ComfyUI's picture of the same prompt beside it.
 
+## MOSS-Image Turbo: a 4-step LoRA, on both machines (2026-12-19)
+
+**Taken up** as `moss-image-turbo` (the owner): MOSS-Image with [lvladikov's 4-step LoRA](https://huggingface.co/lvladikov/MOSS-SFT-Distill-4step-LoRA) (Apache-2.0, 0.6 GB), so the Mac has something as quick and as good as ComfyUI's 25 steps. Three scenes of the bench tavern (Kael at the window, Kael and Elara, a sign reading "THE DROWNED LANTERN") at seeds 42 and 7, by eye ([bench/mflux-0.25](../bench/mflux-0.25/README.md#moss-image-made-quicker)):
+
+| | Time | Peak | By eye |
+|---|---|---|---|
+| PC, ComfyUI 0.49.3, 25 steps, guidance 2.5 | 25–28 s | not measured | painterly, the roughest brushwork; the sign right |
+| **PC, 4-step LoRA** (int8) | **9.5–9.6 s** | not measured | painterly, crisper; the sign right |
+| **Mac, 4-step LoRA** (bf16) | **16–17 s** | 16.1 GB | the same look as the PC's |
+| Mac, 4-step LoRA, `-q 8` (one picture) | 18 s | 9.4 GB | the same man, the window and floor changed |
+| Mac, [lodestones' 8-step LoRA](https://huggingface.co/lodestones/MOSS-Image-SFT-8-steps-dmd) | 29–32 s | 16.1 GB | darker, nearer a photograph, raindrops in a dot pattern; the sign right |
+
+- **Its seeds look more alike** than the 25 steps' do: the same pose from the same side, where the 25 steps change it.
+- **Sampled the same on both**: guidance 1 (one pass a step, so no negative prompt) on the noise levels it was trained on, 1.0, 0.91, 0.717 and 0.024, which mflux's own schedule gives. ComfyUI's `simple` scheduler misses them, so the workflow names them (`ManualSigmas`, euler). ComfyUI takes the author's `_comfyui` file, which makes up for what its merge loses. The author measured it on the bf16 MOSS file, not the int8 one used here.
+- **The 8-step LoRA was dropped**: a work in progress, trained on JSON captions and for a sampler mflux doesn't have.
+- **ComfyUI's negative prompt and layer skip hardly matter** (25 steps, the same six pictures): with the negative empty, and with that and the template's `SkipLayerGuidanceDiTSimple` on layer 22, the composition, faces and lettering stayed, and only small things moved. 24–25 s either way: an empty negative still costs its pass, and only guidance 1 saves it. The workflow stays as the template has it, with the skip off.
+
+- **It keeps the style** (the same day): one Image Prompt each from nine of the example Scenarios (watercolour, Impressionist, a 1980s slasher film, Technicolor, anime, a woodcut, a pulp fantasy cover, a crime comic, a newspaper comic), 1216×832, seed 42, on the PC at 25 steps and as the Turbo on both. Every style came through on all three, with up to three people right. The two Turbos staged each scene nearly alike; against the 25 steps they're crisper and more contrasted, and stand nearer their subject (a wide shot asked for came out closer), with less of the Impressionist's loose brushwork. 9.6–10.1 s on the PC and 16–18 s on the Mac.
+
+Not tried: the author's 2-step LoRA, more than three people, the nine styles at a second seed, and the bf16 MOSS file on the PC.
+
 ## FIBO 2.0 Dev on mflux (2026-10-27, Mac)
 
 Added as `fibo-2.0` (the same name as on ComfyUI, "FIBO 2.0 on ComfyUI", above), `mflux-generate-fibo2` on mflux-community's bf16 copy (25.1 GB; not gated, CC BY-NC like Bria's own; Bria's repo is gated). Measured on the Mac (M5 Pro, 48 GB, mflux 0.24.0): 832×1216, seed 42, `--low-ram`, bf16, with the app's prose Image Prompt (the tavern one, 350 tokens, a sign reading "THE RUSTY LANTERN"), first through `--expand-prompt`, then as plain prose. Download 796 s. A repeat of each render gave a byte-identical picture.
@@ -529,9 +550,3 @@ The Text Model and the Image Model share the Mac's memory. gemma4 31B (~19 GB) p
 *Moved from open-threads.md on 2026-11-10, as it stood; its short entry stays there.*
 
 **Qwen-Image 2.1 Turbo's text encoder stored twice** (noted 2026-10-17, Mac, mflux 0.23). Turbo's repo holds Qwen-Image 2.1's text encoder byte for byte (all 750 tensors), split into one file instead of four, and its VAE is the base VAE in bf16, so the cache keeps 17.5 GB (and 0.7 GB) twice (image-models.md); a fresh install does too, since the Hugging Face cache never shares files across repos. Linking Turbo's `text_encoder/` to the base model's files would free it, but it's a hand edit inside the Hugging Face cache that an mflux upgrade could undo; the owner chose to keep both for now. Still so on mflux 0.25.0 (2026-12-19). Check with each mflux release: whether mflux loads Turbo's text encoder from the base repo (an issue drafted for mflux, 2026-10-18). Turbo and the base model now both load from mflux-community's copies (2026-10-31), whose text encoders are the same size (16 GB on disk), so the doubling stays. Or drop Turbo, if Viggle's LoRA (about as fast, 1.3 GB) serves as well.
-
-## MOSS-Image on mflux (open thread)
-
-*Moved from open-threads.md on 2026-11-10, as it stood; its short entry stays there.*
-
-**MOSS-Image on mflux** (noted 2026-10-27, Mac, mflux 0.24.0). The Image Model is in `models.ts` (`moss-image`, mflux-community's bf16 copy, 50 steps, guidance 3, mflux's own), but 0.24.0 renders black from prompts over ~200 tokens, which is every Art Agent Image Prompt (mflux issue #920, fixed on main by PR #939, after the release). Waiting for 0.24.1; the bf16 copy is cached (26.2 GB). Then: render the tavern prompt twice (832×1216, seed 42, `--low-ram`), look at it against ComfyUI's, settle steps and guidance (mflux's 50 and 3 against ComfyUI's 25 and 2.5), try Quantize 8 and 4 on the bf16 copy against the saved q8, and try the community's step-distilled LoRAs (`lodestones/MOSS-Image-SFT-8-steps-dmd:lora.safetensors`, 8 steps, guidance 1; `darask0/MOSS-Image_4-step_adapter_lora`, 4 steps, as a local path, as both are named `lora.safetensors`) as an Image Model of its own, like Viggle. Check the 8-bit copy's weights are not merged in (mflux keeps a LoRA a separate layer by default, which loses less).

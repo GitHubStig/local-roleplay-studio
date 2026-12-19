@@ -9,6 +9,10 @@
  *   deno run -A docs/bench/mflux-0.25/run.ts <label> smoke    the other cached models, once, not timed
  *   deno run -A docs/bench/mflux-0.25/run.ts <label> fibo     FIBO 2.0 Dev, a full render and edit, once
  *   deno run -A docs/bench/mflux-0.25/run.ts <label> faces    the app's face pass, once, with Turbo Edit
+ *   deno run -A docs/bench/mflux-0.25/run.ts <label> moss-fast   its step-distilled LoRAs, 25 steps, 8-bit
+ *   deno run -A docs/bench/mflux-0.25/run.ts <label> moss-comfyui <address>   the same scenes on a ComfyUI
+ *   deno run -A docs/bench/mflux-0.25/run.ts <label> moss-comfyui-skip <address>   no negative, layer skip
+ *   deno run -A docs/bench/mflux-0.25/run.ts <label> moss-comfyui-four <address>   the 4-step LoRA there
  *
  * Pictures, logs and `results.jsonl` go to `out/<label>/`. `out/inputs/mask.png` (the face, white)
  * and `out/inputs/view.png` (the sheet's third view) are cut by hand after `setup`.
@@ -22,6 +26,11 @@ import { headFinder } from '../../../server/heads/heads.ts'
 import { mfluxAskPicture } from '../../../server/heads/mflux.ts'
 import type { SessionStore } from '../../../server/session.ts'
 import type { Session, SheetPicture } from '../../../shared/session.ts'
+import { comfyBase, fillWorkflow, runWorkflow } from '../../../server/comfyui/client.ts'
+import { modelFiles } from '../../../server/comfyui/files.ts'
+import { findComfyModel } from '../../../server/images/comfyui/models.ts'
+import { loadModelWorkflow } from '../../../server/images/comfyui/workflow.ts'
+import { comfyuiImageGenerator } from '../../../server/images/comfyui/comfyui.ts'
 import { DEFAULT_SETTINGS } from '../../../server/settings.ts'
 import type { EditModel } from '../../../shared/images.ts'
 
@@ -95,6 +104,21 @@ const CASES: Case[] = [
   upscale('upscale-7b', 'seedvr2-7b'),
   upscale('upscale-3b', 'seedvr2-3b'),
 ]
+
+/** The bench tavern again: Kael alone (as `moss`), Kael and Elara, and a sign to spell. */
+const SCENES = {
+  window: { prompt: PROMPT, size: SIZE },
+  two: {
+    prompt:
+      'Kael is a 42-year-old man, lean and rigid, with weathered tanned skin marked by old scars, short unkempt brown hair, and a scarred, angular face with tired, piercing eyes; Elara is a slender young woman with pale skin flushed by the cold, dark hair pulled back neatly, and sharp, intelligent features with calculating eyes. Kael sits behind the wooden bar clutching a letter, while Elara stands near the entrance, shaking water from her heavy cloak. Kael looks down at the letter with a weary expression, while Elara looks toward the bar with a sharp, observant gaze. A third-person view, medium shot, capturing the tension between the two figures. Kael wears a stained linen shirt and a heavy leather apron; Elara is draped in a sodden, dark wool cloak and a fine traveling dress. The tavern interior features a warped wooden bar, cracked mugs, and a grimy window with rain lashing against it. The scene is illuminated by flickering amber oil lamps on the walls, creating deep, heavy shadows. The palette is dominated by dark browns, warm ambers, and moody, shadowed tones. A moody, cinematic oil painting with heavy, visible brushstrokes and chiaroscuro lighting.',
+    size: { width: 1216, height: 832 },
+  },
+  sign: {
+    prompt:
+      'A wooden tavern sign hanging from an iron bracket over a narrow harbour street at night, hand-painted with the words "THE DROWNED LANTERN" in worn gold letters. Rain falls hard, and the wet cobbles below reflect the amber light of a single oil lamp beside the door. A low-angle view, the sign large in the frame. Dark browns, deep blues and warm amber. A moody, cinematic oil painting with heavy, visible brushstrokes and chiaroscuro lighting.',
+    size: SIZE,
+  },
+}
 
 const sh = async (command: string, args: string[]) =>
   new TextDecoder().decode((await new Deno.Command(command, { args }).output()).stdout).trim()
@@ -253,6 +277,174 @@ if (label === 'setup') {
   const coat = edit('fibo-edit-whole', 'fibo-2.0-dev-edit', 'A man in a dark green leather coat.')
   const output = join(dir, `${coat.name}-1.png`)
   await timed(dir, coat.name, 1, 'mflux-generate-fibo2-edit', coat.args(output))
+} else if (only[0] === 'moss-comfyui') {
+  const dir = join(HERE, 'out', label, 'moss-comfyui')
+  await Deno.mkdir(dir, { recursive: true })
+  const { req } = request('moss-image', dir)
+  const settings = { ...req.settings, steps: 25 }
+  for (const [scene, { prompt, size }] of Object.entries(SCENES)) {
+    for (const seed of [42, 7]) {
+      const name = `${scene}-seed${seed}`
+      const started = performance.now()
+      await comfyuiImageGenerator({ address: only[1] }).generate(
+        { prompt, size, seed, settings, dir, name },
+        new AbortController().signal,
+      )
+      const seconds = Math.round((performance.now() - started) / 100) / 10
+      console.log(JSON.stringify({ name, seconds }))
+    }
+  }
+} else if (only[0] === 'moss-comfyui-skip') {
+  // The app's workflow with no negative prompt, with and without the template's layer skip.
+  const dir = join(HERE, 'out', label, 'moss-comfyui')
+  await Deno.mkdir(dir, { recursive: true })
+  const base = comfyBase(only[1])
+  const signal = new AbortController().signal
+  const model = findComfyModel('moss-image')!
+  const files = await modelFiles(base, model, signal)
+  for (const way of ['skip-no-negative', 'no-negative']) {
+    for (const [scene, { prompt, size }] of Object.entries(SCENES)) {
+      for (const seed of [42, 7]) {
+        const workflow = fillWorkflow(await loadModelWorkflow('moss-image'), {
+          ...files,
+          prompt,
+          seed,
+          steps: 25,
+          cfg: model.cfg!,
+          ...size,
+        })
+        workflow.negative.inputs.text = ''
+        if (way === 'skip-no-negative') {
+          workflow.skip = {
+            class_type: 'SkipLayerGuidanceDiTSimple',
+            inputs: {
+              model: ['attention', 0],
+              double_layers: '',
+              single_layers: '22',
+              start_percent: 0,
+              end_percent: 0.5,
+            },
+          }
+          workflow.sampler.inputs.model = ['skip', 0]
+        }
+        const name = `${way}-${scene}-seed${seed}`
+        const started = performance.now()
+        const { png } = await runWorkflow(base, workflow, signal, 15_000)
+        if (!png) throw new Error(`${name}: no picture`)
+        await Deno.writeFile(join(dir, `${name}.png`), png)
+        const seconds = Math.round((performance.now() - started) / 100) / 10
+        console.log(JSON.stringify({ name, seconds }))
+      }
+    }
+  }
+} else if (only[0] === 'moss-comfyui-four') {
+  // The 4-step LoRA on a ComfyUI, as its author says to run it: guidance 1 (one pass a step, no
+  // negative), euler, on the four noise levels it was trained on, which `simple` misses.
+  const dir = join(HERE, 'out', label, 'moss-comfyui')
+  await Deno.mkdir(dir, { recursive: true })
+  const base = comfyBase(only[1])
+  const signal = new AbortController().signal
+  const files = await modelFiles(base, findComfyModel('moss-image')!, signal)
+  // One first, not kept: the files read from disk.
+  const runs: [keyof typeof SCENES, number][] = [['window', 1]]
+  for (const scene of ['window', 'two', 'sign'] as const) runs.push([scene, 42], [scene, 7])
+  for (const [scene, seed] of runs) {
+    const { prompt, size } = SCENES[scene]
+    const workflow = fillWorkflow(await loadModelWorkflow('moss-image'), {
+      ...files,
+      prompt,
+      seed,
+      steps: 4,
+      cfg: 1,
+      ...size,
+    })
+    delete workflow.negative
+    workflow.lora = {
+      class_type: 'LoraLoaderModelOnly',
+      inputs: {
+        model: ['unet', 0],
+        lora_name: 'moss_sft_4step_rank_64_lora_comfyui.safetensors',
+        strength_model: 1,
+      },
+    }
+    workflow.attention.inputs.model = ['lora', 0]
+    workflow.noise = { class_type: 'RandomNoise', inputs: { noise_seed: seed } }
+    workflow.guider = {
+      class_type: 'BasicGuider',
+      inputs: { model: ['attention', 0], conditioning: ['text', 0] },
+    }
+    workflow.euler = { class_type: 'KSamplerSelect', inputs: { sampler_name: 'euler' } }
+    workflow.sigmas = {
+      class_type: 'ManualSigmas',
+      inputs: { sigmas: '1.0, 0.91, 0.717, 0.024, 0.0' },
+    }
+    workflow.sampler = {
+      class_type: 'SamplerCustomAdvanced',
+      inputs: {
+        noise: ['noise', 0],
+        guider: ['guider', 0],
+        sampler: ['euler', 0],
+        sigmas: ['sigmas', 0],
+        latent_image: ['latent', 0],
+      },
+    }
+    const name = `four-${scene}-seed${seed}`
+    const started = performance.now()
+    const { png } = await runWorkflow(base, workflow, signal, 15_000)
+    if (!png) throw new Error(`${name}: no picture`)
+    await Deno.writeFile(join(dir, `${name}.png`), png)
+    const seconds = Math.round((performance.now() - started) / 100) / 10
+    console.log(JSON.stringify({ name, seconds }))
+  }
+} else if (only[0] === 'moss-fast') {
+  const dir = join(HERE, 'out', label, 'moss-fast')
+  await Deno.mkdir(dir, { recursive: true })
+  const { model, req } = request('moss-image', dir)
+  const distilled = (steps: number, path: string) => ({ steps, cfg: 1, lora: { path } })
+  const ways = {
+    four: distilled(
+      4,
+      'lvladikov/MOSS-SFT-Distill-4step-LoRA:moss_sft_4step_rank_64_lora.safetensors',
+    ),
+    eight: distilled(8, 'lodestones/MOSS-Image-SFT-8-steps-dmd:lora.safetensors'),
+    half: { steps: 25, cfg: 3, lora: undefined },
+    full: { steps: 50, cfg: 3, lora: undefined },
+  }
+  type Run = [keyof typeof ways, keyof typeof SCENES, number, (8 | null)?]
+  const runs: Run[] = [
+    ['four', 'window', 42],
+    ['four', 'window', 7],
+    ['four', 'two', 42],
+    ['four', 'two', 7],
+    ['four', 'sign', 42],
+    ['four', 'sign', 7],
+    ['eight', 'window', 42],
+    ['eight', 'window', 7],
+    ['eight', 'two', 42],
+    ['eight', 'two', 7],
+    ['eight', 'sign', 42],
+    ['eight', 'sign', 7],
+    ['four', 'window', 42, 8],
+    ['eight', 'window', 42, 8],
+    ['half', 'window', 42],
+    ['half', 'window', 7],
+    ['half', 'window', 42, 8],
+    ['full', 'two', 42],
+    ['full', 'two', 7],
+    ['full', 'sign', 42],
+  ]
+  // Each LoRA once first, not kept: the files read from disk.
+  for (const way of ['four', 'eight'] as const) runs.unshift([way, 'window', 1])
+  for (const [way, scene, seed, quantize = null] of runs) {
+    const { steps, cfg, lora } = ways[way]
+    const name = `${way}-${scene}-seed${seed}${quantize ? `-q${quantize}` : ''}`
+    const args = mfluxArgs(
+      { ...model, cfg, lora },
+      { ...req, ...SCENES[scene], seed, settings: { ...req.settings, steps, quantize } },
+      join(dir, `${name}-1.png`),
+    )
+    await timed(dir, name, 1, model.command, args)
+  }
 } else if (only[0] === 'moss') {
   const dir = join(HERE, 'out', label)
   await Deno.mkdir(dir, { recursive: true })

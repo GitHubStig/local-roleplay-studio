@@ -1,0 +1,141 @@
+{
+  "_note": "MOSS-Image with lvladikov's 4-step LoRA (moss_sft_4step_rank_64_lora_comfyui, at 1), otherwise moss-image.json. Sampled as the LoRA's author says to on ComfyUI: euler on the four noise levels it was trained on (ManualSigmas; the 'simple' scheduler lands on others), at guidance 1 (BasicGuider), so one pass a step and no negative prompt. $names are filled in by server/images/comfyui/workflow.ts.",
+  "unet": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "$unet",
+      "weight_dtype": "default"
+    }
+  },
+  "lora": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "unet",
+        0
+      ],
+      "lora_name": "$lora",
+      "strength_model": 1
+    }
+  },
+  "attention": {
+    "class_type": "ModelAttentionBackend",
+    "inputs": {
+      "model": [
+        "lora",
+        0
+      ],
+      "attention": "comfy kitchen attention"
+    }
+  },
+  "clip": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "$clip",
+      "type": "moss_image",
+      "device": "default"
+    }
+  },
+  "vae": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "$vae"
+    }
+  },
+  "text": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "clip",
+        0
+      ],
+      "text": "$prompt"
+    }
+  },
+  "latent": {
+    "class_type": "EmptyFlux2LatentImage",
+    "inputs": {
+      "width": "$width",
+      "height": "$height",
+      "batch_size": 1
+    }
+  },
+  "noise": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": "$seed"
+    }
+  },
+  "guider": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "attention",
+        0
+      ],
+      "conditioning": [
+        "text",
+        0
+      ]
+    }
+  },
+  "euler": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "sigmas": {
+    "class_type": "ManualSigmas",
+    "inputs": {
+      "sigmas": "1.0, 0.91, 0.717, 0.024, 0.0"
+    }
+  },
+  "sampler": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "noise",
+        0
+      ],
+      "guider": [
+        "guider",
+        0
+      ],
+      "sampler": [
+        "euler",
+        0
+      ],
+      "sigmas": [
+        "sigmas",
+        0
+      ],
+      "latent_image": [
+        "latent",
+        0
+      ]
+    }
+  },
+  "decode": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "sampler",
+        0
+      ],
+      "vae": [
+        "vae",
+        0
+      ]
+    }
+  },
+  "save": {
+    "class_type": "SaveImageWebsocket",
+    "inputs": {
+      "images": [
+        "decode",
+        0
+      ]
+    }
+  }
+}

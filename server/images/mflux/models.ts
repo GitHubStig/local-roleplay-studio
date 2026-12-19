@@ -208,6 +208,22 @@ export const MFLUX_MODELS: readonly MfluxModel[] = [
     cfg: 3,
   },
   {
+    id: 'moss-image-turbo',
+    label: 'MOSS-Image Turbo',
+    command: 'mflux-generate-moss-image',
+    // MOSS-Image with lvladikov's 4-step LoRA (Apache-2.0, 0.6 GB, fetched on first use): 16 s, not
+    // 240, as painterly as the PC's 25 steps and crisper, its seeds more alike. Trained for exactly
+    // 4 steps at guidance 1. mflux keeps it a layer of its own: merged into bf16, about half is lost.
+    model: 'mflux-community/moss-image-sft-mflux-bf16',
+    baseModel: 'moss-image-sft',
+    defaultSteps: 4,
+    stepPresets: [{ steps: 4, args: ['--steps', '4'] }],
+    cfg: 1,
+    lora: {
+      path: 'lvladikov/MOSS-SFT-Distill-4step-LoRA:moss_sft_4step_rank_64_lora.safetensors',
+    },
+  },
+  {
     id: 'fibo-2.0',
     label: 'FIBO 2.0 Dev',
     command: 'mflux-generate-fibo2',

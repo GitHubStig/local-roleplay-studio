@@ -38,7 +38,10 @@ const PC_FILES: Record<string, string[]> = {
     'qwen_image_2.1_turbo_int8_convrot.safetensors',
     'z_image_turbo_int8_convrot.safetensors',
   ],
-  loras: ['Krea2_TextFusion_Refusal_Reduction.safetensors'],
+  loras: [
+    'Krea2_TextFusion_Refusal_Reduction.safetensors',
+    'moss_sft_4step_rank_64_lora_comfyui.safetensors',
+  ],
   text_encoders: [
     'ming_image_0.1_ling_mini_2.0_w4a8.safetensors',
     'ming_image_0.2_ling_mini_2.0_w4a8.safetensors',
@@ -796,6 +799,28 @@ Deno.test("Ming-Image 0.1 and 0.2 each run only their own files, never the other
   }
   assertThrows(() => pickFiles(model('ming-image'), files(['0.2'])))
   assertThrows(() => pickFiles(model('ming-image-0.2'), files(['0.1'])))
+})
+
+Deno.test("MOSS-Image Turbo needs its LoRA's ComfyUI file, not the plain one", () => {
+  const turbo = COMFYUI_MODELS.find((m) => m.id === 'moss-image-turbo')!
+  const files = (lora: string) => (folder: string) =>
+    ({
+      diffusion_models: [
+        'moss_image_base_int8_convrot.safetensors',
+        'moss_image_sft_int8_convrot.safetensors',
+      ],
+      text_encoders: ['qwen3.5_9b_w4a8_gptq.safetensors'],
+      vae: ['flux2-vae_small.safetensors'],
+      loras: [lora],
+    })[folder] ?? []
+  const lora = 'moss_sft_4step_rank_64_lora_comfyui.safetensors'
+  assertEquals(pickFiles(turbo, files(lora)), {
+    unet: 'moss_image_sft_int8_convrot.safetensors',
+    clip: 'qwen3.5_9b_w4a8_gptq.safetensors',
+    vae: 'flux2-vae_small.safetensors',
+    lora,
+  })
+  assertThrows(() => pickFiles(turbo, files('moss_sft_4step_rank_64_lora.safetensors')))
 })
 
 Deno.test("Anima Aesthetic gets its safety tags while the Limits are off, and never v1.0b's file", () =>
