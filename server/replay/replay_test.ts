@@ -6,6 +6,7 @@ import {
   follow,
   keepsTo,
   parseReplay,
+  reachedFrom,
   stepOf,
   stepsOf,
 } from './replay.ts'
@@ -134,6 +135,14 @@ Deno.test('the command line takes a file, a server, --no-pictures, and an Image 
       on: 'mflux',
     },
   )
+})
+
+Deno.test("an app on another machine has its own Ollama unloaded, not this one's", () => {
+  const ollama = { id: 'o', kind: 'ollama', address: 'http://localhost:11434' } as const
+  const elsewhere = { ...ollama, address: 'http://studio:11434' }
+  assertEquals(reachedFrom('http://127.0.0.1:8787', ollama), ollama)
+  assertEquals(reachedFrom('http://pc:8787', ollama).address, 'http://pc:11434/')
+  assertEquals(reachedFrom('http://pc:8787', elsewhere), elsewhere)
 })
 
 const events = (...list: object[]) =>

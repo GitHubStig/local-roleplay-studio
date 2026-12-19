@@ -36,7 +36,7 @@
     },
     "replay": {
       "description": "Rebuild a test Session from a replay file through the running app (server/replay/)",
-      "command": "deno run --allow-net --allow-read server/replay/replay.ts"
+      "command": "deno run --allow-net --allow-read --allow-env=OLLAMA_HOST server/replay/replay.ts"
     },
     "icons": {
       "description": "Write every icon file (web/public/, the home screen's PNG, the trailer's end) from docs/retrospectives/app-icon/ (web/scripts/icons.ts)",

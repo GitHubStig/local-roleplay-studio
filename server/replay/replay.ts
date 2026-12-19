@@ -1,7 +1,11 @@
 /**
  * Rebuilds a test Session from a replay file (`replays/<name>.yaml`) through the running app's HTTP
  * API, as the player would: so it never depends on how `session.json` is laid out. The same
- * Messages with the same seed (the file's, or else a fixed one in Settings) give the same Replies.
+ * Messages with the same seed (the file's, or else a fixed one in Settings) give the same Replies,
+ * if the Text Model starts from nothing: a prompt reused from Ollama's cache changes a reply. So it's
+ * unloaded first, its cache in memory going with it; Ollama must also keep none on disk
+ * (`OLLAMA_KV_CACHE_DISK_SIZE=0`), and nothing else use the model meanwhile (docs/research/ollama.md).
+ * With pictures, their prompts are written beside the next Reply, so the Replies may still differ.
  *
  *   deno task replay server/replay/replays/tavern-arrival.yaml [--server <url>] [--no-pictures]
  *     [--image-model <id>] [--on mflux|comfyui]
@@ -15,6 +19,12 @@
 import { parse } from '@std/yaml'
 import { dirScenarioLibrary } from '../scenario.ts'
 import type { Scenario } from '../../shared/scenario.ts'
+import type { Settings } from '../../shared/settings.ts'
+import type { Backend } from '../../shared/backends.ts'
+import { backendAddress } from '../backends.ts'
+import { textBackendFor } from '../machine.ts'
+import { isThisMachine } from '../../shared/machines.ts'
+import { connectionOf, textBackend } from '../text/backend.ts'
 
 /** A replay file: which kind of Session, where it starts, and what the player sends. */
 export interface Replay {
@@ -174,6 +184,29 @@ export async function follow(response: Response): Promise<void> {
 }
 
 /**
+ * A text Backend as this script reaches it: an address on the app's own machine, when that's
+ * another (`--server`), is on that one, not here.
+ */
+export function reachedFrom(server: string, backend: Backend): Backend {
+  const own = new Set<string>()
+  const address = new URL(backendAddress(backend)!)
+  if (isThisMachine(server, own) || !isThisMachine(address.href, own)) return backend
+  address.hostname = new URL(server).hostname
+  return { ...backend, address: address.href }
+}
+
+/** Unloads the Text Model `model` from the Backend that runs it, so its first call starts cold. */
+async function unloadTextModel(server: string, now: Settings, model: string): Promise<void> {
+  const at = (b: Backend) =>
+    textBackend(connectionOf(reachedFrom(server, b)), () => Promise.resolve(''))
+  const listed = async (b: Backend) => (await at(b).listModels()).map((m) => m.name)
+  const backend = await textBackendFor(now, model, listed)
+  const unload = backend && at(backend).freeMemory
+  if (!unload) throw new Error('its backend has no way to')
+  await unload()
+}
+
+/**
  * The command line: a replay file, `--server <url>`, `--no-pictures`, and the Image Model and the
  * kind of backend to render with (`--image-model <id>`, `--on mflux|comfyui`).
  */
@@ -248,11 +281,19 @@ async function main() {
     if (!set.ok) throw new Error((await set.json()).error)
   }
 
+  await unloadTextModel(args.server, await (await api('settings')).json(), started.textModel)
+    .catch((err) =>
+      console.warn(`The Text Model wasn't unloaded, so the Replies may differ: ${err.message}`)
+    )
+
   const pictures = replay.pictures !== false && args.pictures
   for (const step of stepsOf(replay, pictures)) {
     const start = performance.now()
     await follow(await session(step.path, step.body))
     console.log(`${step.what}: ${((performance.now() - start) / 1000).toFixed(0)} s`)
+    // The Look (and its sheets) is written as the Cast is saved. Beside the opening, either could
+    // reach the Text Model first, and the order changes the Replies after.
+    if (step.path === 'roleplay/cast') await jobsDone(api, id, 'Look and its sheets')
   }
 
   // A Roleplay's and a Chain's were queued as each was made; a Storyboard's are asked for now.
