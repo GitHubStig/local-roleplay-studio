@@ -155,21 +155,28 @@ const sessionsLabel = (n: number) => `${n} ${n === 1 ? 'Session' : 'Sessions'}`
     </div>
 
     <div v-else class="mx-auto flex max-w-[96rem] flex-col gap-4 p-6 max-sm:p-4">
-      <header class="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <h1 class="text-xl font-semibold">Session manager</h1>
-        <SessionsFolderControl v-model:info="folder" class="min-w-0 flex-[1_1_28rem]" @moved="moved" />
-        <span v-if="sessions?.length" class="text-sm text-muted" data-folder-total>{{ bytes(total) }} in this folder</span>
-        <input ref="zipPicker" type="file" accept=".zip,application/zip" class="hidden" data-import-file @change="startImport" />
-        <button
-          type="button"
-          class="rounded-lg bg-fg px-4 py-2 text-sm font-semibold text-canvas disabled:opacity-50 max-sm:w-full"
-          :disabled="importing !== null"
-          title="Import a Session export as a new Session in this folder"
-          data-import
-          @click="zipPicker?.click()"
-        >
-          Import a zip…
-        </button>
+      <!-- The title, the folder and its size are centred on a first line as tall as the folder's field,
+           so none of them moves when the buttons wrap under it. -->
+      <header class="flex flex-wrap items-start gap-x-5 gap-y-3">
+        <h1 class="flex items-center text-xl font-semibold sm:h-9.5">Session manager</h1>
+        <SessionsFolderControl v-model:info="folder" class="min-w-0 flex-[1_1_12rem] max-sm:basis-full" @moved="moved">
+          <span v-if="phone && sessions?.length" class="ml-auto text-sm text-muted" data-folder-total>{{ bytes(total) }} in this folder</span>
+        </SessionsFolderControl>
+        <!-- On a tablet, the import under the folder's size, in the corner; on a wide screen, beside it. -->
+        <div class="flex items-center gap-x-5 gap-y-2 max-sm:w-full sm:max-lg:flex-col sm:max-lg:items-end">
+          <span v-if="!phone && sessions?.length" class="flex h-9.5 items-center text-sm text-muted" data-folder-total>{{ bytes(total) }} in this folder</span>
+          <input ref="zipPicker" type="file" accept=".zip,application/zip" class="hidden" data-import-file @change="startImport" />
+          <button
+            type="button"
+            class="rounded-lg bg-fg px-4 py-2 text-sm font-semibold text-canvas disabled:opacity-50 max-sm:w-full"
+            :disabled="importing !== null"
+            title="Import a Session export as a new Session in this folder"
+            data-import
+            @click="zipPicker?.click()"
+          >
+            Import a zip…
+          </button>
+        </div>
       </header>
       <div v-if="importing" role="status" class="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm" data-importing>
         <span class="min-w-0 truncate">Importing <b>{{ importing.name }}</b></span>
@@ -186,14 +193,14 @@ const sessionsLabel = (n: number) => `${n} ${n === 1 ? 'Session' : 'Sessions'}`
       <p v-if="importProblem" class="text-sm text-danger" role="alert" data-import-error>{{ importProblem }}</p>
       <p v-if="listError || problem" class="text-danger" role="alert">Couldn't load the Sessions: {{ listError || problem }}</p>
 
-      <div class="flex flex-wrap items-start gap-4">
+      <div class="flex items-start gap-4">
         <section
           aria-label="Sessions"
           class="min-w-0 flex-[1_1_22rem] overflow-hidden rounded-xl border border-line bg-surface sm:max-w-md"
           data-session-list
         >
-          <div class="flex items-center justify-between gap-2 border-b border-line px-3.5 py-2.5">
-            <strong>{{ sessionsLabel(sessions?.length ?? 0) }}</strong>
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-line px-3.5 py-2.5">
+            <strong class="whitespace-nowrap">{{ sessionsLabel(sessions?.length ?? 0) }}</strong>
             <label class="flex items-center gap-1.5 text-sm text-muted">
               Sort
               <SelectField v-model="sort" compact class="rounded border border-line bg-canvas py-0.5 pl-2 text-fg" data-sort>

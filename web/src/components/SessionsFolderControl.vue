@@ -107,19 +107,22 @@ const forget = (path: string, close: () => void) => {
 <template>
   <div class="flex min-w-0 flex-col gap-2" data-sessions-folder-control>
     <div class="flex min-w-0 flex-wrap items-center gap-2">
-      <label for="sessions-folder" class="text-xs font-semibold uppercase tracking-wide text-muted">Session folder</label>
-      <SelectField
-        id="sessions-folder"
-        :model-value="info?.inUse ?? ''"
-        class="field min-w-0 py-1 text-sm"
-        :disabled="working || !info"
-        data-sessions-folder
-        @update:model-value="(p) => pick(String(p))"
-      >
-        <option v-for="f in info?.folders ?? []" :key="f.path" :value="f.path" :disabled="f.count === null">
-          {{ label(f) }}
-        </option>
-      </SelectField>
+      <!-- The name and the folder stay on one line, the folder giving way; on a phone, one above the other. -->
+      <div class="flex min-w-0 items-center gap-2 max-sm:w-full max-sm:flex-col max-sm:items-stretch">
+        <label for="sessions-folder" class="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted">Session folder</label>
+        <SelectField
+          id="sessions-folder"
+          :model-value="info?.inUse ?? ''"
+          class="field min-w-0 py-1 text-sm"
+          :disabled="working || !info"
+          data-sessions-folder
+          @update:model-value="(p) => pick(String(p))"
+        >
+          <option v-for="f in info?.folders ?? []" :key="f.path" :value="f.path" :disabled="f.count === null">
+            {{ label(f) }}
+          </option>
+        </SelectField>
+      </div>
       <div class="flex items-center gap-2">
         <button
           type="button"
@@ -160,6 +163,8 @@ const forget = (path: string, close: () => void) => {
           </template>
         </PopMenu>
       </div>
+      <!-- What the page says beside the buttons: on a phone, the folder's size. -->
+      <slot />
     </div>
 
     <form v-if="typing" class="flex min-w-0 flex-wrap items-center gap-2" data-folder-typed @submit.prevent="checkTyped">
